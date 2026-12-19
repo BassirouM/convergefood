@@ -15,14 +15,20 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests automatiques
+    name: Tests automatiques (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 : la plus ancienne acceptée. 3.13 : celle de l'hébergement gratuit (docs/DEPLOIEMENT_GRATUIT.md).
+        # 3.14 : celle de l'image Docker.
+        python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Installer les bibliothèques
@@ -36,6 +42,8 @@ jobs:
           python manage.py migrate --noinput
           python manage.py demo_setup --si-vide
           python manage.py verifier_demo
+      - name: Répétition de l'installation gratuite
+        run: python outils/essai_pythonanywhere.py
 
   docker:
     name: Installation avec Docker

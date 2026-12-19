@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Mise en ligne gratuite de la démonstration sur PythonAnywhere (compte gratuit, sans carte bancaire).
+
+Dans une console Bash de PythonAnywhere :
+
+    git clone https://github.com/BassirouM/convergefood.git
+    python3.13 convergefood/deploy/pythonanywhere.py
+
+Relancer la seconde commande met le site à jour : les réglages, les secrets et les données sont gardés.
+Le script n'utilise que la bibliothèque standard : il tourne avant toute installation. Les secrets sont créés
+sur place, propres à ce site, et ne sont jamais affichés. Guide : docs/DEPLOIEMENT_GRATUIT.md.
+"""
+from __future__ import annotations
+
+import getpass
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+MIN_PYTHON = (3, 12)
+VENV_NAME = "convergefood"
+DEFAULT_DOMAIN = "pythonanywhere.com"
+ACCOUNT_NAME = re.compile(r"[A-Za-z0-9_-]+")
+HEALTH_PATH = "/sante/"
+HEALTH_ATTEMPTS = 6  # après un rechargement, le site peut mettre quelques secondes à répondre
+HEALTH_PAUSE = 5  # secondes entre deux essais
+HSTS_SECONDS = 31536000  # un an : le site n'est servi qu'en HTTPS
+RESTARTED = "CONVERGEFOOD_CODE_A_JOUR"  # posée quand le script se relance après avoir téléchargé du nouveau code
+NETWORK_TIMEOUT = 90
+ERROR_LINES = 15
+MANAGE_STEPS = (("migrate", "--noinput"), ("charger_referentiels",), ("demo_setup", "--si-vide"),
+                ("collectstatic", "--noinput"))
+NO_TOKEN = (
+    "il manque le jeton de l'API de PythonAnywhere. Dans PythonAnywhere : menu « Account », onglet « API Token », "
+    "bouton « Create a new API token ». Ouvrez ensuite une nouvelle console Bash et relancez cette commande.")
+STALE_TOKEN = (
+    "PythonAnywhere n'accepte pas le jeton de l'API de cette console (code {status}). Ouvrez une nouvelle console "
+    "Bash : elle prendra le jeton à jour. Relancez ensuite cette commande.")
+
+
+class Stop(Exception):
+    """Arrêt propre : le message dit ce qui manque ou ce qui a échoué."""
+
+
+def check_python(version=sys.version_info) -> None:
+    if tuple(version[:2]) < MIN_PYTHON:
+        raise Stop("il faut Python 3.12 ou plus récent. Relancez avec : python3.13 convergefood/deploy/pythonanywhere.py")
+
+
+def console_environ(environ=None, user=getpass.getuser) -> dict:
+    """L'environnement de la console, avec le nom du compte même quand la variable USER manque."""
+    environ = os.environ if environ is None else environ
+    return {**environ, "USER": environ.get("USER") or user()}
+
+
+def account_name(environ) -> str:
+    name = environ.get("USER", "")
+    if not ACCOUNT_NAME.fullmatch(name):
+        raise Stop("le nom du compte est introuvable ou inattendu (variable USER). Lancez le script dans une console "
+                   "Bash de PythonAnywhere.")
+    return name
+
+
+def trusted(host: str) -> str:
+    """Refuse une adresse qui n'est pas celle de PythonAnywhere : le jeton de l'API ne part nulle part ailleurs."""
+    if host != DEFAULT_DOMAIN and not host.endswith("." + DEFAULT_DOMAIN):
+        raise Stop(f"l'adresse {host} n'est pas celle de PythonAnywhere : rien n'a été fait.")
+    return host
+
+
+def site_domain(environ) -> str:
+    return trusted(environ.get("PYTHONANYWHERE_DOMAIN", DEFAULT_DOMAIN))
+
+
+def site_host(environ) -> str:
+    """Le système qui porte le compte : www.pythonanywhere.com, ou eu.pythonanywhere.com en Europe."""
+    domain = site_domain(environ)
+    return trusted(environ.get("PYTHONANYWHERE_SITE") or (f"www.{domain}" if domain == DEFAULT_DOMAIN else domain))
+
+
+def webapp_domain(username: str, environ) -> str:
+    return f"{username}.{site_domain(environ)}".lower()
+
+
+def venv_python(venv: Path, system: str = os.name) -> Path:
+    """L'interpréteur de l'environnement Python du site. Le cas Windows ne sert qu'aux répétitions sur un poste."""
+    return venv / ("Scripts/python.exe" if system == "nt" else "bin/python")
+
+
+def wsgi_text(project: Path) -> str:
+    return (
+        '"""Fichier écrit par deploy/pythonanywhere.py : ne pas le modifier à la main."""\n'
+        "import sys\n\n"
+        f"PROJECT = {str(project)!r}\n"
+        "if PROJECT not in sys.path:\n"
+        "    sys.path.insert(0, PROJECT)\n\n"
+        "from convergefood.wsgi import application  # noqa: E402, F401\n")
+
+
+def readable_password() -> str:
+    """Mot de passe des comptes de démonstration : facile à dicter et à taper sur un téléphone."""
+    return "-".join(secrets.token_hex(2) for _ in range(3))
+
+
+def env_text(domain: str) -> str:
+    return (
+        "# Réglages de ce site, écrits par deploy/pythonanywhere.py à la première installation.\n"
+        "# Les secrets sont propres à ce site : ne pas les publier.\n"
+        f"SECRET_KEY={secrets.token_hex(32)}\n"
+        "DEMO_MODE=1\n"
+        f"PUBLIC_URL=https://{domain}\n"
+        f"SECURE_HSTS_SECONDS={HSTS_SECONDS}\n"
+        f"DEMO_PASSWORD={readable_password()}\n"
+        f"KOBO_MOCK_TOKEN={secrets.token_hex(24)}\n")
+
+
+def ensure_env(path: Path, domain: str) -> bool:
+    """Écrit les réglages à la première installation seulement, lisibles par le compte seul."""
+    if path.exists():
+        return False
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(env_text(domain))
+    return True
+
+
+def run_command(command, cwd: Path) -> str:
+    """Lance une commande sans rien afficher ; si elle échoue, montre la fin de ce qu'elle a écrit."""
+    result = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True, text=True,
+                            errors="replace")
+    if result.returncode:
+        tail = "\n".join((result.stderr or result.stdout).strip().splitlines()[-ERROR_LINES:])
+        raise Stop(f"la commande « {' '.join(str(part) for part in command[-3:])} » a échoué :\n{tail}")
+    return result.stdout
+
+
+def _decode(raw: bytes):
+    try:
+        return json.loads(raw.decode("utf-8") or "null")
+    except ValueError:
+        return raw.decode("utf-8", "replace")[:300]
+
+
+class Api:
+    """L'API de PythonAnywhere pour ce compte. Le jeton vient de la variable API_TOKEN de la console."""
+
+    def __init__(self, host: str, username: str, token: str):
+        self.base = f"https://{host}/api/v0/user/{username}/"
+        self.headers = {"Authorization": f"Token {token}"}
+
+    def __call__(self, method: str, path: str, data: dict | None = None):
+        body = urllib.parse.urlencode(data).encode("utf-8") if data else None
+        request = urllib.request.Request(self.base + path, data=body, method=method, headers=self.headers)
+        try:
+            with urllib.request.urlopen(request, timeout=NETWORK_TIMEOUT) as response:
+                return response.status, _decode(response.read())
+        except urllib.error.HTTPError as error:
+            return error.code, _decode(error.read())
+        except OSError as error:
+            raise Stop(f"PythonAnywhere ne répond pas ({error}). Réessayez dans une minute.") from error
+
+
+def fetch_page(url: str) -> tuple[int, str]:
+    try:
+        with urllib.request.urlopen(url, timeout=NETWORK_TIMEOUT) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, ""
+    except OSError as error:
+        return 0, str(error)
+
+
+def restart_script(environ) -> int:
+    """Relance le script tel qu'il vient d'être téléchargé : c'est la nouvelle version qui installe."""
+    os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve())], {**environ, RESTARTED: "1"})
+    return 0  # jamais atteint : execve remplace le processus
+
+
+def expect(status: int, accepted: tuple[int, ...], action: str, answer) -> None:
+    if status not in accepted:
+        raise Stop(f"PythonAnywhere a refusé de {action} (code {status}) : {answer}")
+
+
+def update_code(project: Path, run) -> bool:
+    """Télécharge le nouveau code. Renvoie True s'il y en avait."""
+    if not (project / ".git").exists():
+        return False
+    before = run(["git", "rev-parse", "HEAD"], project).strip()
+    run(["git", "pull", "--ff-only"], project)
+    return run(["git", "rev-parse", "HEAD"], project).strip() != before
+
+
+def create_venv(venv: Path, project: Path, run) -> None:
+    """Crée l'environnement Python du site. Si le module venv manque chez l'hébergeur, passe par virtualenv."""
+    try:
+        run([sys.executable, "-m", "venv", venv], project)
+    except Stop:
+        shutil.rmtree(venv, ignore_errors=True)
+        run(["virtualenv", "--python", sys.executable, venv], project)
+
+
+def install_libraries(project: Path, venv: Path, run) -> Path:
+    python = venv_python(venv)
+    if not python.exists():
+        create_venv(venv, project, run)
+    run([python, "-m", "pip", "install", "--no-cache-dir", "--disable-pip-version-check", "-q",
+         "-r", "requirements.txt"], project)
+    return python
+
+
+def configure_webapp(api, domain: str, project: Path, venv: Path) -> bool:
+    """Crée l'application web si elle n'existe pas, puis la fait pointer sur le projet. Renvoie True si créée."""
+    version = f"python{sys.version_info.major}{sys.version_info.minor}"
+    status, webapps = api("GET", "webapps/")
+    if status in (401, 403):
+        raise Stop(STALE_TOKEN.format(status=status))
+    expect(status, (200,), "lire la liste des applications web", webapps)
+    created = domain not in {webapp.get("domain_name") for webapp in webapps}
+    if created:
+        status, answer = api("POST", "webapps/", {"domain_name": domain, "python_version": version})
+        expect(status, (200, 201), "créer l'application web", answer)
+    status, answer = api("PATCH", f"webapps/{domain}/", {
+        "python_version": version, "source_directory": str(project), "virtualenv_path": str(venv),
+        "force_https": "true"})
+    expect(status, (200,), "régler l'application web", answer)
+    return created
+
+
+def is_healthy(status: int, text: str) -> bool:
+    try:
+        return status == 200 and json.loads(text).get("etat") == "ok"
+    except (ValueError, AttributeError):
+        return False
+
+
+def check_health(domain: str, fetch, pause) -> None:
+    """Attend que le site réponde : juste après un rechargement, les premiers essais peuvent échouer."""
+    status = 0
+    for attempt in range(HEALTH_ATTEMPTS):
+        if attempt:
+            pause(HEALTH_PAUSE)
+        status, text = fetch(f"https://{domain}{HEALTH_PATH}")
+        if is_healthy(status, text):
+            return
+    raise Stop(f"le site https://{domain} ne répond pas correctement (code {status}). Dans PythonAnywhere, "
+               "onglet « Web », ouvrez le fichier « error log » : sa dernière erreur dit ce qui manque.")
+
+
+def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Path, out, restart, pause) -> int:
+    check_python()
+    username = account_name(environ)
+    domain, host = webapp_domain(username, environ), site_host(environ)
+    if api is None:
+        if not environ.get("API_TOKEN"):
+            raise Stop(NO_TOKEN)
+        api = Api(host, username, environ["API_TOKEN"])
+    if not (project / "manage.py").exists():
+        raise Stop(f"le projet est introuvable dans {project}.")
+    venv = home / ".virtualenvs" / VENV_NAME
+
+    out("[1/6] Code à jour")
+    if update_code(project, run) and environ.get(RESTARTED) != "1":
+        out("      Nouveau code téléchargé : le script se relance.")
+        return restart(environ)
+    out("[2/6] Bibliothèques Python (une à deux minutes la première fois)")
+    python = install_libraries(project, venv, run)
+    out("[3/6] Réglages du site")
+    created = ensure_env(project / ".env", domain)
+    out("      Réglages créés, avec des secrets propres à ce site." if created else "      Réglages gardés.")
+    out("[4/6] Base de données, données de démonstration, fichiers statiques")
+    for step in MANAGE_STEPS:
+        run([python, "manage.py", *step], project)
+    out("[5/6] Application web")
+    configure_webapp(api, domain, project, venv)
+    (wsgi_dir / f"{domain.replace('.', '_')}_wsgi.py").write_text(wsgi_text(project), encoding="utf-8", newline="\n")
+    status, answer = api("POST", f"webapps/{domain}/reload/")
+    expect(status, (200,), "recharger l'application web", answer)
+    out("[6/6] Vérification")
+    check_health(domain, fetch, pause)
+    for line in (
+            "", f"C'est en ligne : https://{domain}",
+            "Comptes de démonstration : docs/COMPTES_DE_TEST.md. Leur mot de passe est propre à ce site :",
+            f"    grep DEMO_PASSWORD {project / '.env'}",
+            "À retenir : une fois par mois, onglet « Web », bouton « Run until … from today » : il prolonge le site.",
+            f"Pour mettre à jour : python3.13 {project / 'deploy' / 'pythonanywhere.py'}"):
+        out(line)
+    return 0
+
+
+def main(environ=None, *, project: Path | None = None, home: Path | None = None, run=run_command, api=None,
+         fetch=fetch_page, wsgi_dir: Path = Path("/var/www"), out=print, restart=restart_script,
+         pause=time.sleep) -> int:
+    environ = console_environ() if environ is None else environ
+    project = Path(__file__).resolve().parent.parent if project is None else project
+    home = Path.home() if home is None else home
+    try:
+        return install(environ, project=project, home=home, run=run, api=api, fetch=fetch, wsgi_dir=wsgi_dir,
+                       out=out, restart=restart, pause=pause)
+    except Stop as stop:
+        out(f"ARRÊT : {stop}")
+        return 1
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    sys.exit(main())

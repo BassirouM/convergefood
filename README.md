@@ -70,7 +70,9 @@ Sous Windows, `METTRE_EN_LIGNE.bat` donne un lien public temporaire et son QR co
 
 ## Mettre en ligne
 
-Un petit serveur Ubuntu 24.04 suffit. Deux scripts font le travail, avec Docker, PostgreSQL et un certificat HTTPS automatique :
+Pour une démonstration sans rien payer, deux commandes suffisent sur un compte PythonAnywhere gratuit : voir [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md).
+
+Pour la production, un petit serveur Ubuntu 24.04 suffit. Deux scripts font le travail, avec Docker, PostgreSQL et un certificat HTTPS automatique :
 
 ```bash
 sudo sh deploy/preparer_serveur.sh
@@ -114,6 +116,7 @@ Technologies : Python, Django, SQLite ou PostgreSQL, waitress, WhiteNoise, Cadd
 | Document | Contenu |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technologies, Kobo, droits, sécurité, confidentialité. |
+| [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md) | Mettre en ligne sans rien payer : lien temporaire, puis démonstration durable sur PythonAnywhere. |
 | [docs/DEPLOIEMENT_PAS_A_PAS.md](docs/DEPLOIEMENT_PAS_A_PAS.md) | Le déploiement étape par étape : qui fait quoi, et à quoi on voit qu'une étape est validée. |
 | [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) | Le détail : installation sur un serveur, HTTPS, sauvegardes, Kobo. |
 | [docs/MISE_EN_PRODUCTION.md](docs/MISE_EN_PRODUCTION.md) | Ce qu'il faut décider avant la production. |

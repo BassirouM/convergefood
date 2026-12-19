@@ -4,6 +4,8 @@ On avance une étape à la fois. Chaque étape dit qui la fait, combien de temps
 
 Les commandes détaillées sont dans `DEPLOIEMENT.md`. Les décisions à prendre avec les partenaires sont dans `MISE_EN_PRODUCTION.md`.
 
+Pour une démonstration en ligne sans rien payer, commencez par `DEPLOIEMENT_GRATUIT.md`. Ce parcours-ci installe l'application sur un serveur loué, ou sur celui de votre organisation.
+
 ## Où en est-on
 
 | Étape | Qui | État |
