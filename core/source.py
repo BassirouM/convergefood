@@ -24,6 +24,8 @@ WORK_LOG = {"SPEC.md", "PLAN.md", "PROGRESS.md", "DECISIONS.md", "REFONTE.md", "
 # Documents de gestion du projet, et l'outil qui les produit : c'est le responsable du projet qui les diffuse.
 MANAGEMENT = {"docs/COUT_ESTIMATIF.md", "docs/COUT_ESTIMATIF.xlsx", "docs/PROPOSITION_PARTENAIRES.md",
               "outils/generer_cout_estimatif.py", "outils/formules_excel.py", "core/tests/test_cost_estimate.py"}
+# Envoi de la copie publiée vers GitHub : n'a de sens que dans le dépôt de travail, à côté de _publication/.
+PUBLISHING = {"ENVOYER_SUR_GITHUB.bat", "core/tests/test_upload_file.py"}
 # Les seules captures publiées : celles que montre le fichier README.md.
 README_SCREENSHOTS = {"docs/captures/tableau-de-bord-ordinateur.png", "docs/captures/tableau-de-bord-telephone.png",
                       "docs/captures/coop-accueil-telephone.png", "docs/captures/coop-mon-plan-telephone.png"}
@@ -41,7 +43,7 @@ def _kept(name: str) -> bool:
     filename = parts[-1]
     if name in README_SCREENSHOTS:
         return True
-    if name.startswith(BUILD_KIT) or name in WORK_LOG or name in MANAGEMENT:
+    if name.startswith(BUILD_KIT) or name in WORK_LOG or name in MANAGEMENT or name in PUBLISHING:
         return False
     if any(part in LOCAL_DIRS for part in parts[:-1]):
         return False

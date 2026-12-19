@@ -53,7 +53,7 @@ Le temps des personnes (installation, formation, suivi) n'est pas compté ici. I
 Qui : le responsable du projet, avec l'informatique si le PAM fournit le serveur. Durée : une heure, plus le délai de paiement.
 
 1. Louer le serveur : « Ubuntu 24.04 LTS », 2 processeurs, 4 Go de mémoire, 40 Go de disque, centre de données en Europe. Cocher l'option de sauvegarde automatique. Si le PAM préfère son propre serveur, de la même taille, le demander à l'informatique.
-2. Choisir l'adresse : un sous-domaine du PAM, par exemple `convergefood.<domaine du PAM>`, ou un nom de domaine acheté. Si elle n'est pas encore choisie, on commence avec une adresse provisoire et on la change plus tard (voir « Changer d'adresse » à l'étape 3).
+2. Choisir l'adresse : un sous-domaine du PAM, par exemple `convergefood.<domaine du PAM>`, ou un nom de domaine acheté. Si elle n'est pas encore choisie, on commence avec une adresse provisoire et on la change plus tard (voir « Changer d'adresse » à l'étape 3). Pour une adresse provisoire gratuite, prenez un nom DuckDNS (`<nom>.duckdns.org`) : le certificat HTTPS s'obtient normalement. Évitez les adresses construites sur l'adresse IP (`<ip>.sslip.io`, `<ip>.nip.io`) : tous leurs utilisateurs partagent la même limite de certificats.
 3. Dans la zone DNS de ce nom, créer un enregistrement de type A qui pointe vers l'adresse IP du serveur.
 4. Accès au serveur : une clé SSH, créée par la personne qui se connectera. L'hébergeur la demande à la commande.
 
@@ -70,7 +70,7 @@ Qui : l'informatique. Durée : 15 minutes.
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-sudo git clone <adresse du dépôt public> /srv/convergefood
+sudo git clone https://github.com/BassirouM/convergefood.git /srv/convergefood
 cd /srv/convergefood
 sudo sh deploy/preparer_serveur.sh
 ```

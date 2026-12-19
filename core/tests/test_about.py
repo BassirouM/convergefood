@@ -10,7 +10,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.demo import run_demo_setup
-from core.source import MANAGEMENT, README_SCREENSHOTS, WORK_LOG, _kept, source_archive, source_files
+from core.source import MANAGEMENT, PUBLISHING, README_SCREENSHOTS, WORK_LOG, _kept, source_archive, source_files
 
 
 @override_settings(DEMO_MODE=True, PUBLIC_MODE=False)
@@ -68,6 +68,7 @@ class SourceArchiveTests(TestCase):
                                         "FINAL_REPORT.md"))
                 self.assertNotRegex(name, r"COUT_ESTIMATIF|cout_estimatif|formules_excel|cost_estimate|"
                                           r"PROPOSITION_PARTENAIRES")
+                self.assertNotIn(name, ("ENVOYER_SUR_GITHUB.bat", "core/tests/test_upload_file.py"))
                 self.assertFalse(name.endswith((".sqlite3", ".pyc", ".log", ".exe")))
 
     def test_untracked_files_are_never_published(self):
@@ -123,7 +124,7 @@ class PublicRepositoryTests(SimpleTestCase):
                     self.assertTrue(self.is_published(resolved), f"{resolved} n'est pas publié")
 
     def test_no_published_file_names_a_file_kept_out_of_the_publication(self):
-        hidden = {posixpath.basename(name) for name in WORK_LOG | MANAGEMENT}
+        hidden = {posixpath.basename(name) for name in WORK_LOG | MANAGEMENT | PUBLISHING}
         for name in self.published:
             if not name.endswith(self.TEXT) or name.startswith(self.NAMES_ALLOWED_IN):
                 continue
