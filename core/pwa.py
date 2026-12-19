@@ -6,6 +6,7 @@ from functools import lru_cache
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.template.loader import get_template
 from django.templatetags.static import static
 
 OFFLINE_URL = "/hors-ligne/"
@@ -20,11 +21,18 @@ PRECACHED_FILES = (
     "fonts/atkinson-hyperlegible-latin-400-normal.woff2",
     "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
 )
+# Gabarits des deux pages gardées d'avance (OFFLINE_URL, KEPT_URL) : ils comptent dans la version, sinon un téléphone
+# qui a déjà l'application garderait l'ancienne page après une mise à jour.
+PRECACHED_TEMPLATES = ("layout.html", "core/hors_ligne.html", "core/envoi_garde.html")
 # Jamais gardé par le navigateur : administration, Kobo simulé, démonstration,
 # photos privées, API, connexion. Les envois (POST) ne passent jamais par le cache.
 NEVER_CACHED = ("/admin/", "/kobo-mock/", "/demo/", "/media/", "/api/", "/connexion/", "/deconnexion/")
 # Ouverte sans réseau depuis l'écran d'accueil, l'adresse « / » montre la dernière page gardée.
 START_FALLBACKS = ("/ma-cooperative/", "/tableau-de-bord/")
+
+
+def _template_sources() -> list[str]:
+    return [get_template(name).template.source for name in PRECACHED_TEMPLATES]
 
 
 def _digest() -> str:
@@ -34,6 +42,8 @@ def _digest() -> str:
         if path:
             with open(path, "rb") as handle:
                 digest.update(handle.read())
+    for source in _template_sources():
+        digest.update(source.encode())
     return digest.hexdigest()[:10]
 
 

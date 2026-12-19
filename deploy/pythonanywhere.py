@@ -31,8 +31,10 @@ VENV_NAME = "convergefood"
 DEFAULT_DOMAIN = "pythonanywhere.com"
 ACCOUNT_NAME = re.compile(r"[A-Za-z0-9_-]+")
 HEALTH_PATH = "/sante/"
-HEALTH_ATTEMPTS = 6  # après un rechargement, le site peut mettre quelques secondes à répondre
 HEALTH_PAUSE = 5  # secondes entre deux essais
+# Après un rechargement, PythonAnywhere laisse encore répondre l'ancien site un moment : sur un vrai compte, la page
+# par défaut d'un site neuf a répondu 404 pendant 38 secondes. Le script attend donc jusqu'à trois minutes.
+HEALTH_ATTEMPTS = 180 // HEALTH_PAUSE + 1
 HSTS_SECONDS = 31536000  # un an : le site n'est servi qu'en HTTPS
 # Réponses 409 de l'API après un rechargement qui a bien eu lieu : c'est la vérification finale qui tranche.
 RELOAD_WARNINGS = frozenset({"slow_startup_error", "cname_error"})
@@ -297,7 +299,7 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
     configure_webapp(api, domain, project, venv)
     (wsgi_dir / f"{domain.replace('.', '_')}_wsgi.py").write_text(wsgi_text(project), encoding="utf-8", newline="\n")
     reload_webapp(api, domain, out)
-    out("[6/6] Vérification")
+    out("[6/6] Vérification (le site peut mettre jusqu'à trois minutes à redémarrer)")
     check_health(domain, fetch, pause)
     for line in (
             "", f"C'est en ligne : https://{domain}",

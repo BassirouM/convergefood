@@ -3,10 +3,16 @@ import json
 import tempfile
 from pathlib import Path
 
+from unittest import mock
+
 from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from PIL import Image
+
+from core import brand, pwa
+
+KEPT_IN_ADVANCE = ("/hors-ligne/", "/hors-ligne/envoi-garde/")
 
 
 class PwaTests(TestCase):
@@ -46,6 +52,30 @@ class PwaTests(TestCase):
         response = self.client.get("/hors-ligne/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Vous êtes hors ligne")
+
+    def test_pages_kept_in_advance_carry_the_slogan_of_the_programme(self):
+        for url in KEPT_IN_ADVANCE:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertContains(response, f'<div class="coop-sub">{brand.SLOGAN}</div>', html=True)
+                self.assertNotContains(response, "Adamaoua")
+
+    def test_the_version_covers_every_template_of_the_pages_kept_in_advance(self):
+        """Sinon un téléphone qui a déjà l'application garderait l'ancienne page après une mise à jour."""
+        for url in KEPT_IN_ADVANCE:
+            with self.subTest(url=url):
+                used = {template.name for template in self.client.get(url).templates if template.name}
+
+                self.assertLessEqual(used, set(pwa.PRECACHED_TEMPLATES))
+
+    def test_the_version_changes_when_a_page_kept_in_advance_changes(self):
+        before = pwa._digest()
+
+        with mock.patch("core.pwa._template_sources", return_value=["<p>nouvelle page hors ligne</p>"]):
+            after = pwa._digest()
+
+        self.assertNotEqual(before, after)
 
     def test_icons_exist_with_the_right_sizes(self):
         folder = Path(settings.BASE_DIR) / "static" / "icons"

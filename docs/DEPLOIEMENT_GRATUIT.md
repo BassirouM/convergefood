@@ -36,7 +36,7 @@ git clone https://github.com/BassirouM/convergefood.git
 python3.13 convergefood/deploy/pythonanywhere.py
 ```
 
-Le script installe les bibliothèques, crée les réglages et les secrets du site, charge les données fictives, crée le site et vérifie qu'il répond. Il finit par « C'est en ligne », avec l'adresse. Comptez quelques minutes.
+Le script installe les bibliothèques, crée les réglages et les secrets du site, charge les données fictives, crée le site et vérifie qu'il répond. Il finit par « C'est en ligne », avec l'adresse. Comptez quelques minutes. La dernière étape peut attendre jusqu'à trois minutes : après un rechargement, PythonAnywhere laisse l'ancienne page répondre un moment avant de démarrer le site.
 
 C'est validé quand :
 

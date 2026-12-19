@@ -463,6 +463,30 @@ class EndOfInstallTests(PythonAnywhereCase):
 
         self.assertEqual(site.pauses, [])
 
+    def test_the_default_page_of_a_new_web_app_can_go_on_answering_for_forty_seconds(self):
+        """Vu sur un vrai compte le 19 décembre 2026 : après le rechargement, la page par défaut de PythonAnywhere
+        a encore répondu 404 pendant 38 secondes avant que le site démarre."""
+        site = self.site(health=[(404, "")] * 8 + [HEALTHY])
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        self.assertIn("C'est en ligne", site.text)
+        self.assertEqual(sum(site.pauses), 40)
+
+    def test_a_site_that_never_answers_is_given_about_three_minutes(self):
+        site = self.site(health=(404, ""))
+
+        self.assertEqual(site.install(), 1)
+
+        self.assertGreaterEqual(sum(site.pauses), 170)
+        self.assertLessEqual(sum(site.pauses), 200)
+
+    def test_the_last_step_says_that_a_wait_is_normal(self):
+        site = self.site()
+        site.install()
+
+        self.assertIn("[6/6] Vérification (le site peut mettre jusqu'à trois minutes à redémarrer)", site.text)
+
 
 class UpdateTests(PythonAnywhereCase):
     def clone(self, **options) -> FakeSite:
