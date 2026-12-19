@@ -34,6 +34,8 @@ HEALTH_PATH = "/sante/"
 HEALTH_ATTEMPTS = 6  # après un rechargement, le site peut mettre quelques secondes à répondre
 HEALTH_PAUSE = 5  # secondes entre deux essais
 HSTS_SECONDS = 31536000  # un an : le site n'est servi qu'en HTTPS
+# Réponses 409 de l'API après un rechargement qui a bien eu lieu : c'est la vérification finale qui tranche.
+RELOAD_WARNINGS = frozenset({"slow_startup_error", "cname_error"})
 RESTARTED = "CONVERGEFOOD_CODE_A_JOUR"  # posée quand le script se relance après avoir téléchargé du nouveau code
 NETWORK_TIMEOUT = 90
 ERROR_LINES = 15
@@ -235,6 +237,14 @@ def configure_webapp(api, domain: str, project: Path, venv: Path) -> bool:
     return created
 
 
+def reload_webapp(api, domain: str, out) -> None:
+    status, answer = api("POST", f"webapps/{domain}/reload/")
+    if status == 409 and isinstance(answer, dict) and answer.get("error") in RELOAD_WARNINGS:
+        out("      PythonAnywhere n'a pas pu confirmer le démarrage du site : la vérification qui suit le dira.")
+        return
+    expect(status, (200,), "recharger l'application web", answer)
+
+
 def is_healthy(status: int, text: str) -> bool:
     try:
         return status == 200 and json.loads(text).get("etat") == "ok"
@@ -282,8 +292,7 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
     out("[5/6] Application web")
     configure_webapp(api, domain, project, venv)
     (wsgi_dir / f"{domain.replace('.', '_')}_wsgi.py").write_text(wsgi_text(project), encoding="utf-8", newline="\n")
-    status, answer = api("POST", f"webapps/{domain}/reload/")
-    expect(status, (200,), "recharger l'application web", answer)
+    reload_webapp(api, domain, out)
     out("[6/6] Vérification")
     check_health(domain, fetch, pause)
     for line in (

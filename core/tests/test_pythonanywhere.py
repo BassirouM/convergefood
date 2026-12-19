@@ -75,7 +75,7 @@ class FakeSite:
         data = dict(data or {})
         self.events.append(("api", method, path, data))
         if self.api_refusal and (method, path) == self.api_refusal[:2]:
-            return self.api_refusal[2], {"detail": "refus de théâtre"}
+            return self.api_refusal[2], (self.api_refusal[3:] or ({"detail": "refus de théâtre"},))[0]
         if (method, path) == ("GET", "webapps/"):
             return 200, [dict(app) for app in self.webapps]
         if (method, path) == ("POST", "webapps/"):
@@ -338,6 +338,26 @@ class WebAppTests(PythonAnywhereCase):
 
         self.assertIn("403", site.text)
         self.assertFalse([call for call in site.api_calls if call[1].endswith("reload/")])
+
+    def test_a_slow_start_reported_by_the_reload_is_left_to_the_final_check(self):
+        slow = ("POST", f"webapps/{DOMAIN}/reload/", 409, {"status": "error", "error": "slow_startup_error"})
+        site = self.site(api_refusal=slow, health=[(502, ""), HEALTHY])
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        self.assertIn("C'est en ligne", site.text)
+        self.assertIn("démarrage", site.text)
+
+    def test_a_reload_that_is_refused_stops_the_install(self):
+        for status, answer in ((409, {"error": "autre_erreur"}), (409, "texte"), (500, {"error": "slow_startup_error"})):
+            with self.subTest(status=status, answer=answer):
+                site = self.site(name=f"essai{status}{len(str(answer))}",
+                                 api_refusal=("POST", f"webapps/{DOMAIN}/reload/", status, answer))
+
+                self.assertEqual(site.install(), 1)
+
+                self.assertNotIn("C'est en ligne", site.text)
+                self.assertFalse([event for event in site.events if event[0] == "page"])
 
     def test_a_token_that_is_no_longer_valid_asks_for_a_new_console(self):
         site = self.site(api_refusal=("GET", "webapps/", 401))
