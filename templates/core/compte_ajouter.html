@@ -1,0 +1,36 @@
+{% extends BASE_TEMPLATE %}{% load ui %}
+{% block title %}{% if super_admin %}Créer un compte{% else %}Ajouter un membre{% endif %}{% endblock %}
+{% block head_title %}Membres et accès{% endblock %}
+{% block head_sub %}{% if own_cooperative %}Coopérative {{ own_cooperative.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    {% if super_admin %}
+    <h1>Créer un compte</h1>
+    <p class="sub">Le compte naît sans mot de passe&nbsp;: la page suivante montre un code de premier accès, à donner à la personne. Un compte de super administrateur ne se crée pas ici.</p>
+    {% else %}
+    <h1>Ajouter un membre</h1>
+    <p class="sub">Le membre consultera la coopérative {{ own_cooperative.name }}, sans rien modifier. La page suivante montre son code de premier accès.</p>
+    {% endif %}
+  </div>
+</div>
+<div class="card form form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% if groups %}
+    {% for group in groups %}
+    <fieldset class="field-group">
+      {% if group.legend %}<legend>{{ group.legend }}</legend>{% endif %}
+      {% include "core/_champs.html" with form=group %}
+    </fieldset>
+    {% endfor %}
+    {% else %}
+    {% include "core/_champs.html" %}
+    {% endif %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "ajouter" %}{% if super_admin %}Créer le compte{% else %}Ajouter le membre{% endif %}</button>
+      <a class="btn secondary" href="{% url 'core:access' %}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

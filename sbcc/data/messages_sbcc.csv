@@ -1,0 +1,13 @@
+code;theme;titre;message;public;statut
+NUT-01;nutrition;Manger varié chaque jour;Chaque jour, mangez des céréales, des légumineuses comme le niébé, des légumes à feuilles, des fruits et, si possible, du lait, des œufs ou du poisson.;Toutes les familles;à valider par l'équipe nutrition
+NUT-02;nutrition;Le lait maternel seul jusqu'à 6 mois;Pendant les 6 premiers mois, donnez seulement le lait maternel au bébé, sans eau ni autre aliment.;Mères et pères;à valider par l'équipe nutrition
+NUT-03;nutrition;Bien nourrir l'enfant après 6 mois;À partir de 6 mois, continuez l'allaitement et donnez des bouillies épaisses enrichies, par exemple avec de la farine de niébé ou d'arachide.;Mères et pères;à valider par l'équipe nutrition
+NUT-04;nutrition;Des œufs et du lait pour les enfants;Un œuf ou un verre de lait apporte des protéines utiles à la croissance. Gardez une partie de la production pour les enfants de la famille.;Membres des coopératives;à valider par l'équipe nutrition
+NUT-05;nutrition;Cuisiner avec du sel iodé;Utilisez du sel iodé pour la cuisine et conservez-le dans un récipient fermé, à l'abri de la chaleur.;Toutes les familles;à valider par l'équipe nutrition
+HYG-01;hygiene;Se laver les mains au savon;Lavez-vous les mains avec de l'eau et du savon avant de cuisiner, avant de manger, avant de nourrir un enfant et après les toilettes.;Toutes les familles;à valider par l'équipe nutrition
+HYG-02;hygiene;Boire une eau propre;Buvez l'eau d'une source protégée. Gardez-la dans un récipient propre et couvert.;Toutes les familles;à valider par l'équipe nutrition
+REC-01;post_recolte;Bien sécher avant de stocker;Séchez les grains sur des bâches, jamais à même le sol, puis contrôlez l'humidité avant de les mettre en sacs.;Producteurs;à valider par l'équipe nutrition
+REC-02;post_recolte;Les sacs hermétiques protègent le grain;Les sacs hermétiques à triple fond protègent les grains des insectes sans produit chimique. Fermez bien chaque couche.;Producteurs;à valider par l'équipe nutrition
+REC-03;post_recolte;Écarter les grains moisis;Ne mangez pas et ne vendez pas de grains moisis : ils peuvent contenir des aflatoxines, dangereuses pour la santé. Triez-les et détruisez-les.;Producteurs;à valider par l'équipe nutrition
+GEN-01;genre;Les femmes au bureau;Encouragez les femmes à se présenter au bureau de la coopérative et à prendre la parole en assemblée générale.;Membres des coopératives;à valider par l'équipe nutrition
+NUT-06;nutrition;Cuisiner ensemble;Préparez en groupe un plat avec les produits de la coopérative et des légumes du jardin, puis goûtez-le ensemble.;Membres des coopératives;à valider par l'équipe nutrition

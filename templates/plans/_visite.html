@@ -1,0 +1,21 @@
+{% load fr ui %}<li class="{{ visit.css }}{% if visit.refused %} refused{% endif %}" id="visite-{{ visit.followup.kobo_id }}">
+  <div class="tl-date">{{ visit.visit_date|date_fr:"court" }}</div>
+  <div class="tl-body">
+    {% if show_commitment %}<p class="tl-what"><a href="{% url 'plans:commitment' visit.commitment.code %}">{{ visit.commitment.text }}</a></p>{% endif %}
+    {% state_chip visit.category visit.state_text %}
+    {% if visit.followup.comment %}<p>{{ visit.followup.comment }}</p>{% endif %}
+    {% if visit.photo_url %}
+    <figure class="tl-ph">
+      <a class="thumb" href="#photo-{{ visit.followup.kobo_id }}"><img src="{{ visit.thumb_url }}" alt="Photo de preuve de la visite du {{ visit.visit_date|date_fr }}" width="120" height="84" loading="lazy"></a>
+      <figcaption>{% icon "photo" %}Photo de preuve</figcaption>
+    </figure>
+    <div class="lightbox" id="photo-{{ visit.followup.kobo_id }}" role="dialog" aria-label="Photo de preuve de la visite du {{ visit.visit_date|date_fr }}">
+      <figure>
+        <img src="{{ visit.photo_url }}" alt="Photo de preuve de la visite du {{ visit.visit_date|date_fr }}" loading="lazy">
+        <figcaption><span>{{ visit.commitment.text }}, visite du {{ visit.visit_date|date_fr }}</span><a class="btn secondary small" href="#visite-{{ visit.followup.kobo_id }}">{% icon "fermer" %}Fermer</a></figcaption>
+      </figure>
+    </div>
+    {% endif %}
+    <p class="tl-meta">{{ visit.by }}. Visite {{ visit.validation }}.</p>
+  </div>
+</li>

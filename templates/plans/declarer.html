@@ -1,0 +1,19 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Déclarer l'avancement{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Déclarer l'avancement{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Engagement {{ commitment.code }}</a>
+<h1 class="m-title">{{ commitment.text }}</h1>
+<p class="m-lead">Le PAM vérifie votre déclaration. Elle compte dans le plan et part dans Kobo dès qu'il la confirme.</p>
+<section class="m-card">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer la déclaration</button>
+      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+
+# Donnees locales, secrets et fichiers produits
+instance/
+.env
+staticfiles/
+exports/
+docs/captures/*.tmp
+_essai_installation/
+_essai_pg/
+_essai_preprod/
+outils/cloudflared.exe
+outils/*.part
+
+# Fichiers du lanceur (journaux et etat)
+journal_*.txt
+ETAT_CONSTRUCTION.txt
+
+# Divers
+.coverage
+htmlcov/
+*.log
+
+# Captures et journaux du navigateur automatisé (contrôles visuels)
+.playwright-mcp/
+
+# Copie propre pour le depot public (outils/publier.py)
+_publication/

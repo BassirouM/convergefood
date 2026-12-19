@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Nutrition et SBCC{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Nutrition et SBCC</h1>
+    <p class="sub">{% if stats.sessions %}{{ stats.sessions }} séance{{ stats.sessions|pluriel }} de sensibilisation du {{ stats.first_day|date_fr }} au {{ stats.last_day|date_fr }}, reçue{{ stats.sessions|pluriel }} du formulaire Kobo «&nbsp;Séance SBCC&nbsp;».{% elif filters.active %}Aucune séance avec ces filtres.{% else %}Aucune séance reçue de Kobo pour l'instant.{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    {% if can_add %}<a class="btn" href="{% url 'sbcc:add' %}">{% icon "ajouter" %}Ajouter une séance</a>{% endif %}
+    <a class="btn secondary" href="{% url 'sbcc:messages' %}">{% icon "message" %}Messages</a>
+    <a class="btn secondary" href="{% url 'sbcc:advice' %}">{% icon "pousse" %}Conseils par filière</a>
+    <a class="btn secondary" href="{{ xlsx_url }}">{% icon "excel" %}Télécharger (Excel)</a>
+  </div>
+</div>
+{% include "core/_filtres.html" %}
+<div class="kpis">
+  <div class="kpi"><div class="kv">{{ stats.sessions|nombre }}</div><div class="kl">séance{{ stats.sessions|pluriel }}</div></div>
+  <div class="kpi"><div class="kv">{{ stats.women|nombre }}</div><div class="kl">femme{{ stats.women|pluriel }}</div></div>
+  <div class="kpi"><div class="kv">{{ stats.men|nombre }}</div><div class="kl">homme{{ stats.men|pluriel }}</div></div>
+  <div class="kpi"><div class="kv">{{ stats.youth|nombre }}</div><div class="kl">dont jeunes de 15 à 35&nbsp;ans</div></div>
+</div>
+{% if stats.sessions %}
+<div class="sbcc-grid">
+  <section class="card chart-card" aria-labelledby="h-themes">
+    <h2 id="h-themes">Séances par thème</h2>
+    <div class="chart-scroll">{{ chart }}</div>
+    <p class="note-sm">Cliquez sur un thème pour ne garder que ses séances.</p>
+    <details class="chart-data"><summary>{% icon "voir" %}Voir les données</summary>
+      <div class="table-wrap"><table class="table compact">
+        <thead><tr><th scope="col">Thème</th><th scope="col" class="num">Séances</th><th scope="col" class="num">Participants</th></tr></thead>
+        <tbody>{% for row in stats.by_theme %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.people|nombre }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+  </section>
+  <section class="card" aria-labelledby="h-public">
+    <h2 id="h-public">Qui a participé</h2>
+    <dl class="share-list">
+      <div><dt>Femmes</dt><dd><b>{{ stats.women_pct }}&nbsp;%</b> des participants</dd></div>
+      <div><dt>Jeunes de 15 à 35&nbsp;ans</dt><dd><b>{{ stats.youth_pct }}&nbsp;%</b> des participants</dd></div>
+      <div><dt>Par séance</dt><dd><b>{{ stats.average }}</b> participant{{ stats.average|pluriel }} en moyenne</dd></div>
+    </dl>
+    <h3 class="sub-title">Types de séance</h3>
+    <ul class="kind-list">{% for row in stats.by_kind %}<li><span>{{ row.label }}</span><b>{{ row.count }}</b></li>{% endfor %}</ul>
+  </section>
+</div>
+<section class="card table-card" aria-labelledby="h-seances">
+  <h2 class="card-title-pad" id="h-seances">Séances</h2>
+  {% include "sbcc/_tableau_seances.html" with show_coop=True %}
+</section>
+{% else %}
+<div class="card"><div class="empty">{% if filters.active %}<p>Aucune séance avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% else %}<p>Aucune séance enregistrée pour l'instant.</p>{% if can_add %}<p><a href="{% url 'sbcc:add' %}">Ajouter la première séance</a></p>{% endif %}{% endif %}</div></div>
+{% endif %}
+<p class="note-sm">Chaque séance est une soumission du formulaire Kobo «&nbsp;Séance SBCC&nbsp;», saisie sur le terrain dans KoboCollect ou, par le PAM, dans cette page.{% if DEMO_MODE %} Séances fictives de démonstration.{% endif %}</p>
+{% endblock %}

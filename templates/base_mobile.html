@@ -1,0 +1,24 @@
+{% extends "layout.html" %}{% load fr ui %}
+{% block body_class %}mobile{% endblock %}
+{% block layout %}
+<div class="m-shell">
+  {% block apphead %}
+  <header class="apphead">
+    <div class="apphead-row">
+      <div>
+        <div class="coop">{% block head_title %}{{ USER_NAME }}{% endblock %}</div>
+        <div class="coop-sub">{% block head_sub %}{% endblock %}</div>
+      </div>
+      {% include "core/_menu_tete.html" %}
+    </div>
+  </header>
+  {% endblock %}
+  {% include "core/_hors_ligne.html" %}
+  {% include "core/_envois.html" %}
+  <main id="contenu" class="m-content{% block content_class %}{% endblock %}">
+    {% include "core/_messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if COOP_TABS %}{% include "coop/_onglets.html" with tabbar_class="tabbar" %}{% endif %}
+</div>
+{% endblock %}

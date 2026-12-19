@@ -1,0 +1,8 @@
+{% load ui %}<a class="row" href="{{ row.url }}">
+  <span class="dom {{ row.css }}" aria-hidden="true">{% domain_icon row.commitment.domain %}</span>
+  <div class="row-main">
+    <div class="row-text">{{ row.commitment.text }}</div>
+    <div class="row-meta">{% state_chip row.category row.precision %}<span class="domname">{{ row.domain_due }}</span></div>
+  </div>
+  <span class="chev" aria-hidden="true">{% icon "chevron-droite" %}</span>
+</a>

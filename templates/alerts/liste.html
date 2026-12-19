@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Alertes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Alertes</h1>
+    <p class="sub">{% if total %}{{ total }} alerte{{ total|pluriel }} au {{ TODAY|date_fr }}, calculée{{ total|pluriel }} à partir des données reçues de Kobo. Chaque alerte mène à l'engagement, au plan, au stock ou au prix concerné.{% else %}Aucune alerte au {{ TODAY|date_fr }}.{% endif %}</p>
+  </div>
+</div>
+{% include "core/_filtres.html" %}
+{% for group in groups %}
+<section class="alert-group" aria-labelledby="niveau-{{ group.level }}">
+  <h2 class="level-title" id="niveau-{{ group.level }}">{% state_chip group.level group.label %}<span>{{ group.alerts|length }} alerte{{ group.alerts|length|pluriel }}</span></h2>
+  {% include "alerts/_liste.html" with alerts=group.alerts %}
+</section>
+{% empty %}
+<div class="card"><div class="empty">{% if filters.active %}<p>Aucune alerte avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% else %}<p>Aucune alerte&nbsp;: aucun engagement en retard, aucune échéance dans les 14 jours, toutes les coopératives visitées depuis moins de 30 jours, aucun stock bas, aucune forte variation de prix.</p>{% endif %}</div></div>
+{% endfor %}
+<p class="note-sm">Niveaux&nbsp;: haute, ce qui demande une action cette semaine&nbsp;; moyenne, ce qui arrive bientôt&nbsp;; information, ce qu'il faut savoir. Les alertes changent dès qu'une donnée arrive de Kobo.</p>
+{% endblock %}

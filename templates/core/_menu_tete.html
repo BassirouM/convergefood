@@ -1,0 +1,11 @@
+{% load ui %}{% if user.is_authenticated %}
+<details class="head-menu">
+  <summary aria-label="Menu">{% icon "menu" %}</summary>
+  <div class="menu-pop">
+    <div class="menu-title">{{ USER_NAME }}</div>
+    {% for item in MENU_NAV %}<a href="{{ item.url }}">{% icon item.icon %}{{ item.label }}</a>{% endfor %}
+    {% if MENU_NAV %}<hr>{% endif %}
+    {% include "core/_menu_utilisateur.html" %}
+  </div>
+</details>
+{% endif %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Ajouter une séance SBCC{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Séances SBCC</a>
+<div class="page-head"><div><h1>Ajouter une séance</h1><p class="sub">Les mêmes questions que le formulaire Kobo «&nbsp;Séance SBCC&nbsp;». La saisie part dans Kobo, la base de données du PAM, puis s'affiche dans les séances.</p></div></div>
+<section class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer la séance</button>
+      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

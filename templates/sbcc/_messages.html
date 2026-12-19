@@ -1,0 +1,43 @@
+{% load ui %}{% for group in groups %}
+<section class="msg-group" aria-labelledby="theme-{{ group.theme }}">
+  {% if level == 3 %}<h3 class="theme-title" id="theme-{{ group.theme }}">{% icon group.icon %}{{ group.label }}</h3>{% else %}<h2 class="theme-title" id="theme-{{ group.theme }}">{% icon group.icon %}{{ group.label }}</h2>{% endif %}
+  {% if compact %}
+  <ul class="msg-compact">
+    {% for message in group.messages %}
+    <li><details data-listen-scope><summary data-listen-text>{{ message.title }}</summary>{% include "sbcc/_image_message.html" with small=True %}<p data-listen-text>{{ message.text }}</p><p class="aud">Public&nbsp;: {{ message.audience|lower }}</p>{% include "sbcc/_medias.html" with item=message %}</details></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="msg-cards">
+    {% for message in group.messages %}
+    <article class="msg-card" id="message-{{ message.code|lower }}" data-listen-scope>
+      {% include "sbcc/_image_message.html" %}
+      <h4 class="msg-title" data-listen-text>{{ message.title }}</h4>
+      <p data-listen-text>{{ message.text }}</p>
+      <p class="aud">Public&nbsp;: {{ message.audience|lower }}{% if message.source_label %}, message {{ message.source_label }}{% endif %}</p>
+      {% include "sbcc/_medias.html" with item=message %}
+      {% if can_edit %}
+      <details class="msg-edit">
+        <summary>{% icon "image" %}Changer l'image</summary>
+        <form method="post" action="{% url 'sbcc:message_image' message.code %}" enctype="multipart/form-data">{% csrf_token %}
+          <label class="msg-edit-label" for="image-{{ message.code|lower }}">Image validée par l'équipe nutrition</label>
+          <div class="file-pick">
+            <input type="file" id="image-{{ message.code|lower }}" name="image" accept="image/jpeg,image/png,image/webp" data-photo-max="1600" required>
+            <label class="btn secondary" for="image-{{ message.code|lower }}" aria-hidden="true">{% icon "photo" %}Choisir une image</label>
+            <span class="file-name" data-empty="Aucune image choisie" aria-live="polite">Aucune image choisie</span>
+          </div>
+          <span class="hint">Affiche ou page de boîte à images&nbsp;: JPG, PNG ou WEBP, 5&nbsp;Mo au plus.</span>
+          <div class="msg-edit-actions">
+            <button class="btn small" type="submit">{% icon "enregistrer" %}Enregistrer l'image</button>
+            {% if message.image %}<button class="btn small secondary" type="submit" name="retirer" value="1" formnovalidate>Remettre la photo d'origine</button>{% endif %}
+          </div>
+        </form>
+      </details>
+      <a class="msg-edit-link" href="{% url 'sbcc:message_edit' message.code %}">{% icon "modifier" %}Modifier le texte, le son ou la photo</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}

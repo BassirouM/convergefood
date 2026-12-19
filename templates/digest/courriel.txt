@@ -1,0 +1,17 @@
+{% load fr %}{% autoescape off %}{{ region }}, semaine du {{ week_start|date_fr }}.
+
+{{ late_count }} {{ late_count|pluriel:"engagement,engagements" }} en retard
+{{ no_visit|length }} {{ no_visit|length|pluriel:"coopérative,coopératives" }} sans visite depuis plus de 30 jours
+
+Engagements en retard
+{% for row in late_rows %}- {{ row.cooperative.name }} ({{ row.cooperative.commune }}) : {{ row.commitment.text }}, {{ row.status.days_late }} j de retard
+{% empty %}Aucun engagement en retard cette semaine.
+{% endfor %}
+Sans visite depuis plus de 30 jours
+{% for row in no_visit %}- {{ row.name }}, {{ row.commune }} : {% if row.last_visit %}dernière visite le {{ row.last_visit }}{% else %}aucune visite reçue{% endif %}
+{% empty %}Toutes les coopératives ont reçu une visite depuis moins de 30 jours.
+{% endfor %}
+Ouvrir le tableau de bord : {{ dashboard_url }}
+
+Envoyé chaque lundi par le tableau de bord ConvergeFood.
+{% endautoescape %}

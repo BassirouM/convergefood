@@ -1,0 +1,35 @@
+code_cooperative;article;libelle;unite;seuil_alerte
+AVE;riz_blanc;Riz blanc;kg;500
+AVE;riz_paddy;Riz paddy;kg;1000
+AVE;sacs_hermetiques;Sacs hermétiques;sacs;20
+CON;niebe;Niébé;kg;1000
+CON;sacs_hermetiques;Sacs hermétiques;sacs;20
+COU;mais;Maïs grain;kg;1000
+COU;sacs_hermetiques;Sacs hermétiques;sacs;20
+EFF;sorgho;Sorgho;kg;1000
+ENT;lait;Lait frais;litres;0
+ESP;riz_blanc;Riz blanc;kg;1000
+ESP;riz_paddy;Riz paddy;kg;2000
+ESP;sacs_hermetiques;Sacs hermétiques;sacs;20
+HAR;riz_blanc;Riz blanc;kg;500
+HAR;riz_paddy;Riz paddy;kg;1000
+HAR;sacs_hermetiques;Sacs hermétiques;sacs;20
+LUM;sorgho;Sorgho;kg;1000
+PAI;niebe;Niébé;kg;1000
+PAI;sacs_hermetiques;Sacs hermétiques;sacs;20
+PRG;riz_blanc;Riz blanc;kg;500
+PRG;riz_paddy;Riz paddy;kg;1000
+PRG;sacs_hermetiques;Sacs hermétiques;sacs;20
+REN;riz_blanc;Riz blanc;kg;500
+REN;riz_paddy;Riz paddy;kg;1000
+REN;sacs_hermetiques;Sacs hermétiques;sacs;20
+REU;mais;Maïs grain;kg;1000
+REU;sacs_hermetiques;Sacs hermétiques;sacs;20
+SOL;aliment_volaille;Aliment volaille;sacs de 50 kg;5
+SOL;oeufs;Œufs;plateaux;30
+UNI;mais;Maïs grain;kg;800
+UNI;sacs_hermetiques;Sacs hermétiques;sacs;20
+UNT;riz_blanc;Riz blanc;kg;500
+UNT;riz_paddy;Riz paddy;kg;1000
+UNT;sacs_hermetiques;Sacs hermétiques;sacs;20
+VIC;oignon;Oignon;kg;800

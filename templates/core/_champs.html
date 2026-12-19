@@ -1,0 +1,5 @@
+{% load ui %}{% if form.non_field_errors %}<div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+{% if field.name == "site_web" %}<div class="hp" aria-hidden="true"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% else %}{% include "core/_champ.html" %}{% endif %}
+{% endfor %}

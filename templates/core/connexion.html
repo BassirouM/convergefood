@@ -1,0 +1,57 @@
+{% extends "layout.html" %}{% load ui %}
+{% block title %}Connexion{% endblock %}
+{% block body_attrs %} data-clear-offline{% endblock %}
+{% block layout %}
+<main id="contenu" class="auth-split">
+  <section class="auth-panel" aria-label="ConvergeFood">
+    <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
+    <p class="auth-lead auth-slogan">{% brand_slogan %}</p>
+    <dl class="auth-facts">
+      <div><dt>Régions et sous-bureaux du PAM</dt><dd>Extrême-Nord (Maroua), Adamaoua (Ngaoundéré), Est (Bertoua)</dd></div>
+      <div><dt>Agences</dt><dd>PAM (chef de file), FAO, ONUDI, UNEP, UNCDF</dd></div>
+      <div><dt>Données</dt><dd>Formulaires Kobo du PAM&nbsp;: le PAM garde la main sur les données.</dd></div>
+    </dl>
+    {% parcel_field %}
+  </section>
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1 class="auth-title">Connexion</h1>
+      {% include "core/_messages.html" %}
+      <form method="post" action="{% url 'core:login' %}" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div></div>
+        {% endif %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Identifiant</label>
+          {{ form.username }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+          {{ form.password }}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn" type="submit">{% icon "connexion" %}Se connecter</button>
+      </form>
+      <p class="auth-alt">Premier accès ou mot de passe oublié&nbsp;? <a href="{% url 'core:use_code' %}">Entrer un code</a></p>
+      <p class="auth-alt">Membre d'une coopérative sans compte&nbsp;? <a href="{% url 'core:request_access' %}">Demander un accès</a></p>
+    </div>
+    {% if QUICK_LOGIN %}
+    <section class="demo-accounts" aria-labelledby="titre-comptes">
+      <h2 id="titre-comptes">Comptes de démonstration</h2>
+      <p>Un clic ouvre une session avec ce profil.</p>
+      <div class="quick">
+        {% for account in QUICK_ACCOUNTS %}
+        <form method="post" action="{% url 'core:quick_login' account.username %}">{% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit">{% icon account.icon %}<span>{{ account.label }}<small>{{ account.username }}</small></span></button>
+        </form>
+        {% endfor %}
+      </div>
+      <a class="all-link" href="{% url 'core:demo_accounts' %}">Voir tous les comptes de démonstration</a>
+    </section>
+    {% endif %}
+    <p class="auth-foot"><a href="{% url 'core:about' %}">À propos et code source ouvert</a></p>
+  </div>
+</main>
+{% endblock %}

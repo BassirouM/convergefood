@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Réinitialiser la démonstration{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Réinitialiser la démonstration</h1>
+    <p class="sub">À faire après une présentation, pour la suivante.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <p>Toutes les données de démonstration reviennent à leur état du lundi 19 avril 2027&nbsp;: plans et visites, fiches et documents des coopératives, stocks, prix, séances, courriels et comptes de test.</p>
+  <p>Ce qui a été saisi pendant la présentation est effacé. Les comptes créés à la main sont gardés. Comptez une vingtaine de secondes.</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">{% icon "synchroniser" %}Réinitialiser la démonstration</button>
+    <a class="btn secondary" href="{% url 'core:home' %}">Annuler</a>
+  </form>
+</section>
+{% endblock %}

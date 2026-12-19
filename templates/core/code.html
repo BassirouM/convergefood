@@ -1,0 +1,21 @@
+{% extends "layout.html" %}{% load ui %}
+{% block title %}Choisir votre mot de passe{% endblock %}
+{% block layout %}
+<main id="contenu" class="auth">
+  <div class="auth-card">
+    <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
+    <h1 class="auth-title">Choisir votre mot de passe</h1>
+    <p class="auth-lead">Avec le code reçu de l'administrateur de votre coopérative, du PAM ou par courriel&nbsp;: pour un premier accès ou après un mot de passe oublié.</p>
+    {% if limited %}
+    <div class="msg error" role="alert">{% icon "attention" %}<div>Trop de codes faux tapés depuis cet appareil. Réessayez dans une heure.</div></div>
+    {% endif %}
+    <form method="post" action="{% url 'core:use_code' %}" novalidate>
+      {% csrf_token %}
+      {% include "core/_champs.html" %}
+      <button class="btn" type="submit">{% icon "mot-de-passe" %}Enregistrer le mot de passe</button>
+    </form>
+    <p class="auth-alt">Pas de code&nbsp;? <a href="{% url 'core:mail_code' %}">Recevoir un code par courriel</a>, si votre compte a une adresse électronique. Sinon, demandez-en un à l'administrateur de votre coopérative ou au PAM.</p>
+    <p class="auth-alt"><a href="{% url 'core:login' %}">Retour à la connexion</a></p>
+  </div>
+</main>
+{% endblock %}

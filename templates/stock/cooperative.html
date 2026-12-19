@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Stock de la coopérative {{ cooperative.name }}{% endblock %}
+{% block content %}
+{% include "plans/_entete_cooperative.html" %}
+<div class="stock-head">
+  <p class="sub">Soldes au {{ at|date_fr }}{% if low_count %}&nbsp;; {{ low_count }} article{{ low_count|pluriel }} sous le seuil d'alerte{% endif %}. Chaque mouvement est une soumission du formulaire Kobo «&nbsp;Mouvement de stock&nbsp;».</p>
+  {% if can_edit %}<div class="actions">
+    <a class="btn" href="{% url 'stock:movement_add' cooperative.code 'entree' %}">{% icon "entree-stock" %}Ajouter une entrée</a>
+    <a class="btn secondary" href="{% url 'stock:movement_add' cooperative.code 'sortie' %}">{% icon "sortie-stock" %}Ajouter une sortie</a>
+  </div>{% endif %}
+</div>
+{% include "stock/_articles.html" %}
+<section class="card stock-section" aria-labelledby="h-mouvements">
+  <h2 id="h-mouvements">Derniers mouvements</h2>
+  {% include "stock/_mouvements.html" %}
+</section>
+{% endblock %}

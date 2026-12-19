@@ -1,0 +1,13 @@
+{% load ui %}{% for group in groups %}
+{% if group.category == "realise" %}
+<details class="grp-fold">
+  <summary class="grp done">{% glyph "realise" %}{{ group.label }} <b>{{ group.rows|length }}</b></summary>
+  <div class="list">{% for row in group.rows %}{% include "plans/_ligne.html" %}{% endfor %}</div>
+</details>
+{% else %}
+<h2 class="grp {{ group.css }}">{% glyph group.category %}{{ group.label }} <b>{{ group.rows|length }}</b></h2>
+<div class="list">{% for row in group.rows %}{% include "plans/_ligne.html" %}{% endfor %}</div>
+{% endif %}
+{% empty %}
+<div class="empty"><p>Ce plan ne contient encore aucun engagement. Importez le plan depuis la page « Import ».</p></div>
+{% endfor %}

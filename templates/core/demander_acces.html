@@ -1,0 +1,20 @@
+{% extends "layout.html" %}{% load ui %}
+{% block title %}Demander un accès{% endblock %}
+{% block layout %}
+<main id="contenu" class="auth">
+  <div class="auth-card">
+    <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
+    <h1 class="auth-title">Demander un accès</h1>
+    <p class="auth-lead">Votre demande part à l'administrateur de votre coopérative. Dès qu'il l'accepte, vous voyez les informations de la coopérative, en lecture seule.</p>
+    {% if limited %}
+    <div class="msg error" role="alert">{% icon "attention" %}<div>Trop de demandes envoyées depuis cet appareil. Réessayez dans une heure.</div></div>
+    {% endif %}
+    <form method="post" action="{% url 'core:request_access' %}" novalidate>
+      {% csrf_token %}
+      {% include "core/_champs.html" %}
+      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer la demande</button>
+    </form>
+    <p class="auth-alt">Vous avez déjà un compte&nbsp;? <a href="{% url 'core:login' %}">Se connecter</a></p>
+  </div>
+</main>
+{% endblock %}

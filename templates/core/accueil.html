@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Coopératives ConvergeFood</h1>
+    <p class="sub">Extrême-Nord, Adamaoua et Est. Situation au {{ at|date_fr }}.</p>
+  </div>
+  {% if last_sync %}<p class="home-sync">{% icon "synchroniser" %}Données Kobo reçues le {{ last_sync.started_at|date_fr:"court" }} à {{ last_sync.started_at|heure_fr }}</p>{% endif %}
+</div>
+{% if todo %}{% include "core/_a_faire.html" with todo_title="À traiter" %}{% endif %}
+
+<section class="card" aria-labelledby="h-regions">
+  <h2 id="h-regions">Régions du projet</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <th scope="col">Région</th><th scope="col">Sous-bureau du PAM</th>
+        <th scope="col" class="num">Coopératives</th><th scope="col" class="num">Plans chargés</th>
+        <th scope="col" class="num">Membres</th><th scope="col" class="num">Part des femmes</th>
+      </tr></thead>
+      <tbody>
+      {% for row in regions %}
+        <tr{% if not row.cooperatives %} class="is-waiting"{% endif %}>
+          <th scope="row">{{ row.name }}</th>
+          <td>{{ row.office|default:"–" }}</td>
+          <td class="num">{{ row.cooperatives|nombre }}</td>
+          <td class="num">{{ row.plans|nombre }}</td>
+          <td class="num">{% if row.members %}{{ row.members|nombre }}{% else %}–{% endif %}</td>
+          <td class="num">{% if row.members %}{{ row.women_pct|pct }}{% else %}–{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if waiting_regions %}<p class="note-sm">{{ waiting_regions|join:" et " }}&nbsp;: aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel du sous-bureau.</p>{% endif %}
+</section>
+
+<section class="home-block" aria-labelledby="h-modules">
+  <h2 id="h-modules" class="section-title">Modules en service</h2>
+  <ul class="mod-list">
+  {% for line in module_lines %}
+    <li class="mod-row">
+      <div class="mod-main">
+        <a class="mod-name" href="{{ line.summary.url }}">{{ line.module.label }}</a>
+        <p>{{ line.module.summary }}</p>
+      </div>
+      {% if line.summary.figures %}
+      <dl class="mod-figs">
+        {% for fig in line.summary.figures %}<div{% if fig.alert %} class="is-alert"{% endif %}><dt>{{ fig.label }}</dt><dd>{% if fig.percent %}{{ fig.value|pct }}{% else %}{{ fig.value|nombre }}{% endif %}</dd></div>{% endfor %}
+      </dl>
+      {% elif line.summary.note %}<p class="mod-note">{{ line.summary.note }}</p>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+
+{% if planned %}
+<section class="home-block" aria-labelledby="h-prevus">
+  <h2 id="h-prevus" class="section-title">Modules prévus</h2>
+  <p class="section-lead">Ils s'ajoutent un par un, avec la même recette&nbsp;: un formulaire Kobo, ses pages, ses alertes.</p>
+  <ul class="planned-list">{% for module in planned %}<li><b>{{ module.label }}</b>&nbsp;: {{ module.summary }}</li>{% endfor %}</ul>
+  <p class="section-more"><a href="{% url 'core:modules' %}">Voir le détail des modules</a></p>
+</section>
+{% endif %}
+{% endblock %}

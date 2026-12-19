@@ -1,0 +1,19 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Stock du magasin{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Stock du magasin au {{ at|date_fr }}{% endblock %}
+{% block content %}
+{% if can_edit %}
+<div class="m-actions">
+  <a class="btn" href="{% url 'stock:movement_add' cooperative.code 'entree' %}">{% icon "entree-stock" %}Ajouter une entrée</a>
+  <a class="btn secondary" href="{% url 'stock:movement_add' cooperative.code 'sortie' %}">{% icon "sortie-stock" %}Ajouter une sortie</a>
+</div>
+{% else %}
+<p class="readonly-note">{% icon "voir" %}Lecture seule&nbsp;: l'administrateur de la coopérative enregistre les mouvements.</p>
+{% endif %}
+{% include "stock/_articles.html" %}
+<section class="m-card" aria-labelledby="h-mouvements">
+  <h2 class="m-card-title" id="h-mouvements">Derniers mouvements</h2>
+  {% include "stock/_mouvements.html" %}
+</section>
+{% endblock %}

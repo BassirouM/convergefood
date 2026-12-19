@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Visites à valider{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'kobo:sync' %}">{% icon "retour" %}Kobo : synchronisation</a>
+<div class="page-head">
+  <div>
+    <h1>Visites à valider</h1>
+    <p class="sub">{{ total|nombre }} visite{{ total|pluriel }} reçue{{ total|pluriel }} de Kobo. Le statut choisi est écrit dans Kobo ; une visite refusée ne compte plus dans les chiffres.</p>
+  </div>
+</div>
+<div class="card">
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table compact">
+      <thead><tr><th scope="col">Visite</th><th scope="col">Coopérative</th><th scope="col">Engagement</th><th scope="col">État et commentaire</th><th scope="col">Statut</th><th scope="col">Décision</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.visit_date|date_fr }}<br><span class="muted">Soumission {{ row.kobo_id }}</span></td>
+          <td>{{ row.commitment.plan.cooperative.name }}</td>
+          <td><a href="/engagements/{{ row.commitment.code }}/">{{ row.commitment.code }}</a> {{ row.commitment.text|truncatechars:60 }}</td>
+          <td>{{ row.state_label }}{% if row.value is not None %} : {{ row.value|nombre }}{% if row.commitment.unit %} {{ row.commitment.unit }}{% endif %}{% endif %}{% if row.comment %}<br><span class="muted">{{ row.comment|truncatechars:80 }}</span>{% endif %}</td>
+          <td>{% include "kobo/_statut_validation.html" with status=row.validation_status %}</td>
+          <td>
+            <div class="row-actions">
+              {% for status, label in actions %}
+              <form method="post" action="{% url 'kobo:validate' row.kobo_id %}">{% csrf_token %}<input type="hidden" name="statut" value="{{ status }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn small{% if status != 'approved' %} secondary{% endif %}" type="submit">{{ label }}</button></form>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><p>Aucune visite à valider : tout ce qui est arrivé de Kobo a été vu par le sous-bureau.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

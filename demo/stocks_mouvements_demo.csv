@@ -1,0 +1,97 @@
+code_cooperative;article;date;type;motif;quantite;piece
+AVE;riz_blanc;2027-02-21;entree;Usinage du paddy;3000;Bon d'usinage
+AVE;riz_blanc;2027-03-22;sortie;Livraison aux cantines scolaires (PAM);1200;Bon de livraison
+AVE;riz_paddy;2027-02-12;entree;Apport des membres;6000;Bon d'entrée
+AVE;riz_paddy;2027-03-13;sortie;Vente;1900;Bon de sortie
+AVE;riz_paddy;2027-04-14;sortie;Vente;1600;Bon de sortie
+AVE;riz_paddy;2027-04-16;sortie;Vente;2150;Bon de sortie
+AVE;sacs_hermetiques;2027-02-14;entree;Achat;100;Facture fournisseur
+AVE;sacs_hermetiques;2027-03-16;sortie;Utilisation au magasin;40;
+CON;niebe;2027-02-05;entree;Apport des membres;12000;Bon d'entrée
+CON;niebe;2027-03-06;sortie;Vente;3100;Bon de sortie
+CON;niebe;2027-04-08;sortie;Vente;1800;Bon de sortie
+CON;sacs_hermetiques;2027-02-08;entree;Achat;100;Facture fournisseur
+CON;sacs_hermetiques;2027-03-17;sortie;Utilisation au magasin;50;
+COU;mais;2027-02-09;entree;Apport des membres;15000;Bon d'entrée
+COU;mais;2027-03-17;sortie;Livraison aux cantines scolaires (PAM);4300;Bon de sortie
+COU;mais;2027-04-03;sortie;Vente;4300;Bon de sortie
+COU;sacs_hermetiques;2027-02-18;entree;Achat;100;Facture fournisseur
+COU;sacs_hermetiques;2027-03-10;sortie;Utilisation au magasin;40;
+EFF;sorgho;2027-02-05;entree;Apport des membres;6000;Bon d'entrée
+EFF;sorgho;2027-03-05;sortie;Livraison aux cantines scolaires (PAM);1300;Bon de sortie
+EFF;sorgho;2027-04-06;sortie;Vente;1000;Bon de sortie
+EFF;sorgho;2027-04-07;sortie;Perte;50;Constat de perte
+ENT;lait;2027-04-12;entree;Production;200;Cahier de collecte
+ENT;lait;2027-04-12;sortie;Vente;150;Cahier de vente
+ENT;lait;2027-04-14;entree;Production;180;Cahier de collecte
+ENT;lait;2027-04-14;sortie;Vente;150;Cahier de vente
+ENT;lait;2027-04-16;entree;Production;180;Cahier de collecte
+ENT;lait;2027-04-16;sortie;Vente;150;Cahier de vente
+ESP;riz_blanc;2027-02-24;entree;Usinage du paddy;6000;Bon d'usinage
+ESP;riz_blanc;2027-03-11;entree;Usinage du paddy;3500;Bon d'usinage
+ESP;riz_blanc;2027-03-12;sortie;Vente;2000;Bon de livraison
+ESP;riz_blanc;2027-04-15;sortie;Vente;4500;Bon de livraison n° 0412
+ESP;riz_paddy;2027-02-05;entree;Apport des membres;18000;Bon d'entrée
+ESP;riz_paddy;2027-02-20;sortie;Envoi à l'usinage;9000;Bon de sortie
+ESP;riz_paddy;2027-03-10;sortie;Envoi à l'usinage;5000;Bon de sortie
+ESP;sacs_hermetiques;2027-02-15;entree;Achat;120;Facture fournisseur
+ESP;sacs_hermetiques;2027-03-20;sortie;Utilisation au magasin;60;
+HAR;riz_blanc;2027-02-23;entree;Usinage du paddy;3000;Bon d'usinage
+HAR;riz_blanc;2027-03-06;sortie;Livraison aux cantines scolaires (PAM);1200;Bon de livraison
+HAR;riz_paddy;2027-02-01;entree;Apport des membres;8000;Bon d'entrée
+HAR;riz_paddy;2027-03-04;sortie;Livraison aux cantines scolaires (PAM);2700;Bon de sortie
+HAR;riz_paddy;2027-04-11;sortie;Vente;1500;Bon de sortie
+HAR;sacs_hermetiques;2027-02-13;entree;Achat;100;Facture fournisseur
+HAR;sacs_hermetiques;2027-03-07;sortie;Utilisation au magasin;50;
+LUM;sorgho;2027-02-10;entree;Apport des membres;15000;Bon d'entrée
+LUM;sorgho;2027-03-02;sortie;Livraison aux cantines scolaires (PAM);3700;Bon de sortie
+LUM;sorgho;2027-04-03;sortie;Vente;3000;Bon de sortie
+PAI;niebe;2027-02-06;entree;Apport des membres;8000;Bon d'entrée
+PAI;niebe;2027-03-16;sortie;Livraison aux cantines scolaires (PAM);1600;Bon de sortie
+PAI;niebe;2027-04-03;sortie;Vente;1500;Bon de sortie
+PAI;niebe;2027-04-14;sortie;Perte;150;Constat de perte
+PAI;sacs_hermetiques;2027-02-10;entree;Achat;100;Facture fournisseur
+PAI;sacs_hermetiques;2027-03-22;sortie;Utilisation au magasin;50;
+PRG;riz_blanc;2027-02-15;entree;Usinage du paddy;3000;Bon d'usinage
+PRG;riz_blanc;2027-03-05;sortie;Livraison aux cantines scolaires (PAM);1200;Bon de livraison
+PRG;riz_paddy;2027-02-08;entree;Apport des membres;8000;Bon d'entrée
+PRG;riz_paddy;2027-03-18;sortie;Vente;2300;Bon de sortie
+PRG;riz_paddy;2027-04-08;sortie;Vente;1700;Bon de sortie
+PRG;sacs_hermetiques;2027-02-05;entree;Achat;100;Facture fournisseur
+PRG;sacs_hermetiques;2027-03-19;sortie;Utilisation au magasin;50;
+REN;riz_blanc;2027-02-22;entree;Usinage du paddy;3000;Bon d'usinage
+REN;riz_blanc;2027-03-15;sortie;Livraison aux cantines scolaires (PAM);1200;Bon de livraison
+REN;riz_paddy;2027-02-02;entree;Apport des membres;12000;Bon d'entrée
+REN;riz_paddy;2027-03-20;sortie;Livraison aux cantines scolaires (PAM);3200;Bon de sortie
+REN;riz_paddy;2027-04-08;sortie;Vente;2200;Bon de sortie
+REN;sacs_hermetiques;2027-02-12;entree;Achat;100;Facture fournisseur
+REN;sacs_hermetiques;2027-03-16;sortie;Utilisation au magasin;30;
+REU;mais;2027-02-01;entree;Apport des membres;8000;Bon d'entrée
+REU;mais;2027-03-02;sortie;Vente;2200;Bon de sortie
+REU;mais;2027-04-10;sortie;Vente;2200;Bon de sortie
+REU;sacs_hermetiques;2027-02-07;entree;Achat;100;Facture fournisseur
+REU;sacs_hermetiques;2027-03-14;sortie;Utilisation au magasin;40;
+SOL;aliment_volaille;2027-02-20;entree;Achat;20;Facture fournisseur
+SOL;aliment_volaille;2027-03-15;sortie;Consommation (élevage);9;
+SOL;aliment_volaille;2027-04-10;sortie;Consommation (élevage);9;
+SOL;oeufs;2027-03-01;entree;Production;120;Fiche de ponte
+SOL;oeufs;2027-03-20;sortie;Vente;70;Bon de sortie
+SOL;oeufs;2027-04-10;entree;Production;90;Fiche de ponte
+SOL;oeufs;2027-04-15;sortie;Livraison aux cantines scolaires (PAM);60;Bon de livraison
+UNI;mais;2027-02-03;entree;Apport des membres;10000;Bon d'entrée
+UNI;mais;2027-03-11;sortie;Livraison aux cantines scolaires (PAM);2100;Bon de sortie
+UNI;mais;2027-04-13;sortie;Vente;2700;Bon de sortie
+UNI;mais;2027-04-14;sortie;Perte;150;Constat de perte
+UNI;mais;2027-04-16;sortie;Vente;4800;Bon de sortie
+UNI;sacs_hermetiques;2027-02-19;entree;Achat;100;Facture fournisseur
+UNI;sacs_hermetiques;2027-03-11;sortie;Utilisation au magasin;40;
+UNT;riz_blanc;2027-02-15;entree;Usinage du paddy;3000;Bon d'usinage
+UNT;riz_blanc;2027-03-23;sortie;Livraison aux cantines scolaires (PAM);1200;Bon de livraison
+UNT;riz_paddy;2027-02-07;entree;Apport des membres;8000;Bon d'entrée
+UNT;riz_paddy;2027-03-07;sortie;Vente;2500;Bon de sortie
+UNT;riz_paddy;2027-04-09;sortie;Vente;1800;Bon de sortie
+UNT;sacs_hermetiques;2027-02-10;entree;Achat;100;Facture fournisseur
+UNT;sacs_hermetiques;2027-03-07;sortie;Utilisation au magasin;50;
+VIC;oignon;2027-02-10;entree;Apport des membres;12000;Bon d'entrée
+VIC;oignon;2027-03-06;sortie;Livraison aux cantines scolaires (PAM);3100;Bon de sortie
+VIC;oignon;2027-04-03;sortie;Vente;3400;Bon de sortie

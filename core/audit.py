@@ -1,0 +1,70 @@
+"""Journal des accès : qui a fait quoi sur les comptes et les accès, et quand.
+
+Une ligne par événement, jamais modifiée : accès demandé, donné, refusé ou retiré ; administrateur nommé ; compte
+créé, désactivé ou réactivé ; code donné, envoyé par courriel ou utilisé ; mot de passe changé.
+- Les identifiants sont recopiés : la ligne reste lisible si un compte est effacé.
+- Un code n'y est jamais écrit.
+- Le super administrateur lit tout ; l'administrateur d'une coopérative lit ce qui concerne la sienne.
+"""
+from __future__ import annotations
+
+from django.db.models import Q
+
+from core import dates
+from core import permissions as perms
+from core.models import AuditEntry
+
+LIMIT = 200
+DETAIL_MAX = 200
+SENTENCES = {
+    AuditEntry.ACCESS_REQUESTED: "{target} a demandé l'accès",
+    AuditEntry.ACCESS_GIVEN: "{actor} a donné l'accès à {target}",
+    AuditEntry.ACCESS_REFUSED: "{actor} a refusé la demande de {target}",
+    AuditEntry.ACCESS_REMOVED: "{actor} a retiré l'accès à {target}",
+    AuditEntry.ACCESS_ALL: "{actor} a donné à {target} l'accès à toutes les coopératives",
+    AuditEntry.ADMINISTRATOR_NAMED: "{actor} a nommé {target} administrateur de la coopérative",
+    AuditEntry.ACCOUNT_CREATED: "{actor} a créé le compte {target}",
+    AuditEntry.ACCOUNT_DISABLED: "{actor} a désactivé le compte {target}",
+    AuditEntry.ACCOUNT_ENABLED: "{actor} a réactivé le compte {target}",
+    AuditEntry.CODE_GIVEN: "{actor} a donné un code à {target}",
+    AuditEntry.CODE_MAILED: "Un code est parti par courriel pour {target}",
+    AuditEntry.CODE_USED: "{target} a choisi son mot de passe avec un code",
+    AuditEntry.PASSWORD_CHANGED: "{target} a changé son mot de passe",
+}
+
+
+def _username(user) -> str:
+    return user.get_username() if user is not None else ""
+
+
+def _cooperative_of(user):
+    profile = getattr(user, "profile", None)
+    return profile.cooperative if profile is not None and profile.cooperative_id else None
+
+
+def record(action: str, *, actor=None, target=None, cooperative=None, detail: str = "", at=None) -> AuditEntry:
+    """Écrit une ligne. La coopérative est, à défaut, celle du compte concerné."""
+    return AuditEntry.objects.create(
+        at=at or dates.now(), action=action,
+        actor=actor, actor_name=_username(actor), target=target, target_name=_username(target),
+        cooperative=cooperative if cooperative is not None else _cooperative_of(target),
+        detail=detail[:DETAIL_MAX],
+    )
+
+
+def sentence(entry: AuditEntry) -> str:
+    """La ligne en une phrase : « coop.esp a donné l'accès à membre.esp »."""
+    pattern = SENTENCES.get(entry.action, entry.get_action_display())
+    return pattern.format(actor=entry.actor_name or "Un compte effacé", target=entry.target_name or "un compte effacé")
+
+
+def entries_for(user, query: str = "", limit: int = LIMIT) -> list[AuditEntry]:
+    """Les dernières lignes que ce compte peut lire, les plus récentes d'abord."""
+    rows = AuditEntry.objects.select_related("cooperative")
+    if not perms.can_grant_all_cooperatives(user):
+        rows = rows.filter(cooperative__in=perms.access_cooperatives(user))
+    query = " ".join(query.split())
+    if query:
+        rows = rows.filter(Q(actor_name__icontains=query) | Q(target_name__icontains=query)
+                           | Q(cooperative__name__icontains=query))
+    return list(rows.order_by("-at", "-pk")[:limit])

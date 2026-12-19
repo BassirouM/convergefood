@@ -1,0 +1,8 @@
+# Fins de ligne : LF dans le dépôt pour tous les fichiers texte, quel que soit l'ordinateur.
+* text=auto
+# Les fichiers de déploiement Linux restent en LF, même sous Windows.
+*.sh text eol=lf
+deploy/* text eol=lf
+# Les scripts Windows gardent leurs fins de ligne CRLF telles quelles, y compris dans une archive téléchargée.
+*.bat -text
+*.ps1 -text

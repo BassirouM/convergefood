@@ -1,0 +1,26 @@
+# Versions exactes de l'application, telles qu'elles ont été installées et essayées.
+# Écrit par outils/figer_dependances.py avec Python 3.14 ; ne pas modifier à la main.
+# Production : python -m pip install -r requirements.lock.txt
+
+asgiref==3.13.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6 ; sys_platform == "win32"
+Django==6.1.4
+et_xmlfile==2.0.0
+idna==3.21
+lxml==6.2.1
+openpyxl==3.1.5
+pillow==13.0.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
+python-docx==1.2.0
+python-dotenv==1.2.4
+qrcode==8.2
+requests==2.34.2
+sqlparse==0.6.1
+typing_extensions==4.16.0
+tzdata==2026.6 ; sys_platform == "win32"
+urllib3==2.8.0
+waitress==3.0.2
+whitenoise==6.12.0

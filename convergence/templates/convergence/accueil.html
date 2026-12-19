@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load ui fr %}
+{% block title %}Convergence{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Convergence</h1>
+    <p class="sub">Les interventions du programme qui se rejoignent sur chaque coopérative, région par région. Chaque module apporte sa colonne&nbsp;; les chiffres sont calculés à l'ouverture de la page.</p>
+  </div>
+  <div class="actions"><a class="btn" href="{% url 'convergence:note' %}">{% icon "document" %}Note de situation (Word)</a></div>
+</div>
+
+<div class="conv-top">
+  <section class="card conv-score" aria-labelledby="h-essentiel">
+    <h2 id="h-essentiel" class="sr-only">L'essentiel</h2>
+    <p class="kv">{{ view.complete }}<span>&nbsp;sur {{ view.total }}</span></p>
+    <p class="conv-headline">{{ view.headline_label|capfirst }}.</p>
+    <ul class="conv-regions-mini">
+      {% for region in view.regions %}<li><b>{{ region.name }}</b>&nbsp;: {% if region.rows %}{{ region.complete }} sur {{ region.rows|length }}{% else %}aucune coopérative suivie pour l'instant{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card conv-chart" aria-labelledby="h-interventions">
+    <h2 id="h-interventions">Interventions en place</h2>
+    {{ chart }}
+    <p class="legend"><span><i class="sw sw-on"></i>En place</span><span><i class="sw sw-watch"></i>À suivre</span><span><i class="sw sw-off"></i>Absente</span></p>
+  </section>
+</div>
+
+{% if view.priorities %}
+<section class="acc-section" aria-labelledby="h-agir">
+  <h2 id="h-agir">Où agir d'abord</h2>
+  <ul class="upd-list conv-priorities">
+    {% for row in view.priorities %}
+    <li class="upd-row">
+      <div class="upd-head"><b><a href="{% url 'plans:plan' row.cooperative.code %}">{{ row.cooperative.name }}</a></b><span class="acc-meta">{{ row.cooperative.region }}, filière {{ row.cooperative.get_sector_display }}</span></div>
+      <ul class="conv-gaps">
+        {% for gap in row.gaps %}<li class="conv-cell {{ gap.cell.state }}">{% icon gap.cell.icon %}<span><b>{{ gap.column }}</b>&nbsp;: {{ gap.cell.text|initiale_minuscule }}</span></li>{% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="acc-section" aria-labelledby="h-matrice">
+  <h2 id="h-matrice">Coopérative par coopérative</h2>
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="table conv-table">
+        <thead><tr><th scope="col">Coopérative</th>{% for column in view.columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
+        {% for region in view.regions %}
+        <tbody>
+          <tr class="conv-region-row"><th scope="rowgroup" colspan="{{ view.columns|length|add:1 }}">{{ region.name }}{% if region.office %}, sous-bureau de {{ region.office }}{% endif %}<span>{{ region.members|nombre }} membres, dont {{ region.women_pct }}&nbsp;% de femmes</span></th></tr>
+          {% for row in region.rows %}
+          <tr>
+            <th scope="row"><a href="{% url 'plans:plan' row.cooperative.code %}">{{ row.cooperative.name }}</a><span class="sub">{{ row.cooperative.get_sector_display|capfirst }}{% if row.complete %}, toutes les interventions{% endif %}</span></th>
+            {% for entry in row.entries %}
+            <td data-label="{{ entry.column }}"><span class="conv-cell {{ entry.cell.state }}">{% icon entry.cell.icon %}<span><b>{{ entry.cell.label }}</b><small>{{ entry.cell.text }}</small></span></span></td>
+            {% endfor %}
+          </tr>
+          {% empty %}
+          <tr><td class="conv-empty" colspan="{{ view.columns|length|add:1 }}">Aucune coopérative suivie dans cette région pour l'instant.</td></tr>
+          {% endfor %}
+        </tbody>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  <p class="note-sm">En place&nbsp;: l'intervention fonctionne. À suivre&nbsp;: elle existe mais demande une action. Absente&nbsp;: elle n'a pas encore commencé. Un nouveau module ajoute ici sa colonne.</p>
+</section>
+{% endblock %}

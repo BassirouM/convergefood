@@ -1,0 +1,17 @@
+.git
+.venv
+.env
+**/.env
+instance
+staticfiles
+_essai_*
+__pycache__
+*.pyc
+journal_*.txt
+ETAT_CONSTRUCTION.txt
+outils_kit
+design
+.claude
+.github
+docs/captures
+_publication

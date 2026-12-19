@@ -1,0 +1,22 @@
+{% load static fr ui %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Accueil{% endblock %} – ConvergeFood</title>
+<meta name="theme-color" content="#006BA6">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="{% static 'icons/favicon-48.png' %}">
+<link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+<meta name="apple-mobile-web-app-title" content="ConvergeFood">
+<link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ STATIC_VERSION }}">
+<script src="{% static 'js/app.js' %}?v={{ STATIC_VERSION }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
+<a class="skip" href="#contenu">Aller au contenu</a>
+{% if DEMO_MODE %}<div class="demo-banner">Démonstration : données fictives. Date simulée : {{ TODAY|date_fr:"long" }}.</div>{% endif %}
+{% block layout %}{% endblock %}
+</body>
+</html>

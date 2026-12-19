@@ -1,0 +1,9 @@
+<h2 id="titre-code" class="code-label">{{ code_label|default:"Code à donner" }}</h2>
+<p class="code-value">{{ code }}</p>
+<p class="code-until">Valable {{ validity_days }} jours, pour une seule fois.</p>
+<ol class="code-steps">
+  <li>Donnez à la personne ce code et son identifiant, <span class="acc-id">{{ account.username }}</span>, de vive voix ou par téléphone. Ne les écrivez pas dans un groupe de discussion.</li>
+  <li>Sur la page de connexion, elle choisit «&nbsp;Entrer un code&nbsp;».</li>
+  <li>Elle tape son identifiant, ce code, puis choisit son mot de passe.</li>
+</ol>
+<p class="note-sm">Ce code ne s'affichera plus. S'il se perd, donnez-en un nouveau&nbsp;: l'ancien ne marchera plus.</p>

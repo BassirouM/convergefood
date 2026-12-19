@@ -1,0 +1,271 @@
+"""Fiche de la coopérative : son administrateur propose, le PAM confirme, la fiche confirmée part dans Kobo."""
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import transaction
+
+from core import dates
+from core import permissions as perms
+from core.templatetags.fr import date_fr, nombre
+from registry.models import CooperativeSheet, SheetUpdate
+
+logger = logging.getLogger(__name__)
+NBSP = "\u00a0"
+
+
+@dataclass(frozen=True)
+class SheetField:
+    key: str
+    label: str
+    target: str  # "cooperative" (membres et femmes, utilisés par le tableau de bord) ou "sheet"
+    kind: str  # "int", "decimal", "text" ou "date"
+    unit: str = ""
+
+
+FIELDS = (
+    SheetField("members", "Membres", "cooperative", "int"),
+    SheetField("women_members", "dont femmes", "cooperative", "int"),
+    SheetField("young_members", "dont jeunes (moins de 35 ans)", "sheet", "int"),
+    SheetField("area_ha", "Superficie cultivée", "sheet", "decimal", "ha"),
+    SheetField("storage_t", "Capacité de stockage", "sheet", "decimal", "t"),
+    SheetField("registration", "Numéro d'enregistrement", "sheet", "text"),
+    SheetField("last_assembly", "Dernière assemblée générale", "sheet", "date"),
+)
+FIELD_BY_KEY = {field.key: field for field in FIELDS}
+
+
+class UpdateError(Exception):
+    """Mise à jour refusée ; le message dit quoi faire."""
+
+
+@dataclass(frozen=True)
+class Line:
+    label: str
+    value: str
+
+
+@dataclass(frozen=True)
+class ChangeLine:
+    label: str
+    old: str
+    new: str
+
+
+def own_cooperative(user):
+    """La coopérative d'un compte de coopérative (administrateur ou membre accepté), sinon None."""
+    from plans.models import Cooperative
+
+    cooperative_id = perms.user_cooperative_id(user)
+    if cooperative_id is None:
+        return None
+    return Cooperative.objects.select_related("partner").filter(pk=cooperative_id).first()
+
+
+def sheet_of(cooperative) -> CooperativeSheet:
+    sheet, _created = CooperativeSheet.objects.get_or_create(cooperative=cooperative)
+    return sheet
+
+
+def _owner(cooperative, sheet, field: SheetField):
+    return cooperative if field.target == "cooperative" else sheet
+
+
+def current_values(cooperative) -> dict:
+    sheet = sheet_of(cooperative)
+    return {field.key: getattr(_owner(cooperative, sheet, field), field.key) for field in FIELDS}
+
+
+def stored(value):
+    """Forme gardée dans le journal des changements (JSON) : entiers, textes, décimaux et dates en texte."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, Decimal):
+        return str(value.quantize(Decimal("0.1")))
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
+
+
+def _model_value(field: SheetField, value):
+    if value is None:  # membres et femmes de la coopérative : 0 ; chiffres de la fiche : vides
+        if field.kind == "text":
+            return ""
+        return 0 if field.kind == "int" and field.target == "cooperative" else None
+    if field.kind == "int":
+        return int(value)
+    if field.kind == "decimal":
+        return Decimal(str(value))
+    if field.kind == "date":
+        return date.fromisoformat(value) if isinstance(value, str) else value
+    return value
+
+
+def display(field: SheetField, value) -> str:
+    if value is None or value == "":
+        return "non renseigné"
+    if field.kind == "date":
+        return date_fr(date.fromisoformat(value) if isinstance(value, str) else value)
+    if field.kind in ("int", "decimal"):
+        text = nombre(value)
+        return f"{text}{NBSP}{field.unit}" if field.unit else text
+    return str(value)
+
+
+def facts(cooperative) -> list[Line]:
+    """La fiche telle qu'elle est (confirmée) : membres, femmes (avec leur part), jeunes, terres, magasin…"""
+    from core.numbers import pct
+
+    values = current_values(cooperative)
+    lines = []
+    for field in FIELDS:
+        text = display(field, values[field.key])
+        if field.key == "women_members" and values["members"]:
+            text = f"{text} ({pct(values['women_members'], values['members'])}{NBSP}%)"
+        lines.append(Line(field.label, text))
+    return lines
+
+
+def missing_count(cooperative) -> int:
+    """Nombre d'informations de la fiche encore « non renseigné »."""
+    values = current_values(cooperative)
+    return sum(1 for field in FIELDS if values[field.key] is None or values[field.key] == "")
+
+
+def pending_update(cooperative) -> SheetUpdate | None:
+    return cooperative.sheet_updates.filter(status=SheetUpdate.PENDING).first()
+
+
+def latest_decision(cooperative) -> SheetUpdate | None:
+    return cooperative.sheet_updates.exclude(status=SheetUpdate.PENDING).order_by("-decided_at", "-id").first()
+
+
+def change_lines(update: SheetUpdate) -> list[ChangeLine]:
+    """Dans l'ordre de la fiche : PostgreSQL ne garde pas l'ordre des clés d'un champ JSON."""
+    return [ChangeLine(field.label, display(field, update.changes[field.key][0]),
+                       display(field, update.changes[field.key][1]))
+            for field in FIELDS if field.key in update.changes]
+
+
+def partner_label(cooperative) -> str:
+    """« partenaire B » : le nom du partenaire dans une phrase."""
+    name = cooperative.partner.name if cooperative.partner_id else "partenaire"
+    return name[:1].lower() + name[1:]
+
+
+def propose(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
+    if not perms.can_edit_sheet(by, cooperative):
+        raise UpdateError("Seul l'administrateur de la coopérative met sa fiche à jour.")
+    with transaction.atomic():
+        if pending_update(cooperative) is not None:
+            raise UpdateError("Une mise à jour attend déjà la confirmation du PAM.")
+        current = current_values(cooperative)
+        changes = {}
+        for field in FIELDS:
+            old, new = stored(current[field.key]), stored(values.get(field.key))
+            if old != new:
+                changes[field.key] = [old, new]
+        if not changes:
+            raise UpdateError("Aucun changement : la fiche est déjà à jour.")
+        update = SheetUpdate.objects.create(
+            cooperative=cooperative, changes=changes, note=(note or "").strip()[:300], proposed_by=by,
+            proposed_at=dates.now(),
+        )
+    logger.info("Fiche de %s : mise à jour proposée par %s (%s).", cooperative.code, by.get_username(), ", ".join(changes))
+    return update
+
+
+def _record_in_kobo(cooperative, by) -> None:
+    """Journal Kobo : la fiche confirmée part dans Kobo (Kobo simulé dans cette version)."""
+    from kobo.models import KoboExchange
+
+    if settings.KOBO_MODE == "live":
+        logger.warning("Fiche de %s confirmée : aucun formulaire Kobo « fiche » configuré, rien n'est envoyé.",
+                       cooperative.code)
+        return
+    KoboExchange.record(KoboExchange.WRITE, "fiche", f"Fiche de la coopérative {cooperative.name} confirmée",
+                        count=1, user=by)
+
+
+def confirm(update: SheetUpdate, by) -> str:
+    cooperative = update.cooperative
+    if not perms.can_confirm_update(by, cooperative):
+        raise UpdateError("Seul le PAM confirme la fiche d'une coopérative.")
+    with transaction.atomic():
+        update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
+        if update.status != SheetUpdate.PENDING:
+            raise UpdateError("Cette mise à jour a déjà reçu une réponse.")
+        sheet = sheet_of(cooperative)
+        for key, (_old, new) in update.changes.items():
+            field = FIELD_BY_KEY.get(key)
+            if field is not None:
+                setattr(_owner(cooperative, sheet, field), key, _model_value(field, new))
+        at = dates.now()
+        cooperative.save()
+        sheet.confirmed_at, sheet.confirmed_by = at, by
+        sheet.save()
+        update.status, update.decided_by, update.decided_at = SheetUpdate.CONFIRMED, by, at
+        update.save()
+        _record_in_kobo(cooperative, by)
+    logger.info("Fiche de %s confirmée par %s.", cooperative.code, by.get_username())
+    return f"Fiche de la coopérative {cooperative.name} confirmée : le PAM la reçoit à jour."
+
+
+def send_back(update: SheetUpdate, by, remark: str) -> str:
+    cooperative = update.cooperative
+    if not perms.can_confirm_update(by, cooperative):
+        raise UpdateError("Seul le PAM répond à la mise à jour d'une coopérative.")
+    remark = (remark or "").strip()
+    if len(remark) < 3:
+        raise UpdateError("Écrivez ce que la coopérative doit corriger.")
+    with transaction.atomic():
+        update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
+        if update.status != SheetUpdate.PENDING:
+            raise UpdateError("Cette mise à jour a déjà reçu une réponse.")
+        update.status, update.decided_by, update.decided_at = SheetUpdate.RETURNED, by, dates.now()
+        update.remark = remark[:300]
+        update.save()
+    return f"Mise à jour renvoyée à la coopérative {cooperative.name}, avec votre remarque."
+
+
+def scoped_updates(user):
+    """Mises à jour visibles : toutes pour le PAM, celles des coopératives de son partenaire pour un agent."""
+    updates = SheetUpdate.objects.select_related("cooperative__partner", "proposed_by__profile", "decided_by__profile")
+    if perms.role(user) == perms.AGENT:
+        partner_id = getattr(getattr(user, "profile", None), "partner_id", None)
+        return updates.filter(cooperative__partner_id=partner_id) if partner_id else updates.none()
+    return updates if perms.can_view_updates(user) else updates.none()
+
+
+def pending_count(user) -> int:
+    """Nombre affiché sur l'entrée du menu : ce que ce compte doit confirmer."""
+    if not perms.can_confirm_update(user):
+        return 0
+    return scoped_updates(user).filter(status=SheetUpdate.PENDING).count()
+
+
+def home_summary(user):
+    """Chiffres du registre sur l'accueil (point d'extension) : pour le PAM et les agents seulement."""
+    from django.urls import reverse
+
+    from core.modules import Figure, Summary
+    from plans.models import Cooperative
+
+    if not perms.can_view_updates(user):
+        return None
+    updates = scoped_updates(user)
+    pending = updates.filter(status=SheetUpdate.PENDING).count()
+    cooperatives = perms.dashboard_cooperatives(user)
+    if perms.role(user) == perms.AGENT:
+        cooperatives = Cooperative.objects.filter(partner_id=user.profile.partner_id)
+    sheets = CooperativeSheet.objects.filter(cooperative__in=cooperatives).count()
+    confirmed = updates.filter(status=SheetUpdate.CONFIRMED).count()
+    return Summary(url=reverse("registry:updates"), figures=(
+        Figure(sheets, "fiche" if sheets <= 1 else "fiches"),
+        Figure(pending, "à confirmer", alert=bool(pending)),
+        Figure(confirmed, "confirmée" if confirmed <= 1 else "confirmées"),
+    ))

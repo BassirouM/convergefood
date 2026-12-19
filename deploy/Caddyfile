@@ -1,0 +1,11 @@
+# Relais HTTPS (Caddy) : certificat automatique, HTTP renvoyé vers HTTPS.
+# Sert aussi bien avec Docker (deploy/compose.yml) que sur un serveur Linux, où l'on donne :
+#   SITE_ADDRESS=suivi.exemple.org  et  APPLICATION=127.0.0.1:8000
+# Non exécuté sur l'ordinateur de démonstration : à valider par l'équipe informatique.
+{$SITE_ADDRESS} {
+	# Une photo de preuve pèse 5 Mo au plus : au-delà de 20 Mo, la requête est refusée avant l'application.
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy {$APPLICATION:127.0.0.1:8000}
+}

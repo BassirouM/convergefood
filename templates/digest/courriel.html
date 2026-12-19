@@ -1,0 +1,68 @@
+{% load fr %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
+<tr><td align="center" style="padding:0 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:'Atkinson Hyperlegible',Arial,Helvetica,sans-serif;color:#1E2A24;font-size:14px;line-height:1.4;">
+  <tr><td style="padding:12px 0 10px;color:#5F6B66;font-size:14px;">{{ region }}, semaine du {{ week_start|date_fr }}.</td></tr>
+  <tr><td>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td width="48%" valign="top" style="background:#F7E1D8;border-radius:12px;padding:10px 11px;color:#9A3F1E;">
+          <div style="font-size:26px;font-weight:700;line-height:1.1;">{{ late_count }}</div>
+          <div style="font-size:13px;line-height:1.3;padding-top:2px;">{{ late_count|pluriel:"engagement,engagements" }} en retard</div>
+        </td>
+        <td width="8" style="width:8px;min-width:8px;font-size:0;line-height:0;">&nbsp;</td>
+        <td width="48%" valign="top" style="background:#FBEFD6;border-radius:12px;padding:10px 11px;color:#83570B;">
+          <div style="font-size:26px;font-weight:700;line-height:1.1;">{{ no_visit|length }}</div>
+          <div style="font-size:13px;line-height:1.3;padding-top:2px;">{{ no_visit|length|pluriel:"coopérative,coopératives" }} sans visite depuis plus de 30&nbsp;jours</div>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:16px 0 6px;font-size:16px;font-weight:700;">Engagements en retard</td></tr>
+  <tr><td>
+    {% if late_rows %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;line-height:1.3;">
+      <tr>
+        <th align="left" style="padding:5px 4px 5px 0;color:#5F6B66;font-weight:700;border-bottom:1px solid #DCE3DD;">Coopérative</th>
+        <th align="left" style="padding:5px 4px;color:#5F6B66;font-weight:700;border-bottom:1px solid #DCE3DD;">Engagement</th>
+        <th align="right" style="padding:5px 0 5px 4px;color:#5F6B66;font-weight:700;border-bottom:1px solid #DCE3DD;">Retard</th>
+      </tr>
+      {% for row in late_rows %}
+      <tr>
+        <td valign="top" style="padding:7px 6px 7px 0;border-bottom:1px solid #DCE3DD;">
+          <b>{{ row.cooperative.name }}</b><br>
+          <span style="color:#5F6B66;font-size:12px;">{{ row.cooperative.commune }}</span>
+        </td>
+        <td valign="top" style="padding:7px 6px;border-bottom:1px solid #DCE3DD;">{{ row.commitment.text }}</td>
+        <td valign="top" align="right" style="padding:7px 0 7px 4px;border-bottom:1px solid #DCE3DD;color:#9A3F1E;font-weight:700;white-space:nowrap;">{{ row.status.days_late }}&nbsp;j</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p style="margin:0;">Aucun engagement en retard cette semaine.</p>
+    {% endif %}
+  </td></tr>
+  <tr><td style="padding:16px 0 6px;font-size:16px;font-weight:700;">Sans visite depuis plus de 30&nbsp;jours</td></tr>
+  <tr><td>
+    {% for row in no_visit %}
+    <p style="margin:0 0 6px;font-size:14px;"><b>{{ row.name }}</b>, {{ row.commune }}&nbsp;: {% if row.last_visit %}dernière visite le {{ row.last_visit }}{% else %}aucune visite reçue{% endif %}</p>
+    {% empty %}
+    <p style="margin:0;">Toutes les coopératives ont reçu une visite depuis moins de 30&nbsp;jours.</p>
+    {% endfor %}
+  </td></tr>
+  <tr><td style="padding:14px 0 8px;">
+    <a href="{{ dashboard_url }}" target="_blank" style="display:block;background:#006BA6;color:#ffffff;text-decoration:none;text-align:center;font-weight:700;font-size:15px;padding:11px 14px;border-radius:10px;">Ouvrir le tableau de bord</a>
+  </td></tr>
+  <tr><td style="padding:2px 0 20px;color:#5F6B66;font-size:12px;">Envoyé chaque lundi par le tableau de bord ConvergeFood.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

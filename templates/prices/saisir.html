@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Saisir un relevé de prix{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'prices:table' %}">{% icon "retour" %}Prix des marchés</a>
+<div class="page-head"><div><h1>Saisir un relevé de prix</h1><p class="sub">Un relevé, ce sont les prix d'une semaine sur un marché. Il part dans Kobo, la base de données du PAM, puis s'affiche dans la plateforme.</p></div></div>
+<section class="card form-card" aria-labelledby="h-releve">
+  <form method="get" class="period-form choose-form" aria-label="Semaine et marché du relevé">
+    <label for="choix_semaine">Semaine{{ chooser.semaine }}</label>
+    <label for="choix_marche">Marché{{ chooser.marche }}</label>
+    <button class="btn secondary small" type="submit">Afficher</button>
+  </form>
+  <h2 id="h-releve" class="survey-title">{{ market.name }}, semaine du {{ week|date_fr }}</h2>
+  <p class="muted survey-lead">{% if existing %}Ce relevé existe déjà&nbsp;: les prix affichés sont ceux enregistrés. Corrigez ceux qui ont changé.{% else %}Les prix sont préremplis avec ceux de la semaine précédente&nbsp;: corrigez ceux qui ont changé, videz ceux qui n'ont pas été relevés.{% endif %}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    <div class="price-fields">{% include "core/_champs.html" %}</div>
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer le relevé</button>
+      <a class="btn secondary" href="{% url 'prices:table' %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

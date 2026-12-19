@@ -1,0 +1,38 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Journal des accès{% endblock %}
+{% block head_title %}Membres et accès{% endblock %}
+{% block head_sub %}{% if own_cooperative %}Coopérative {{ own_cooperative.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Journal des accès</h1>
+    <p class="sub">{% if super_admin %}Qui a créé, désactivé ou réactivé un compte, donné ou retiré un accès, donné un code, et quand. Les {{ limit }} derniers événements.{% else %}Ce qui a changé dans les accès de la coopérative {{ own_cooperative.name }}, et qui l'a fait. Les {{ limit }} derniers événements.{% endif %}</p>
+  </div>
+</div>
+{% if super_admin %}
+<form method="get" class="filters acc-search" role="search" aria-label="Chercher dans le journal">
+  <label class="flt{% if query %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">Chercher dans le journal</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Identifiant ou coopérative" maxlength="80">
+  </label>
+  <button class="btn secondary" type="submit">Chercher</button>
+  {% if query %}<a class="reset-link" href="{% url 'core:access_journal' %}">Tout afficher</a>{% endif %}
+</form>
+{% endif %}
+{% if rows %}
+<ul class="acc-list">
+  {% for row in rows %}
+  <li class="acc-row">
+    <div class="acc-main">
+      <div class="acc-name">{{ row.sentence }}</div>
+      <div class="acc-meta">{{ row.entry.at|date_heure_fr }}{% if super_admin and row.entry.cooperative %}, coopérative {{ row.entry.cooperative.name }}{% endif %}{% if row.entry.detail %}, {{ row.entry.detail }}{% endif %}</div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% elif query %}
+<p class="acc-empty">Rien dans le journal pour «&nbsp;{{ query }}&nbsp;».</p>
+{% else %}
+<p class="acc-empty">Le journal est vide. Chaque accès donné ou retiré, chaque compte créé et chaque code donné s'y inscrira.</p>
+{% endif %}
+<div class="form-actions"><a class="btn secondary" href="{% url 'core:access' %}">{% icon "retour" %}{% if super_admin %}Retour aux comptes{% else %}Retour aux membres{% endif %}</a></div>
+{% endblock %}

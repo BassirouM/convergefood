@@ -1,0 +1,13 @@
+{% load fr ui %}{% if recent %}
+<ul class="mv-list">
+  {% for move in recent %}
+  <li>
+    <span class="mv-ico {{ move.kind }}">{% if move.kind == "entree" %}{% icon "entree-stock" %}{% else %}{% icon "sortie-stock" %}{% endif %}</span>
+    <div class="mv-main"><b>{{ move.item.label }}</b><span>{{ move.get_kind_display }}&nbsp;: {{ move.label }}</span></div>
+    <div class="mv-side"><b>{% if move.kind == "sortie" %}−{% else %}+{% endif %}{{ move.quantity|nombre }}&nbsp;{{ move.item.unit }}</b><span>{{ move.day|date_fr:"court" }}</span></div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p>Aucun mouvement enregistré.</p></div>
+{% endif %}

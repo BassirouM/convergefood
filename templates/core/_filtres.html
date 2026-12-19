@@ -1,0 +1,27 @@
+{% load fr ui %}<details class="filter-box" open data-fold-on-phone>
+<summary>{% icon "filtre" %}Filtres{% if filters.chips %}<span class="fcount-badge">{{ filters.chips|length }}</span><span class="visually-hidden"> actif{{ filters.chips|length|pluriel }}</span>{% endif %}</summary>
+<form method="get" class="filters" data-autosubmit data-clean-get role="search" aria-label="Filtres">
+  {% for field in filters.fields %}
+  <label class="flt{% if field.value %} active{% endif %}">{% if forloop.first %}{% icon "filtre" %}{% endif %}{{ field.label }}&nbsp;:
+    <select name="{{ field.key }}">
+      <option value="">{{ field.default }}</option>
+      {% for value, label in field.choices %}<option value="{{ value }}"{% if value == field.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <span class="chev" aria-hidden="true">{% icon "chevron-bas" %}</span>
+  </label>
+  {% endfor %}
+  {% if filters.has_search %}
+  <label class="flt{% if filters.values.q %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">Rechercher</span>
+    <input type="search" name="q" value="{{ filters.values.q|default:'' }}" placeholder="Coopérative, commune, engagement" maxlength="80">
+  </label>
+  {% endif %}
+  <button class="btn secondary" type="submit" data-nojs>Filtrer</button>
+</form>
+</details>
+{% if filters.chips %}
+<div class="chips-active">
+  <span class="visually-hidden">Filtres actifs&nbsp;:</span>
+  {% for chip in filters.chips %}<a class="fchip" href="{{ chip.remove_url }}"><span class="k">{{ chip.label }}&nbsp;:</span> {{ chip.value }}<span class="x" aria-hidden="true">{% icon "fermer" %}</span><span class="visually-hidden">(retirer ce filtre)</span></a>{% endfor %}
+  <a class="reset-link" href="{{ request.path }}">Réinitialiser</a>
+</div>
+{% endif %}

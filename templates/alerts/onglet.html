@@ -1,0 +1,17 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Alertes{% endblock %}
+{% block head_title %}Alertes{% endblock %}
+{% block head_sub %}Coopérative {{ cooperative.name }}, au {{ TODAY|date_fr }}{% endblock %}
+{% block content %}
+{% if alerts %}
+<p class="m-lead">{{ alerts|length }} point{{ alerts|length|pluriel }} à suivre pour votre coopérative.</p>
+{% for group in groups %}
+<section class="alert-group" aria-labelledby="niveau-{{ group.level }}">
+  <h2 class="level-title" id="niveau-{{ group.level }}">{% state_chip group.level group.label %}<span>{{ group.alerts|length }} alerte{{ group.alerts|length|pluriel }}</span></h2>
+  {% include "alerts/_liste.html" with alerts=group.alerts %}
+</section>
+{% endfor %}
+{% else %}
+<div class="m-card"><div class="empty"><p>Aucune alerte pour votre coopérative&nbsp;: aucun engagement en retard, aucune échéance dans les 14 jours, aucun stock bas.</p></div></div>
+{% endif %}
+{% endblock %}

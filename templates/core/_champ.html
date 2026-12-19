@@ -1,0 +1,21 @@
+{% load ui %}<div class="field{% if field.errors %} has-error{% endif %}">
+  {% if field.widget_type == "radioselect" %}
+  <span class="label" id="{{ field.auto_id }}_label">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
+  <div class="radios" role="radiogroup" aria-labelledby="{{ field.auto_id }}_label">
+    {% for choice in field %}<label class="radio">{{ choice.tag }}{{ choice.choice_label }}</label>{% endfor %}
+  </div>
+  {% elif field.widget_type == "checkboxselectmultiple" %}
+  <span class="label" id="{{ field.auto_id }}_label">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
+  <div class="checks{% if field.field.widget.attrs.class %} {{ field.field.widget.attrs.class }}{% endif %}" role="group" aria-labelledby="{{ field.auto_id }}_label">
+    {% for choice in field %}<label class="check">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+  </div>
+  {% elif field.widget_type == "file" or field.widget_type == "clearablefile" %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  {% include "core/_choix_fichier.html" with input=field input_id=field.id_for_label %}
+  {% else %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  {{ field }}
+  {% endif %}
+  {% if field.help_text %}<span class="hint">{{ field.help_text|safe }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>

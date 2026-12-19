@@ -1,0 +1,42 @@
+{% extends "layout.html" %}{% load ui %}
+{% block title %}Comptes de démonstration{% endblock %}
+{% block layout %}
+<main id="contenu" class="page">
+  <a class="backlink" href="{% url 'core:login' %}">{% icon "retour" %}Retour à la connexion</a>
+  <div class="page-head">
+    <div>
+      <h1>Comptes de démonstration</h1>
+      <p class="sub">Comptes et données fictifs, pour la démonstration uniquement. Tous les comptes ont le même mot de passe de démonstration (réglage <code>DEMO_PASSWORD</code>, voir <code>docs/COMPTES_DE_TEST.md</code>).</p>
+    </div>
+  </div>
+  {% include "core/_messages.html" %}
+  <div class="card">
+    {% if accounts %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Identifiant</th><th scope="col">Nom affiché</th><th scope="col">Profil</th><th scope="col">Périmètre</th><th scope="col"><span class="sr-only">Connexion</span></th></tr></thead>
+        <tbody>
+          {% for item in accounts %}{% with account=item.row %}
+          <tr>
+            <td><code>{{ account.username }}</code></td>
+            <td>{{ account.name }}</td>
+            <td>{{ account.role_label }}</td>
+            <td>{{ account.scope }}</td>
+            <td class="r">
+              {% if item.quick %}
+              <form method="post" action="{% url 'core:quick_login' account.username %}">{% csrf_token %}
+                <button class="btn small secondary" type="submit">{% icon "connexion" %}Se connecter</button>
+              </form>
+              {% else %}<span class="muted">Mot de passe requis</span>{% endif %}
+            </td>
+          </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><p>Aucun compte de démonstration. Lancez <code>DEMARRER.bat</code> ou <code>REINITIALISER_DEMO.bat</code>.</p></div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}
+<div class="errorpage">
+  <p class="code">Erreur 403</p>
+  <h1>Cette page n'est pas ouverte à votre profil</h1>
+  <p>Votre compte ne donne pas accès à cette page. Si vous pensez que c'est une erreur, demandez au sous-bureau de Maroua.</p>
+  <a class="btn" href="{% url 'core:home' %}">{% icon "retour" %}Retour à l'accueil</a>
+</div>
+{% endblock %}

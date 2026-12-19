@@ -1,0 +1,123 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Contenus de conseil{% endblock %}
+{% block head_title %}Contenus de conseil{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Contenus de conseil</h1>
+    {% if reviewer %}
+    <p class="sub">Messages de sensibilisation et conseils agricoles, avec photo, message audio et vidéo. Les agences proposent, le PAM valide&nbsp;: rien n'arrive aux coopératives sans son accord. Ce que vous ajoutez vous-même est publié tout de suite.</p>
+    {% else %}
+    <p class="sub">Proposez des messages de sensibilisation et des conseils agricoles, avec photo, message audio et vidéo. Le PAM relit chaque proposition avant que les coopératives la voient.</p>
+    {% endif %}
+  </div>
+  <div class="actions">
+    <a class="btn" href="{% url 'sbcc:message_add' %}">{% icon "ajouter" %}{% if reviewer %}Ajouter{% else %}Proposer{% endif %} un message</a>
+    <a class="btn secondary" href="{% url 'sbcc:advice_add' %}">{% icon "ajouter" %}{% if reviewer %}Ajouter{% else %}Proposer{% endif %} un conseil</a>
+  </div>
+</div>
+
+{% if reviewer %}
+<section class="acc-section" aria-labelledby="h-valider">
+  <h2 id="h-valider">À valider <span class="count-num">{{ waiting|length }}</span></h2>
+  {% if waiting %}
+  <ul class="upd-list">
+    {% for row in waiting %}
+    <li class="upd-row content-row" data-listen-scope>
+      <div class="upd-head"><b>{{ row.kind_label }}, {{ row.topic|lower }}</b><span class="acc-meta">Proposition {{ row.item.source_label }}, le {{ row.item.proposed_at|date_fr:"court" }}.{% if row.kind == "conseil" %} Période&nbsp;: {{ row.item.season }}.{% endif %}</span></div>
+      <h3 class="content-title" data-listen-text>{{ row.item.title }}</h3>
+      <p class="content-text" data-listen-text>{{ row.item.text }}</p>
+      {% include "sbcc/_image_message.html" with message=row.item small=True %}
+      {% include "sbcc/_medias.html" with item=row.item %}
+      <div class="upd-actions">
+        <form method="post" action="{% url 'sbcc:content_publish' row.kind row.item.code %}">{% csrf_token %}
+          <button class="btn small" type="submit">{% icon "ok" %}Publier</button>
+        </form>
+        <a class="btn small secondary" href="{{ row.edit_url }}">{% icon "modifier" %}Modifier</a>
+        <details class="acc-confirm upd-back">
+          <summary class="btn small secondary">Renvoyer à l'agence</summary>
+          <form method="post" action="{% url 'sbcc:content_send_back' row.kind row.item.code %}">{% csrf_token %}
+            <label for="remarque-{{ row.kind }}-{{ row.item.code|lower }}">Ce que l'agence doit corriger</label>
+            <textarea id="remarque-{{ row.kind }}-{{ row.item.code|lower }}" name="remarque" rows="2" maxlength="300" required></textarea>
+            <button class="btn small danger" type="submit">Renvoyer</button>
+          </form>
+        </details>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="acc-empty">Aucun contenu à valider.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="acc-section" aria-labelledby="h-propositions">
+  <h2 id="h-propositions">Vos propositions <span class="count-num">{{ own|length }}</span></h2>
+  {% if own %}
+  <ul class="upd-list">
+    {% for row in own %}
+    <li class="upd-row content-row">
+      <div class="upd-head"><b>{{ row.item.title }}</b><span class="acc-meta">{{ row.kind_label }}, {{ row.topic|lower }}, proposé le {{ row.item.proposed_at|date_fr:"court" }}</span></div>
+      {% if row.item.review_status == "attente" %}
+      <p class="content-state attente">{% icon "horloge" %}En attente de la validation du PAM</p>
+      {% elif row.item.review_status == "renvoye" %}
+      <p class="content-state renvoye">{% icon "retour" %}Renvoyé par le PAM&nbsp;: «&nbsp;{{ row.item.review_note }}&nbsp;»</p>
+      {% else %}
+      <p class="content-state publie">{% icon "ok" %}Publié le {{ row.item.reviewed_at|date_fr:"court" }}&nbsp;: les coopératives le voient</p>
+      {% endif %}
+      {% include "sbcc/_medias_resume.html" with item=row.item %}
+      {% if row.can_edit %}<div class="upd-actions"><a class="btn small{% if row.item.review_status != 'renvoye' %} secondary{% endif %}" href="{{ row.edit_url }}">{% icon "modifier" %}{% if row.item.review_status == "renvoye" %}Corriger{% else %}Modifier{% endif %}</a></div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="acc-empty">Aucune proposition pour l'instant. Proposez un premier message ou un premier conseil.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="acc-section" aria-labelledby="h-messages">
+  <h2 id="h-messages">Messages publiés <span class="count-num">{{ messages_rows|length }}</span></h2>
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Message</th><th scope="col">Thème</th><th scope="col">Photo, son, vidéo</th></tr></thead>
+        <tbody>
+        {% for row in messages_rows %}
+          <tr>
+            <th scope="row">{% if row.can_edit %}<a href="{{ row.edit_url }}">{{ row.item.title }}</a>{% else %}{{ row.item.title }}{% endif %}<span class="sub">{{ row.item.code }}{% if row.item.source_label %}, message {{ row.item.source_label }}{% endif %}</span></th>
+            <td>{{ row.topic }}</td>
+            <td>{% include "sbcc/_medias_resume.html" with item=row.item %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">Aucun message publié.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="acc-section" aria-labelledby="h-conseils">
+  <h2 id="h-conseils">Conseils publiés <span class="count-num">{{ advice_rows|length }}</span></h2>
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Conseil</th><th scope="col">Filière</th><th scope="col">Période</th><th scope="col">Photo, son, vidéo</th></tr></thead>
+        <tbody>
+        {% for row in advice_rows %}
+          <tr>
+            <th scope="row">{% if row.can_edit %}<a href="{{ row.edit_url }}">{{ row.item.title }}</a>{% else %}{{ row.item.title }}{% endif %}<span class="sub">{{ row.item.code }}{% if row.item.source_label %}, conseil {{ row.item.source_label }}{% endif %}</span></th>
+            <td>{{ row.topic|capfirst }}</td>
+            <td>{{ row.item.season|capfirst }}</td>
+            <td>{% include "sbcc/_medias_resume.html" with item=row.item %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Aucun conseil publié.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

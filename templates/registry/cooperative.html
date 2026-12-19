@@ -1,0 +1,28 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Fiche et documents de la coopérative {{ cooperative.name }}{% endblock %}
+{% block content %}
+{% include "plans/_entete_cooperative.html" %}
+<div class="sheet-layout">
+  <section class="card" aria-labelledby="h-fiche">
+    <h2 id="h-fiche">Fiche de la coopérative</h2>
+    <dl class="facts">{% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
+    {% if pending %}
+    <div class="sheet-state is-pending" role="status">
+      <p><b>Mise à jour proposée le {{ pending.proposed_at|date_fr:"court" }}</b>, en attente de confirmation par le PAM.</p>
+      <ul class="change-list">{% for line in pending_lines %}<li>{{ line.label }}&nbsp;: {{ line.old }} devient <b>{{ line.new }}</b></li>{% endfor %}</ul>
+      <p><a href="{% url 'registry:updates' %}">Voir les mises à jour à confirmer</a></p>
+    </div>
+    {% elif returned %}
+    <div class="sheet-state is-returned" role="status"><p><b>Dernière mise à jour renvoyée</b> le {{ returned.decided_at|date_fr:"court" }}&nbsp;: «&nbsp;{{ returned.remark }}&nbsp;»</p></div>
+    {% endif %}
+    {% if sheet.confirmed_at %}<p class="sheet-ok">{% icon "verifie" %}Fiche confirmée le {{ sheet.confirmed_at|date_fr:"court" }}.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="h-documents">
+    <div class="card-head">
+      <h2 id="h-documents">Documents de la coopérative</h2>
+      {% if can_manage %}<a class="btn small secondary" href="{% url 'registry:cooperative_document_add' cooperative.code %}">{% icon "ajouter" %}Ajouter un document</a>{% endif %}
+    </div>
+    {% include "registry/_documents.html" %}
+  </section>
+</div>
+{% endblock %}

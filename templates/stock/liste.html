@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Stocks des magasins{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Stocks des magasins</h1>
+    <p class="sub">{{ lines|length }} stock{{ lines|length|pluriel }} suivi{{ lines|length|pluriel }} dans {{ coops_count }} coopérative{{ coops_count|pluriel }}{% if low_count %}, dont {{ low_count }} sous le seuil d'alerte{% endif %}. Soldes au {{ at|date_fr }}, calculés à partir des mouvements reçus de Kobo.</p>
+  </div>
+</div>
+{% include "core/_filtres.html" %}
+<div class="card table-card">
+  {% if lines %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Coopérative</th><th scope="col">Commune</th><th scope="col">Article</th><th scope="col" class="r">Solde</th><th scope="col" class="r">Seuil d'alerte</th><th scope="col">État</th><th scope="col">Dernier mouvement</th></tr></thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td><a class="strong" href="{% url 'stock:cooperative' line.cooperative.code %}">{{ line.cooperative.name }}</a></td>
+          <td>{{ line.cooperative.commune }}</td>
+          <td>{{ line.item.label }}</td>
+          <td class="r nowrap"><b>{{ line.balance|nombre }}</b>&nbsp;{{ line.item.unit }}</td>
+          <td class="r nowrap">{% if line.threshold is not None %}{{ line.threshold|nombre }}&nbsp;{{ line.item.unit }}{% else %}aucun{% endif %}</td>
+          <td>{% if line.low %}{% state_chip "moyenne" "Stock bas" %}{% else %}{% state_chip "realise" "Correct" %}{% endif %}</td>
+          <td class="nowrap">{% if line.last_day %}<a href="{% url 'stock:card' line.cooperative.code line.item.code %}">{{ line.last_day|date_fr:"court" }}</a>{% else %}aucun{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><p>Aucun stock {% if filters.active %}avec ces filtres{% else %}enregistré pour l'instant{% endif %}.</p>{% if filters.active %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

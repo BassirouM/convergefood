@@ -1,0 +1,15 @@
+{% load ui %}<div class="media-block">
+  <button class="btn small secondary listen" type="button" data-listen hidden>{% icon "ecouter" %}<span>Écouter</span></button>
+  {% if item.audio %}
+  <figure class="media-audio">
+    <figcaption>{% icon "ecouter" %}{{ item.audio_label }}{% if item.audio_size %} <span class="media-size">({{ item.audio_size }})</span>{% endif %}</figcaption>
+    <audio controls preload="none" src="{{ item.audio.url }}"></audio>
+  </figure>
+  {% endif %}
+  {% if item.video %}
+  <figure class="media-video">
+    <video controls preload="none" playsinline src="{{ item.video.url }}"{% if item.picture_small_url %} poster="{{ item.picture_small_url }}"{% endif %}></video>
+    <figcaption>{% icon "video" %}Vidéo{% if item.video_size %} <span class="media-size">({{ item.video_size }})</span>{% endif %}. <a href="{{ item.video.url }}" download>Enregistrer sur le téléphone</a></figcaption>
+  </figure>
+  {% endif %}
+</div>

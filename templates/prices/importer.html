@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Importer des prix{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'prices:table' %}">{% icon "retour" %}Prix des marchés</a>
+<div class="page-head"><div><h1>Importer des prix</h1><p class="sub">Pour reprendre des relevés tenus dans un tableur. Chaque semaine d'un marché devient un relevé Kobo&nbsp;; seuls les relevés nouveaux ou modifiés partent dans Kobo, si bien qu'importer deux fois le même fichier ne change rien.</p></div></div>
+{% if errors %}<div class="msg error" role="alert">{% icon "attention" %}<div><p><b>Rien n'a été importé.</b> Corrigez le fichier, puis importez-le de nouveau&nbsp;:</p><ul class="error-lines">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div></div>{% endif %}
+<section class="card form-card">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "import" %}Importer le fichier</button>
+      <a class="btn secondary" href="{% url 'prices:import_template' %}">{% icon "telecharger" %}Télécharger le modèle (CSV)</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

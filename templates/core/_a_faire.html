@@ -1,0 +1,6 @@
+{% load ui %}<section class="afaire" aria-labelledby="h-a-faire">
+  <h2 class="afaire-title" id="h-a-faire">{{ todo_title|default:"À faire" }}</h2>
+  {% if todo %}<ul class="afaire-list">{% for item in todo %}
+    <li class="{% if item.action %}is-action{% else %}is-info{% endif %}"><a href="{{ item.url }}">{% icon item.icon %}<span>{{ item.text }}</span>{% icon "chevron-droite" "afaire-go" %}</a></li>{% endfor %}
+  </ul>{% else %}<p class="afaire-empty">{% icon "ok" %}<span>Rien à faire pour l'instant&nbsp;: tout est à jour.</span></p>{% endif %}
+</section>

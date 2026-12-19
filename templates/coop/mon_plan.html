@@ -1,0 +1,32 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Mon plan{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
+{% block content %}
+{% include "core/_statut_coop.html" %}
+{% include "plans/_carte_plan.html" %}
+{% include "plans/_groupes.html" %}
+{% if comparison %}
+<section class="m-card compare" aria-labelledby="h-comparaison">
+  <h2 class="m-card-title" id="h-comparaison">Comparaison avec la filière</h2>
+  <div class="cmp">
+    <div class="cmp-label"><span>Votre coopérative</span><b>{{ comparison.own }}&nbsp;%</b></div>
+    <div class="cmp-bar" aria-hidden="true"><span style="width:{{ comparison.own }}%"></span></div>
+  </div>
+  <div class="cmp avg">
+    <div class="cmp-label"><span>Moyenne des {{ comparison.count }} coopératives de la filière {{ comparison.sector }}</span><b>{{ comparison.average }}&nbsp;%</b></div>
+    <div class="cmp-bar" aria-hidden="true"><span style="width:{{ comparison.average }}%"></span></div>
+  </div>
+  <p class="cmp-note">Part des engagements réalisés au {{ at|date_fr }}. Aucune autre coopérative n'est nommée.</p>
+</section>
+{% endif %}
+<section class="m-section" aria-labelledby="h-visites">
+  <h2 class="grp" id="h-visites">{% icon "visites" %}Dernières visites</h2>
+  {% if visits %}
+  <ol class="timeline">{% for visit in visits %}{% include "plans/_visite.html" with show_commitment=True %}{% endfor %}</ol>
+  <a class="more-link" href="{{ visits_url }}">Voir toutes les visites</a>
+  {% else %}
+  <div class="empty"><p>Aucune visite reçue de Kobo pour le moment.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

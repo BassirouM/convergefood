@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Import des plans{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import des plans d'engagement</h1>
+    <p class="sub">Classeur Excel au format du modèle : une feuille Cooperatives et une feuille Engagements.</p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'plans:import_template' %}">{% icon "telecharger" %}Télécharger le modèle</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="titre-fichier">
+    <h2 id="titre-fichier">Choisir le fichier</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field{% if upload_error %} has-error{% endif %}">
+        <label for="fichier">Fichier Excel (.xlsx, 2 Mo au plus)</label>
+        <div class="file-pick">
+          <input type="file" id="fichier" name="fichier" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          <label class="btn secondary" for="fichier" aria-hidden="true">{% icon "excel" %}Choisir le fichier Excel</label>
+          <span class="file-name" data-empty="Aucun fichier choisi" aria-live="polite">Aucun fichier choisi</span>
+        </div>
+        {% if upload_error %}<ul class="errorlist"><li>{{ upload_error }}</li></ul>{% endif %}
+        <span class="hint">Le fichier est d'abord contrôlé : rien n'est enregistré avant « Confirmer l'import ».</span>
+      </div>
+      <button class="btn" type="submit">{% icon "import" %}Contrôler le fichier</button>
+    </form>
+  </section>
+
+  {% if result %}
+  <section class="card" aria-labelledby="titre-resultat">
+    {% if result.ok %}
+    <h2 id="titre-resultat">Aperçu avant import</h2>
+    <p>{% if filename %}{{ filename }} : {% endif %}{{ result.total_cooperatives }} coopérative{{ result.total_cooperatives|pluriel }} et {{ result.total_commitments }} engagement{{ result.total_commitments|pluriel }} lus, sans erreur.</p>
+    <div class="counts" style="margin:10px 0 14px">
+      <span class="chip">Coopératives : {{ result.created.cooperatives }} nouvelle{{ result.created.cooperatives|pluriel }}, {{ result.updated.cooperatives }} modifiée{{ result.updated.cooperatives|pluriel }}</span>
+      <span class="chip">Engagements : {{ result.created.commitments }} nouveau{{ result.created.commitments|pluriel:",x" }}, {{ result.updated.commitments }} modifié{{ result.updated.commitments|pluriel }}</span>
+    </div>
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th scope="col">Coopérative</th><th scope="col">Commune</th><th scope="col">Fiche</th><th scope="col" class="num">Engagements</th><th scope="col" class="num">Nouveaux</th><th scope="col" class="num">Modifiés</th></tr></thead>
+        <tbody>
+          {% for row in result.preview %}
+          <tr><td>{{ row.name }}</td><td>{{ row.commune }}</td><td>{{ row.status }}</td><td class="num">{{ row.total }}</td><td class="num">{{ row.new }}</td><td class="num">{{ row.updated }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{% url 'plans:import_confirm' %}" class="form-actions" style="margin-top:14px">
+      {% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="btn" type="submit">{% icon "ok" %}Confirmer l'import</button>
+      <a class="btn secondary" href="{% url 'plans:import' %}">Annuler</a>
+    </form>
+    {% else %}
+    <h2 id="titre-resultat">Erreurs à corriger</h2>
+    <p>Le fichier n'a rien modifié. Corrigez {{ result.errors|length|pluriel:"cette ligne,ces lignes" }} puis téléversez-le de nouveau.</p>
+    <ul class="errorlist">{% for error in result.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Derniers imports</h2>
+<div class="card">
+  {% if history %}
+  <div class="table-wrap">
+    <table class="table compact">
+      <thead><tr><th scope="col">Date</th><th scope="col">Auteur</th><th scope="col">Fichier</th><th scope="col">Résultat</th></tr></thead>
+      <tbody>
+        {% for run in history %}
+        <tr>
+          <td>{{ run.created_at|date_heure_fr }}</td>
+          <td>{% if run.user %}{{ run.user.profile.display_name|default:run.user.username }}{% else %}Préparation de la démonstration{% endif %}</td>
+          <td>{{ run.filename|default:"plans_engagement_demo.xlsx" }}</td>
+          <td>{% if run.ok %}{% state_chip "realise" "Réussi" %} {{ run.commitments_created }} nouveau{{ run.commitments_created|pluriel:",x" }}, {{ run.commitments_updated }} modifié{{ run.commitments_updated|pluriel }}{% else %}{% state_chip "en_retard" "Refusé" %} {{ run.errors|length }} erreur{{ run.errors|length|pluriel }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><p>Aucun import pour le moment.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

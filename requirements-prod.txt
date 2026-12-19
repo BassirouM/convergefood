@@ -1,0 +1,3 @@
+-r requirements.txt
+# Production : pilote PostgreSQL (la base se choisit par DATABASE_URL, voir docs/MISE_EN_PRODUCTION.md)
+psycopg[binary]>=3.2

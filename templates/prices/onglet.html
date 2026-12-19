@@ -1,0 +1,25 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Prix des marchés{% endblock %}
+{% block head_title %}Prix des marchés{% endblock %}
+{% block head_sub %}{% if table.week %}Semaine du {{ table.week|date_fr }}{% else %}Aucun relevé{% endif %}{% endblock %}
+{% block content %}
+<p class="m-lead">Prix des produits de votre filière ({{ cooperative.sector_label }}) sur les {{ table.markets|length }} marchés suivis, en FCFA, et variation sur une semaine.</p>
+{% for row in table.rows %}
+<section class="m-card price-card" aria-labelledby="p-{{ row.product.code }}">
+  <h2 class="m-card-title" id="p-{{ row.product.code }}">{{ row.product.label }} <span class="unit">{{ row.product.unit }}</span></h2>
+  <ul class="price-list">
+    {% for cell in row.cells %}
+    <li{% if cell.market == reference %} class="is-ref"{% endif %}>
+      <span class="pl-market">{{ cell.market.name }}{% if cell.market == reference %}<small>votre marché de référence</small>{% endif %}</span>
+      <span class="pl-price">{% if cell.price is not None %}<b>{{ cell.price|nombre }}</b>{% else %}<span class="muted">pas de relevé</span>{% endif %}</span>
+      <span class="pl-var">{% include "prices/_variation.html" with v=cell.variation %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="m-more" href="{% url 'prices:product' row.product.code %}{% if reference %}?marche={{ reference.code }}{% endif %}">{% icon "voir" %}Évolution sur douze semaines</a>
+</section>
+{% empty %}
+<div class="empty"><p>Aucun prix suivi pour votre filière pour l'instant.</p></div>
+{% endfor %}
+<p class="note-sm">Prix relevés chaque semaine par le PAM et ses partenaires (formulaire Kobo «&nbsp;Relevé de prix&nbsp;»).{% if DEMO_MODE %} Prix fictifs de démonstration.{% endif %}</p>
+{% endblock %}

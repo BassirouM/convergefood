@@ -1,0 +1,20 @@
+{% load fr ui %}{% if rows %}
+<ul class="doc-list">
+{% for row in rows %}
+  <li class="doc">
+    <a class="doc-link" href="{{ row.document.file.url }}">{% icon "document" %}<span class="doc-text"><span class="doc-title">{{ row.document.title }}</span><span class="doc-meta">{{ row.document.get_category_display }}, {{ row.document.document_date|date_fr }} ({{ row.kind }}, {{ row.size }})</span></span></a>
+    {% if can_manage %}
+    <details class="acc-confirm doc-remove">
+      <summary class="doc-remove-toggle">Retirer</summary>
+      <form method="post" action="{% url 'registry:document_remove' row.document.pk %}">{% csrf_token %}
+        <p>Le fichier sera supprimé pour tous les comptes.</p>
+        <button class="btn small danger" type="submit">Retirer le document</button>
+      </form>
+    </details>
+    {% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="acc-empty">Aucun document enregistré pour l'instant.{% if can_manage %} Commencez par les statuts et le dernier procès-verbal d'assemblée générale.{% endif %}</p>
+{% endif %}

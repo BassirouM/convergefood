@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>:root{
+  --ink:#1E2A24; --forest:#1F4D3A; --leaf:#2E7D5B; --paddy:#C8902A; --laterite:#B5532D; --ash:#8E9A93;
+  --kaolin:#F2F4F0; --line:#DCE3DD; --muted:#5F6B66;
+  --done-bg:#E3F1E8; --done-tx:#1F6B47; --prog-bg:#FBEFD6; --prog-tx:#83570B;
+  --late-bg:#F7E1D8; --late-tx:#9A3F1E; --todo-bg:#ECEFEC; --todo-tx:#55615B;
+  --slate:#3D5A73;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Atkinson Hyperlegible",sans-serif;color:var(--ink);background:#E6EAE6;padding:40px;-webkit-font-smoothing:antialiased}
+.phones{display:flex;gap:44px;align-items:flex-start;margin-bottom:60px}
+svg.i{width:18px;height:18px;flex:none}
+svg.g{width:16px;height:16px;flex:none}
+
+/* ---------- téléphone ---------- */
+.device{width:390px;height:844px;border-radius:52px;background:#111614;padding:12px;box-shadow:0 24px 50px rgba(17,22,20,.28)}
+.screen{width:366px;height:820px;border-radius:41px;overflow:hidden;background:var(--kaolin);position:relative;display:flex;flex-direction:column}
+.statusbar{height:40px;padding:12px 26px 0 30px;display:flex;justify-content:space-between;font-size:14px;font-weight:700;flex:none}
+.statusbar .sb{display:flex;gap:6px}
+.statusbar .sb svg.i{width:16px;height:16px}
+.statusbar.dark{background:var(--forest);color:#fff}
+.statusbar.light{background:#fff;color:var(--ink)}
+.statusbar.sb-kobo{background:var(--slate);color:#fff}
+
+.apphead{background:var(--forest);color:#fff;padding:6px 22px 18px}
+.apphead .coop{font-size:24px;font-weight:700;letter-spacing:-.2px}
+.apphead .coop-sub{font-size:15px;opacity:.82;margin-top:2px}
+.apphead.slim{display:flex;align-items:center;gap:14px;padding:6px 18px 14px}
+.apphead.slim .head-title{font-size:18px;font-weight:700}
+.apphead.slim svg.i{width:22px;height:22px}
+
+.offline{display:flex;align-items:center;gap:8px;background:#F4E7C8;color:#6E4A08;font-size:13.5px;padding:8px 22px}
+.offline svg.i{width:16px;height:16px}
+
+.scroll{flex:1;overflow:hidden;padding:14px 14px 0}
+.scroll.pad{padding:16px 18px 0;background:#fff}
+
+/* carte du plan : une parcelle par engagement */
+.plan{background:#fff;border-radius:20px;padding:16px 16px 12px;border:1px solid var(--line)}
+.plan-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted)}
+.plan-title{font-weight:700;color:var(--ink);font-size:15px}
+.plan-pct{font-size:52px;font-weight:700;line-height:1;margin:6px 0 12px;color:var(--forest);letter-spacing:-1px}
+.plan-pct .pc{font-size:26px;letter-spacing:0}
+.plots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.plot{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.plot.done{background:var(--leaf);color:#fff}
+.plot.done svg.g{color:var(--leaf);width:18px;height:18px}
+.plot.done svg.g circle{fill:#fff}
+.plot.done svg.g path{stroke:var(--leaf)}
+.plot.prog{background:#F5E6C4;justify-content:flex-start}
+.plot-fill{height:100%;background:var(--paddy)}
+.plot.late{background:var(--laterite)}
+.plot.late svg.g{color:#fff;width:18px;height:18px}
+.plot.late svg.g path:nth-child(2){stroke:var(--laterite)}
+.plot.late svg.g circle{fill:var(--laterite)}
+.plot.todo{border:2px dashed #AEB8B1;background:#fff}
+.plots-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+.grp{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:16px 4px 8px}
+.grp b{margin-left:auto;font-size:14px;color:var(--muted)}
+.grp.late{color:var(--late-tx)} .grp.prog{color:var(--prog-tx)} .grp.todo{color:var(--todo-tx)}
+.grp.late svg.g{color:var(--laterite)} .grp.prog svg.g{color:var(--paddy)} .grp.todo svg.g{color:var(--ash)}
+
+.list{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.dom{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.dom svg.i{width:21px;height:21px}
+.dom.late{background:var(--late-bg);color:var(--laterite)} .dom.prog{background:var(--prog-bg);color:#9A6A10}
+.dom.todo{background:var(--todo-bg);color:var(--todo-tx)} .dom.done{background:var(--done-bg);color:var(--leaf)}
+.row-main{flex:1;min-width:0}
+.row-text{font-size:15.5px;line-height:1.28;font-weight:700}
+.row-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:5px;font-size:13px}
+.domname{color:var(--muted)}
+.chev{color:#A7B1AB}
+
+.st{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px 3px 6px}
+.st.late{background:var(--late-bg);color:var(--late-tx)} .st.late svg.g{color:var(--laterite)}
+.st.prog{background:var(--prog-bg);color:var(--prog-tx)} .st.prog svg.g{color:var(--paddy)}
+.st.todo{background:var(--todo-bg);color:var(--todo-tx)} .st.todo svg.g{color:var(--ash)}
+.st.done{background:var(--done-bg);color:var(--done-tx)} .st.done svg.g{color:var(--leaf)}
+.st.big{font-size:14px;padding:5px 12px 5px 8px}
+
+.tabbar{height:78px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px 0;flex:none}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);text-decoration:none;width:100px;border-radius:14px;padding:6px 0}
+.tab svg.i{width:22px;height:22px}
+.tab.on{color:var(--forest);font-weight:700;background:#E4EEE8}
+
+/* détail d'un engagement */
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.chip svg.i{width:15px;height:15px}
+.d-title{font-size:23px;line-height:1.22;margin:12px 0 14px;letter-spacing:-.2px}
+.target{background:var(--kaolin);border-radius:16px;padding:14px 14px 12px}
+.t-num{font-size:16px;color:var(--muted)} .t-num b{font-size:26px;color:var(--ink)}
+.bar{height:14px;border-radius:7px;background:#E6D7B3;margin:10px 0 8px;overflow:hidden}
+.bar-fill{height:100%;background:var(--paddy);border-radius:7px}
+.t-note{font-size:13.5px;color:var(--muted)}
+.facts{margin:14px 0 4px}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.facts dt{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
+.facts dt svg.i{width:16px;height:16px}
+.facts dd{font-weight:700;text-align:right}
+.sec{font-size:16px;margin:16px 0 8px}
+.timeline{list-style:none;position:relative;padding-left:4px}
+.timeline li{display:flex;gap:12px;padding-bottom:12px;position:relative}
+.timeline li::before{content:"";position:absolute;left:78px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--paddy)}
+.timeline li.todo::before{background:#fff;border:2px dashed var(--ash)}
+.timeline li::after{content:"";position:absolute;left:82px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.tl-date{width:72px;flex:none;font-size:13px;font-weight:700;color:var(--muted);padding-top:2px}
+.tl-body{padding-left:24px}
+.tl-body p{font-size:14px;margin-top:5px;line-height:1.3}
+.tl-ph{margin-top:7px;display:flex;align-items:center;gap:8px}
+.tl-ph svg.ph{width:78px;height:auto;border-radius:8px;display:block}
+.tl-ph figcaption{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+.tl-ph figcaption svg.i{width:14px;height:14px}
+.proofs{display:flex;gap:10px}
+.proofs figure{flex:1}
+.proofs svg.ph{width:100%;height:auto;border-radius:12px;display:block}
+.proofs figcaption{font-size:12.5px;color:var(--muted);margin-top:5px}
+
+/* formulaire Kobo (autre outil : style neutre) */
+.kobo-screen{background:#fff}
+.kobo-head{background:var(--slate);color:#fff;display:flex;align-items:center;gap:14px;padding:6px 16px 14px}
+.kobo-head .kh-t{flex:1}
+.k-title{font-size:18px;font-weight:700}
+.k-sub{font-size:13px;opacity:.8}
+.kobo{flex:1;overflow:hidden;padding:6px 20px 0}
+.q{display:block;font-size:15px;font-weight:700;margin:14px 0 6px}
+.q i{color:#B03A2E;font-style:normal}
+.select,.input{border:1.5px solid #B8C4CC;border-radius:10px;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff}
+.select.multi{line-height:1.25}
+.select svg.i{color:var(--slate)}
+.input.area{min-height:58px;align-items:flex-start;line-height:1.3}
+.hint{font-size:12.5px;color:#5E6E7A;margin-top:5px}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.radio{display:flex;align-items:center;gap:8px;border:1.5px solid #D3DBE1;border-radius:10px;padding:9px 10px;font-size:14.5px}
+.radio .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8C9BA6;flex:none}
+.radio.on{border-color:var(--slate);background:#EDF2F6;font-weight:700}
+.radio.on .dot{border-color:var(--slate);box-shadow:inset 0 0 0 4px #fff;background:var(--slate)}
+.photo-row{display:flex;align-items:center;gap:14px}
+.photo-row .thumb{width:84px;border-radius:10px;overflow:hidden}
+.photo-row .thumb svg{display:block;width:100%;height:auto}
+.relink{display:inline-flex;align-items:center;gap:6px;color:var(--slate);font-weight:700;font-size:14.5px}
+.kobo-foot{padding:12px 20px 22px;border-top:1px solid #E1E7EB;flex:none}
+.kbtn{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--slate);color:#fff;font-weight:700;font-size:16px;border-radius:12px;padding:13px}
+.kfoot-note{display:flex;justify-content:center;align-items:center;gap:6px;font-size:12.5px;color:#5E6E7A;margin-top:8px}
+.kfoot-note svg.i{width:14px;height:14px}
+
+/* e-mail hebdomadaire */
+.mail-screen{background:#fff}
+.mail-head{display:flex;justify-content:space-between;padding:4px 18px 10px;color:#44514B}
+.mail-head .mh-r{display:flex;gap:18px}
+.mail{flex:1;overflow:hidden;padding:0 18px}
+.m-subject{font-size:21px;line-height:1.25;margin:4px 0 12px}
+.m-from{display:flex;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.m-sender{font-weight:700;font-size:14.5px}
+.m-to{font-size:12.5px;color:var(--muted)}
+.m-body{padding-top:12px}
+.m-lead{font-size:14px;color:var(--muted)}
+.m-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.m-kpis .k{border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.25}
+.m-kpis .k b{font-size:26px;line-height:1}
+.m-kpis .late{background:var(--late-bg);color:var(--late-tx)}
+.m-kpis .warn{background:var(--prog-bg);color:var(--prog-tx)}
+.m-h{font-size:15px;margin:14px 0 6px}
+.m-table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.25}
+.m-table th{text-align:left;color:var(--muted);font-weight:700;padding:5px 4px;border-bottom:1.5px solid var(--line)}
+.m-table td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.m-table .r{text-align:right;white-space:nowrap}
+.m-table td.r{color:var(--late-tx);font-weight:700}
+.m-table .sm{color:var(--muted);font-size:11.5px}
+.m-list{list-style:none;font-size:13.5px}
+.m-list li{padding:4px 0}
+.m-btn{margin:14px 0 8px;background:var(--forest);color:#fff;text-align:center;border-radius:10px;padding:11px;font-weight:700;font-size:15px}
+.m-foot{font-size:12px;color:var(--muted)}
+
+/* ---------- tableau de bord (ordinateur) ---------- */
+.desk{width:1440px;background:#F6F8F5;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(17,22,20,.22);padding-bottom:18px}
+.d-top{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:16px 28px}
+.d-brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.d-logo{width:36px;height:36px;border-radius:10px;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center}
+.d-date{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.d-filters{display:flex;gap:10px;padding:16px 28px 4px}
+.flt{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted)}
+.flt b{color:var(--ink)}
+.flt svg.i{width:16px;height:16px}
+.d-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:14px 28px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;border-left:6px solid var(--forest)}
+.kpi.late{border-left-color:var(--laterite)} .kpi.warn{border-left-color:var(--paddy)}
+.kv{font-size:38px;font-weight:700;line-height:1.05}
+.kv span{font-size:18px;color:var(--muted)}
+.kl{font-size:14.5px;color:var(--muted);margin-top:4px}
+.d-grid{display:grid;grid-template-columns:430px 1fr 1fr;grid-template-rows:auto auto;gap:16px;padding:2px 28px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{font-size:16px;margin-bottom:10px}
+.card.tall{grid-row:span 2}
+.card.wide{margin:16px 28px 0}
+.chart{display:block}
+.chart .ct{font-size:13px;fill:var(--ink);font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .cv{font-size:12.5px;fill:var(--muted);font-weight:700;font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.chart .cm{font-size:12px;fill:var(--muted);font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .ct2{font-size:14px;fill:var(--ink);font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .cv2{font-size:14px;fill:var(--ink);font-weight:700;font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .dn{font-size:28px;font-weight:700;fill:var(--ink);font-family:"Atkinson Hyperlegible",sans-serif}
+.chart .dl{font-size:12px;fill:var(--muted);font-family:"Atkinson Hyperlegible",sans-serif}
+.novisit{list-style:none}
+.novisit li{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.novisit li span{grid-column:1;color:var(--muted);font-size:13px}
+.novisit li em{grid-column:2;grid-row:1 / span 2;align-self:center;font-style:normal;font-weight:700;color:var(--prog-tx);background:var(--prog-bg);border-radius:999px;padding:4px 10px;font-size:13.5px}
+.note-sm{font-size:13px;color:var(--muted);margin-top:10px}
+.d-table{width:100%;border-collapse:collapse;font-size:14px}
+.d-table th{text-align:left;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1.5px solid var(--line);font-size:13.5px}
+.d-table td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.d-table .r{text-align:right}
+.late-days{display:inline-block;background:var(--late-bg);color:var(--late-tx);font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
+.d-foot{padding:12px 28px 0;font-size:13px;color:var(--muted)}
+</style></head><body>
+<div class="phones">
+<div class="device" id="s1"><div class="screen">
+ <div class="statusbar dark"><span>10:24</span><span class="sb"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></svg><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line><line x1="14" x2="14" y1="11" y2="13"></line></svg></span></div>
+ <header class="apphead">
+  <div class="coop">Coopérative Espoir</div>
+  <div class="coop-sub">Yagoua, riz</div>
+ </header>
+ <div class="offline"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path><path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path><path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path><path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path></svg><span>Hors ligne : données du 19 avril à 8 h 12</span></div>
+ <main class="scroll">
+  <section class="plan">
+   <div class="plan-head"><span class="plan-title">Plan d'engagement 2027</span><span class="plan-count">3 sur 8 réalisés</span></div>
+   <div class="plan-pct">38<span class="pc"> %</span></div>
+   <div class="plots"><div class="plot done"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plot done"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plot done"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plot prog"><div class="plot-fill" style="width:65%"></div></div><div class="plot prog"><div class="plot-fill" style="width:60%"></div></div><div class="plot prog"><div class="plot-fill" style="width:50%"></div></div><div class="plot late"><svg class="g" viewBox="0 0 16 16"><path d="M8 1.4l6.9 12.2H1.1z" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round"/><path d="M8 6v3.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="#fff"/></svg></div><div class="plot todo"></div></div>
+   <div class="plots-note">Une case par engagement</div>
+  </section>
+  <h2 class="grp late"><svg class="g" viewBox="0 0 16 16"><path d="M8 1.4l6.9 12.2H1.1z" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round"/><path d="M8 6v3.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="#fff"/></svg>En retard <b>1</b></h2>
+  <div class="list">
+   <div class="row"><span class="dom late"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg></span><div class="row-main"><div class="row-text">Tenir l'assemblée générale et afficher le compte rendu</div><div class="row-meta"><span class="st late"><svg class="g" viewBox="0 0 16 16"><path d="M8 1.4l6.9 12.2H1.1z" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round"/><path d="M8 6v3.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="#fff"/></svg><span>En retard de 19 jours</span></span><span class="domname">Gouvernance, échéance le 31 mars</span></div></div><span class="chev"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+  </div>
+  <h2 class="grp prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>En cours <b>3</b></h2>
+  <div class="list">
+   <div class="row"><span class="dom prog"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><div class="row-main"><div class="row-text">Élire au moins 2 femmes au bureau</div><div class="row-meta"><span class="st prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>1 sur 2</span></span><span class="domname">Femmes et jeunes, avant le 30 avril</span></div></div><span class="chev"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+   <div class="row"><span class="dom prog"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 20h10"></path><path d="M10 20c5.5-2.5.8-6.4 3-10"></path><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path></svg></span><div class="row-main"><div class="row-text">Utiliser des sacs hermétiques pour la moitié du stock</div><div class="row-meta"><span class="st prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>30 % sur 50 %</span></span><span class="domname">Pratiques, avant le 31 mai</span></div></div><span class="chev"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+   <div class="row"><span class="dom prog"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg></span><div class="row-main"><div class="row-text">Livrer 10 t de riz blanc trié aux normes</div><div class="row-meta"><span class="st prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>6,5 t sur 10 t</span></span><span class="domname">Volumes et qualité, avant le 30 juin</span></div></div><span class="chev"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+  </div>
+  <h2 class="grp todo"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg>Pas commencé <b>1</b></h2>
+  <div class="list">
+   <div class="row"><span class="dom todo"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 21h10"></path><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"></path><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"></path><path d="m13 12 4-4"></path><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"></path></svg></span><div class="row-main"><div class="row-text">Organiser 3 démonstrations culinaires</div><div class="row-meta"><span class="st todo"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg><span>0 sur 3</span></span><span class="domname">Nutrition, avant le 31 mai</span></div></div><span class="chev"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+  </div>
+ </main>
+ <nav class="tabbar">
+  <a class="tab on"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span>Mon plan</span></a>
+  <a class="tab"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg><span>Visites</span></a>
+  <a class="tab"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg><span>Coopérative</span></a>
+ </nav>
+</div></div>
+<div class="device" id="s2"><div class="screen">
+ <div class="statusbar dark"><span>10:24</span><span class="sb"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></svg><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line><line x1="14" x2="14" y1="11" y2="13"></line></svg></span></div>
+ <header class="apphead slim"><span class="back"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><span class="head-title">Engagement</span></header>
+ <main class="scroll pad">
+  <div class="chips"><span class="st prog big"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>En cours</span></span><span class="chip"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>Volumes et qualité</span></div>
+  <h1 class="d-title">Livrer 10 t de riz blanc trié aux normes</h1>
+  <section class="target">
+   <div class="t-num"><b>6,5 t</b> livrées sur 10 t</div>
+   <div class="bar"><div class="bar-fill" style="width:65%"></div></div>
+   <div class="t-note">Il reste 3,5 t à livrer avant le 30 juin.</div>
+  </section>
+  <dl class="facts">
+   <div><dt><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Responsable</dt><dd>Responsable commercial</dd></div>
+   <div><dt><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>Échéance</dt><dd>30 juin 2027, dans 72 jours</dd></div>
+   <div><dt><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Vérifié par</dt><dd>Agent du partenaire</dd></div>
+  </dl>
+  <h2 class="sec">Visites et preuves</h2>
+  <ol class="timeline">
+   <li class="prog"><div class="tl-date">15 avril</div><div class="tl-body"><span class="st prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>En cours : 6,5 t</span></span><p>Livraison de 4,5 t à un acheteur de Maroua.</p><figure class="tl-ph"><svg viewBox="0 0 120 80" class="ph"><rect width="120" height="80" fill="#DDE5DC"/><rect x="34" y="8" width="52" height="66" rx="3" fill="#fff" stroke="#C7D0C8"/><path d="M42 20h36M42 28h28M42 36h36M42 44h22" stroke="#B8C2BA" stroke-width="2.4"/><path d="M58 58c6-6 10 4 16-3" stroke="#3D5A73" stroke-width="2" fill="none"/></svg><figcaption><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Bon de livraison</figcaption></figure></div></li>
+   <li class="prog"><div class="tl-date">12 mars</div><div class="tl-body"><span class="st prog"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span>En cours : 2 t</span></span><p>Première livraison de riz trié.</p><figure class="tl-ph"><svg viewBox="0 0 120 80" class="ph"><rect width="120" height="80" fill="#DDE5DC"/><rect x="14" y="30" width="30" height="40" rx="9" fill="#E9DCC0" stroke="#C9B48A"/><rect x="45" y="26" width="30" height="44" rx="9" fill="#EFE3C8" stroke="#C9B48A"/><rect x="76" y="30" width="30" height="40" rx="9" fill="#E9DCC0" stroke="#C9B48A"/><path d="M22 36h14M53 32h14M84 36h14" stroke="#B59E6E" stroke-width="2"/></svg><figcaption><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Sacs triés</figcaption></figure></div></li>
+   <li class="todo"><div class="tl-date">10 février</div><div class="tl-body"><span class="st todo"><svg class="g" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg><span>Pas commencé</span></span><p>Tri prévu après le battage.</p></div></li>
+  </ol>
+ </main>
+</div></div>
+<div class="device" id="s3"><div class="screen kobo-screen">
+ <div class="statusbar sb-kobo"><span>10:24</span><span class="sb"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></svg><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line><line x1="14" x2="14" y1="11" y2="13"></line></svg></span></div>
+ <header class="kobo-head"><span class="kh-i"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><div class="kh-t"><div class="k-title">Suivi d'un engagement</div><div class="k-sub">Formulaire Kobo</div></div><span class="kh-i"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></span></header>
+ <main class="kobo">
+  <label class="q">Coopérative <i>*</i></label>
+  <div class="select">Espoir (Yagoua)<svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></div>
+  <label class="q">Engagement <i>*</i></label>
+  <div class="select multi">Livrer 10 t de riz blanc trié aux normes<svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></div>
+  <div class="hint">La liste vient du plan de la coopérative.</div>
+  <label class="q">État <i>*</i></label>
+  <div class="radios"><div class="radio"><span class="dot"></span>Pas commencé</div><div class="radio on"><span class="dot"></span>En cours</div><div class="radio"><span class="dot"></span>Réalisé</div><div class="radio"><span class="dot"></span>Abandonné</div></div>
+  <label class="q">Valeur atteinte (tonnes)</label>
+  <div class="input">6,5</div>
+  <div class="hint">Cible : 10 t</div>
+  <label class="q">Commentaire</label>
+  <div class="input area">Livraison de 4,5 t à un acheteur de Maroua.</div>
+  <label class="q">Photo de preuve</label>
+  <div class="photo-row"><div class="thumb"><svg viewBox="0 0 120 80" class="ph"><rect width="120" height="80" fill="#DDE5DC"/><rect x="34" y="8" width="52" height="66" rx="3" fill="#fff" stroke="#C7D0C8"/><path d="M42 20h36M42 28h28M42 36h36M42 44h22" stroke="#B8C2BA" stroke-width="2.4"/><path d="M58 58c6-6 10 4 16-3" stroke="#3D5A73" stroke-width="2" fill="none"/></svg></div><span class="relink"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Reprendre la photo</span></div>
+ </main>
+ <footer class="kobo-foot"><div class="kbtn"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Enregistrer le formulaire</div><div class="kfoot-note"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Envoi automatique au retour du réseau</div></footer>
+</div></div>
+<div class="device" id="s4"><div class="screen mail-screen">
+ <div class="statusbar light"><span>10:24</span><span class="sb"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></svg><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line><line x1="14" x2="14" y1="11" y2="13"></line></svg></span></div>
+ <header class="mail-head"><span><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><span class="mh-r"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></span></header>
+ <main class="mail">
+  <h1 class="m-subject">Engagements en retard : 6 dans 5 coopératives</h1>
+  <div class="m-from"><span class="avatar"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span><div><div class="m-sender">Tableau de bord ConvergeFood</div><div class="m-to">à Sous-bureau de Maroua, lundi 19 avril, 7 h 00</div></div></div>
+  <div class="m-body">
+   <p class="m-lead">Extrême-Nord, semaine du 19 avril 2027.</p>
+   <div class="m-kpis"><div class="k late"><b>6</b><span>engagements en retard</span></div><div class="k warn"><b>2</b><span>coopératives sans visite depuis plus de 30 jours</span></div></div>
+   <h2 class="m-h">Engagements en retard</h2>
+   <table class="m-table"><thead><tr><th>Coopérative</th><th>Engagement</th><th class="r">Retard</th></tr></thead><tbody><tr><td><b>Avenir</b><br><span class="sm">Kousseri</span></td><td>Ouvrir un compte d'épargne</td><td class="r">35 j</td></tr><tr><td><b>Espoir</b><br><span class="sm">Yagoua</span></td><td>Tenir l'assemblée générale et afficher le compte rendu</td><td class="r">19 j</td></tr><tr><td><b>Entente</b><br><span class="sm">Mokolo</span></td><td>Construire un abri pour les bidons de lait</td><td class="r">19 j</td></tr><tr><td><b>Progrès</b><br><span class="sm">Goulfey</span></td><td>Tester l'humidité de chaque lot de paddy</td><td class="r">14 j</td></tr><tr><td><b>Avenir</b><br><span class="sm">Kousseri</span></td><td>Former 20 membres au tri du paddy</td><td class="r">10 j</td></tr><tr><td><b>Solidarité</b><br><span class="sm">Maroua 1er</span></td><td>Vacciner toutes les poules pondeuses</td><td class="r">7 j</td></tr></tbody></table>
+   <h2 class="m-h">Sans visite depuis plus de 30 jours</h2>
+   <ul class="m-list"><li><b>Avenir</b>, Kousseri : dernière visite le 2 mars</li><li><b>Solidarité</b>, Maroua 1er : dernière visite le 1er mars</li></ul>
+   <div class="m-btn">Ouvrir le tableau de bord</div>
+   <p class="m-foot">Envoyé chaque lundi par le tableau de bord ConvergeFood.</p>
+  </div>
+ </main>
+</div></div></div>
+
+<div class="desk" id="s5">
+ <div class="d-top"><div class="d-brand"><span class="d-logo"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg></span>Plans d'engagement</div><div class="d-date"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>Situation au 19 avril 2027</div></div>
+ <div class="d-filters">
+  <span class="flt"><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>Région : <b>Extrême-Nord</b><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></span>
+  <span class="flt">Filière : <b>toutes</b><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></span>
+  <span class="flt">Partenaire : <b>tous</b><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></span>
+  <span class="flt">Mois : <b>avril 2027</b><svg class="i" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></span>
+ </div>
+ <div class="d-kpis">
+  <div class="kpi"><div class="kv">16 <span>sur 16</span></div><div class="kl">plans chargés</div></div>
+  <div class="kpi"><div class="kv">42 %</div><div class="kl">avancement moyen des plans</div></div>
+  <div class="kpi late"><div class="kv">6</div><div class="kl">engagements en retard</div></div>
+  <div class="kpi warn"><div class="kv">2</div><div class="kl">coopératives sans visite depuis plus de 30 jours</div></div>
+ </div>
+ <div class="d-grid">
+  <section class="card tall"><h3>Avancement par coopérative</h3><svg viewBox="0 0 400 432" width="400" height="432" class="chart"><text x="86" y="19" text-anchor="end" class="ct">Unité</text><rect x="96" y="8" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="8" width="180.0" height="15" rx="3" fill="#2E7D5B"/><text x="282.0" y="20" class="cv halo">72 %</text><text x="86" y="44" text-anchor="end" class="ct">Lumière</text><rect x="96" y="33" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="33" width="165.0" height="15" rx="3" fill="#2E7D5B"/><text x="267.0" y="45" class="cv halo">66 %</text><text x="86" y="69" text-anchor="end" class="ct">Paix</text><rect x="96" y="58" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="58" width="152.5" height="15" rx="3" fill="#2E7D5B"/><text x="254.5" y="70" class="cv halo">61 %</text><text x="86" y="94" text-anchor="end" class="ct">Courage</text><rect x="96" y="83" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="83" width="145.0" height="15" rx="3" fill="#2E7D5B"/><text x="247.0" y="95" class="cv halo">58 %</text><text x="86" y="119" text-anchor="end" class="ct">Harmonie</text><rect x="96" y="108" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="108" width="130.0" height="15" rx="3" fill="#2E7D5B"/><text x="232.0" y="120" class="cv halo">52 %</text><text x="86" y="144" text-anchor="end" class="ct">Victoire</text><rect x="96" y="133" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="133" width="125.0" height="15" rx="3" fill="#2E7D5B"/><text x="227.0" y="145" class="cv halo">50 %</text><text x="86" y="169" text-anchor="end" class="ct">Réussite</text><rect x="96" y="158" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="158" width="117.5" height="15" rx="3" fill="#2E7D5B"/><text x="219.5" y="170" class="cv halo">47 %</text><text x="86" y="194" text-anchor="end" class="ct">Confiance</text><rect x="96" y="183" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="183" width="110.0" height="15" rx="3" fill="#2E7D5B"/><text x="212.0" y="195" class="cv halo">44 %</text><text x="86" y="219" text-anchor="end" class="ct">Renouveau</text><rect x="96" y="208" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="208" width="102.5" height="15" rx="3" fill="#2E7D5B"/><text x="204.5" y="220" class="cv halo">41 %</text><text x="86" y="244" text-anchor="end" class="ct">Espoir</text><rect x="96" y="233" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="233" width="95.0" height="15" rx="3" fill="#2E7D5B"/><text x="197.0" y="245" class="cv halo">38 %</text><text x="86" y="269" text-anchor="end" class="ct">Progrès</text><rect x="96" y="258" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="258" width="87.5" height="15" rx="3" fill="#2E7D5B"/><text x="189.5" y="270" class="cv halo">35 %</text><text x="86" y="294" text-anchor="end" class="ct">Effort</text><rect x="96" y="283" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="283" width="77.5" height="15" rx="3" fill="#2E7D5B"/><text x="179.5" y="295" class="cv halo">31 %</text><text x="86" y="319" text-anchor="end" class="ct">Entente</text><rect x="96" y="308" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="308" width="70.0" height="15" rx="3" fill="#2E7D5B"/><text x="172.0" y="320" class="cv halo">28 %</text><text x="86" y="344" text-anchor="end" class="ct">Union</text><rect x="96" y="333" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="333" width="62.5" height="15" rx="3" fill="#2E7D5B"/><text x="164.5" y="345" class="cv halo">25 %</text><text x="86" y="369" text-anchor="end" class="ct">Solidarité</text><rect x="96" y="358" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="358" width="47.5" height="15" rx="3" fill="#B5532D"/><text x="149.5" y="370" class="cv halo">19 %</text><text x="86" y="394" text-anchor="end" class="ct">Avenir</text><rect x="96" y="383" width="250" height="15" rx="3" fill="#E9EEEA"/><rect x="96" y="383" width="30.0" height="15" rx="3" fill="#B5532D"/><text x="132.0" y="395" class="cv halo">12 %</text><line x1="201.0" y1="4" x2="201.0" y2="406" stroke="#1E2A24" stroke-width="1.2" stroke-dasharray="4 3"/><text x="201.0" y="422" text-anchor="middle" class="cm">moyenne 42 %</text></svg><p class="note-sm">En rouge : moins de 25 % des engagements réalisés.</p></section>
+  <section class="card"><h3>Engagements par état</h3><svg viewBox="0 0 350 170" width="350" height="170" class="chart"><circle cx="82" cy="82" r="62" fill="none" stroke="#2E7D5B" stroke-width="22" stroke-dasharray="164.34 225.21" stroke-dashoffset="0.00" transform="rotate(-90 82 82)"/><circle cx="82" cy="82" r="62" fill="none" stroke="#C8902A" stroke-width="22" stroke-dasharray="158.26 231.30" stroke-dashoffset="-164.34" transform="rotate(-90 82 82)"/><circle cx="82" cy="82" r="62" fill="none" stroke="#B5532D" stroke-width="22" stroke-dasharray="18.26 371.30" stroke-dashoffset="-322.60" transform="rotate(-90 82 82)"/><circle cx="82" cy="82" r="62" fill="none" stroke="#8E9A93" stroke-width="22" stroke-dasharray="48.69 340.86" stroke-dashoffset="-340.86" transform="rotate(-90 82 82)"/><text x="82" y="84" text-anchor="middle" class="dn">128</text><text x="82" y="102" text-anchor="middle" class="dl">engagements</text><rect x="180" y="30" width="12" height="12" rx="3" fill="#2E7D5B"/><text x="200" y="41" class="ct2">Réalisés</text><text x="346" y="41" text-anchor="end" class="cv2">54</text><rect x="180" y="62" width="12" height="12" rx="3" fill="#C8902A"/><text x="200" y="73" class="ct2">En cours</text><text x="346" y="73" text-anchor="end" class="cv2">52</text><rect x="180" y="94" width="12" height="12" rx="3" fill="#B5532D"/><text x="200" y="105" class="ct2">En retard</text><text x="346" y="105" text-anchor="end" class="cv2">6</text><rect x="180" y="126" width="12" height="12" rx="3" fill="#8E9A93"/><text x="200" y="137" class="ct2">Pas commencés</text><text x="346" y="137" text-anchor="end" class="cv2">16</text></svg></section>
+  <section class="card"><h3>Évolution de l'avancement</h3><svg viewBox="0 0 330 172" width="330" height="172" class="chart"><line x1="34" y1="140.0" x2="310" y2="140.0" stroke="#E3E8E4"/><text x="28" y="144.0" text-anchor="end" class="cm">0 %</text><line x1="34" y1="80.0" x2="310" y2="80.0" stroke="#E3E8E4"/><text x="28" y="84.0" text-anchor="end" class="cm">25 %</text><line x1="34" y1="20.0" x2="310" y2="20.0" stroke="#E3E8E4"/><text x="28" y="24.0" text-anchor="end" class="cm">50 %</text><path d="M40.0,118.4 L170.0,75.2 L300.0,39.2 L300.0,140 L40.0,140 Z" fill="#2E7D5B" opacity="0.10"/><path d="M40.0,118.4 L170.0,75.2 L300.0,39.2" fill="none" stroke="#2E7D5B" stroke-width="2.6" stroke-linejoin="round"/><circle cx="40.0" cy="118.4" r="4.5" fill="#fff" stroke="#2E7D5B" stroke-width="2.4"/><text x="40.0" y="107.4" text-anchor="middle" class="cv">9 %</text><text x="40.0" y="160" text-anchor="middle" class="ct">févr.</text><circle cx="170.0" cy="75.2" r="4.5" fill="#fff" stroke="#2E7D5B" stroke-width="2.4"/><text x="170.0" y="64.2" text-anchor="middle" class="cv">27 %</text><text x="170.0" y="160" text-anchor="middle" class="ct">mars</text><circle cx="300.0" cy="39.2" r="4.5" fill="#fff" stroke="#2E7D5B" stroke-width="2.4"/><text x="300.0" y="28.2" text-anchor="middle" class="cv">42 %</text><text x="300.0" y="160" text-anchor="middle" class="ct">avr.</text></svg></section>
+  <section class="card"><h3>Avancement par domaine</h3><svg viewBox="0 0 340 154" width="340" height="154" class="chart"><text x="114" y="17" text-anchor="end" class="ct">Pratiques</text><rect x="124" y="6" width="170" height="15" rx="3" fill="#E9EEEA"/><rect x="124" y="6" width="93.5" height="15" rx="3" fill="#1F4D3A"/><text x="223.5" y="18" class="cv">55 %</text><text x="114" y="47" text-anchor="end" class="ct">Gouvernance</text><rect x="124" y="36" width="170" height="15" rx="3" fill="#E9EEEA"/><rect x="124" y="36" width="83.3" height="15" rx="3" fill="#1F4D3A"/><text x="213.3" y="48" class="cv">49 %</text><text x="114" y="77" text-anchor="end" class="ct">Volumes et qualité</text><rect x="124" y="66" width="170" height="15" rx="3" fill="#E9EEEA"/><rect x="124" y="66" width="64.6" height="15" rx="3" fill="#1F4D3A"/><text x="194.6" y="78" class="cv">38 %</text><text x="114" y="107" text-anchor="end" class="ct">Femmes et jeunes</text><rect x="124" y="96" width="170" height="15" rx="3" fill="#E9EEEA"/><rect x="124" y="96" width="52.7" height="15" rx="3" fill="#1F4D3A"/><text x="182.7" y="108" class="cv">31 %</text><text x="114" y="137" text-anchor="end" class="ct">Nutrition</text><rect x="124" y="126" width="170" height="15" rx="3" fill="#E9EEEA"/><rect x="124" y="126" width="37.4" height="15" rx="3" fill="#1F4D3A"/><text x="167.4" y="138" class="cv">22 %</text></svg></section>
+  <section class="card"><h3>Sans visite depuis plus de 30 jours</h3>
+   <ul class="novisit"><li><b>Avenir</b><span>Kousseri, riz</span><em>48 jours</em></li><li><b>Solidarité</b><span>Maroua 1er, œufs</span><em>49 jours</em></li></ul>
+   <p class="note-sm">Ces deux coopératives ont aussi des engagements en retard.</p></section>
+ </div>
+ <section class="card wide"><h3>Engagements en retard</h3>
+  <table class="d-table"><thead><tr><th>Coopérative</th><th>Commune</th><th>Engagement</th><th>Domaine</th><th>Échéance</th><th class="r">Retard</th></tr></thead><tbody><tr><td><b>Avenir</b></td><td>Kousseri</td><td>Ouvrir un compte d'épargne</td><td>Gouvernance</td><td>15 mars</td><td class="r"><span class="late-days">35 jours</span></td></tr><tr><td><b>Espoir</b></td><td>Yagoua</td><td>Tenir l'assemblée générale et afficher le compte rendu</td><td>Gouvernance</td><td>31 mars</td><td class="r"><span class="late-days">19 jours</span></td></tr><tr><td><b>Entente</b></td><td>Mokolo</td><td>Construire un abri pour les bidons de lait</td><td>Pratiques</td><td>31 mars</td><td class="r"><span class="late-days">19 jours</span></td></tr><tr><td><b>Progrès</b></td><td>Goulfey</td><td>Tester l'humidité de chaque lot de paddy</td><td>Volumes et qualité</td><td>5 avril</td><td class="r"><span class="late-days">14 jours</span></td></tr><tr><td><b>Avenir</b></td><td>Kousseri</td><td>Former 20 membres au tri du paddy</td><td>Pratiques</td><td>9 avril</td><td class="r"><span class="late-days">10 jours</span></td></tr><tr><td><b>Solidarité</b></td><td>Maroua 1er</td><td>Vacciner toutes les poules pondeuses</td><td>Pratiques</td><td>12 avril</td><td class="r"><span class="late-days">7 jours</span></td></tr></tbody></table>
+ </section>
+ <div class="d-foot">Noms et chiffres fictifs, pour illustration.</div>
+</div>
+</body></html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Engagements en retard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Engagements en retard</h1>
+    <p class="sub">{% if data.late_rows %}{{ data.late_rows|length }} engagement{{ data.late_rows|length|pluriel }} en retard dans {{ data.late_coops }} coopérative{{ data.late_coops|pluriel }}, au {{ data.at|date_fr }}.{% else %}Situation au {{ data.at|date_fr }}.{% endif %} Un engagement est en retard quand son échéance est passée sans qu'il soit réalisé ou abandonné.</p>
+  </div>
+  {% if data.late_rows %}<div class="actions"><a class="btn" href="{{ export_url }}">{% icon "excel" %}Exporter (Excel)</a></div>{% endif %}
+</div>
+{% include "core/_filtres.html" %}
+<div class="card">
+  {% if data.coops_total == 0 %}
+  <div class="empty"><p>Aucun résultat avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
+  {% else %}
+  {% include "plans/_retards_table.html" with rows=data.late_rows %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Plan de la coopérative {{ cooperative.name }}{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
+{% block content %}
+{% include "plans/_entete_cooperative.html" %}
+<div class="plan-layout">
+  <div>{% include "plans/_carte_plan.html" with wide=True %}</div>
+  <div>{% include "plans/_groupes.html" %}</div>
+</div>
+{% endblock %}

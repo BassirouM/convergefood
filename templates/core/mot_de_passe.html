@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Changer de mot de passe{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Changer de mot de passe</h1><p class="sub">Le nouveau mot de passe remplace l'ancien dès l'enregistrement.</p></div></div>
+<div class="card form">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer le mot de passe</button>
+      <a class="btn secondary" href="{% url 'core:home' %}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,532 @@
+{
+ "_note": "Chiffres attendus quand DEMO_TODAY = 2027-04-19, calculés à partir des fichiers du dossier demo/ avec les règles de SPEC.md. Les tests doivent les retrouver exactement.",
+ "plans": {
+  "date_du_jour": "2027-04-19",
+  "cooperatives": 16,
+  "plans_charges": 16,
+  "engagements": 128,
+  "par_etat": {
+   "realise": 54,
+   "en_cours": 52,
+   "en_retard": 6,
+   "pas_commence": 16,
+   "abandonne": 0
+  },
+  "avancement_moyen_pct": 42,
+  "cooperatives_avec_retard": 5,
+  "avancement_par_cooperative": {
+   "UNT": {
+    "engagements": 7,
+    "realises": 5,
+    "pct": 71
+   },
+   "LUM": {
+    "engagements": 9,
+    "realises": 6,
+    "pct": 67
+   },
+   "PAI": {
+    "engagements": 10,
+    "realises": 6,
+    "pct": 60
+   },
+   "COU": {
+    "engagements": 7,
+    "realises": 4,
+    "pct": 57
+   },
+   "HAR": {
+    "engagements": 9,
+    "realises": 5,
+    "pct": 56
+   },
+   "VIC": {
+    "engagements": 6,
+    "realises": 3,
+    "pct": 50
+   },
+   "REU": {
+    "engagements": 9,
+    "realises": 4,
+    "pct": 44
+   },
+   "CON": {
+    "engagements": 7,
+    "realises": 3,
+    "pct": 43
+   },
+   "REN": {
+    "engagements": 10,
+    "realises": 4,
+    "pct": 40
+   },
+   "ESP": {
+    "engagements": 8,
+    "realises": 3,
+    "pct": 38
+   },
+   "PRG": {
+    "engagements": 6,
+    "realises": 2,
+    "pct": 33
+   },
+   "EFF": {
+    "engagements": 10,
+    "realises": 3,
+    "pct": 30
+   },
+   "ENT": {
+    "engagements": 7,
+    "realises": 2,
+    "pct": 29
+   },
+   "UNI": {
+    "engagements": 8,
+    "realises": 2,
+    "pct": 25
+   },
+   "SOL": {
+    "engagements": 6,
+    "realises": 1,
+    "pct": 17
+   },
+   "AVE": {
+    "engagements": 9,
+    "realises": 1,
+    "pct": 11
+   }
+  },
+  "avancement_par_domaine": {
+   "pratiques": {
+    "engagements": 33,
+    "realises": 18,
+    "pct": 55
+   },
+   "gouvernance": {
+    "engagements": 35,
+    "realises": 17,
+    "pct": 49
+   },
+   "volumes_qualite": {
+    "engagements": 26,
+    "realises": 10,
+    "pct": 38
+   },
+   "femmes_jeunes": {
+    "engagements": 16,
+    "realises": 5,
+    "pct": 31
+   },
+   "nutrition": {
+    "engagements": 18,
+    "realises": 4,
+    "pct": 22
+   }
+  },
+  "evolution_mensuelle": {
+   "2027-02": {
+    "realises": 12,
+    "pct": 9
+   },
+   "2027-03": {
+    "realises": 35,
+    "pct": 27
+   },
+   "2027-04": {
+    "realises": 54,
+    "pct": 42
+   }
+  },
+  "engagements_en_retard": [
+   {
+    "engagement": "AVE-06",
+    "cooperative": "Avenir",
+    "code_cooperative": "AVE",
+    "commune": "Kousseri",
+    "texte": "Ouvrir un compte d'épargne",
+    "domaine": "gouvernance",
+    "echeance": "2027-03-15",
+    "jours_de_retard": 35
+   },
+   {
+    "engagement": "ENT-03",
+    "cooperative": "Entente",
+    "code_cooperative": "ENT",
+    "commune": "Mokolo",
+    "texte": "Construire un abri pour les bidons de lait",
+    "domaine": "pratiques",
+    "echeance": "2027-03-31",
+    "jours_de_retard": 19
+   },
+   {
+    "engagement": "ESP-04",
+    "cooperative": "Espoir",
+    "code_cooperative": "ESP",
+    "commune": "Yagoua",
+    "texte": "Tenir l'assemblée générale et afficher le compte rendu",
+    "domaine": "gouvernance",
+    "echeance": "2027-03-31",
+    "jours_de_retard": 19
+   },
+   {
+    "engagement": "PRG-04",
+    "cooperative": "Progrès",
+    "code_cooperative": "PRG",
+    "commune": "Goulfey",
+    "texte": "Tester l'humidité de chaque lot de paddy",
+    "domaine": "volumes_qualite",
+    "echeance": "2027-04-05",
+    "jours_de_retard": 14
+   },
+   {
+    "engagement": "AVE-03",
+    "cooperative": "Avenir",
+    "code_cooperative": "AVE",
+    "commune": "Kousseri",
+    "texte": "Former 20 membres au tri du paddy",
+    "domaine": "pratiques",
+    "echeance": "2027-04-09",
+    "jours_de_retard": 10
+   },
+   {
+    "engagement": "SOL-02",
+    "cooperative": "Solidarité",
+    "code_cooperative": "SOL",
+    "commune": "Maroua 1er",
+    "texte": "Vacciner toutes les poules pondeuses",
+    "domaine": "pratiques",
+    "echeance": "2027-04-12",
+    "jours_de_retard": 7
+   }
+  ],
+  "sans_visite_plus_30_jours": [
+   {
+    "code_cooperative": "SOL",
+    "cooperative": "Solidarité",
+    "commune": "Maroua 1er",
+    "derniere_visite": "2027-03-01",
+    "jours": 49
+   },
+   {
+    "code_cooperative": "AVE",
+    "cooperative": "Avenir",
+    "commune": "Kousseri",
+    "derniere_visite": "2027-03-02",
+    "jours": 48
+   }
+  ],
+  "echeances_dans_14_jours": [
+   {
+    "engagement": "COU-01",
+    "cooperative": "Courage",
+    "echeance": "2027-04-30",
+    "jours_restants": 11
+   },
+   {
+    "engagement": "ESP-05",
+    "cooperative": "Espoir",
+    "echeance": "2027-04-30",
+    "jours_restants": 11
+   },
+   {
+    "engagement": "HAR-01",
+    "cooperative": "Harmonie",
+    "echeance": "2027-04-30",
+    "jours_restants": 11
+   },
+   {
+    "engagement": "UNI-03",
+    "cooperative": "Union",
+    "echeance": "2027-04-30",
+    "jours_restants": 11
+   }
+  ],
+  "espoir": {
+   "ESP-01": {
+    "texte": "Sécher le paddy sur bâches avant stockage",
+    "categorie": "realise",
+    "valeur": null,
+    "cible": null,
+    "unite": null,
+    "echeance": "2027-02-28"
+   },
+   "ESP-02": {
+    "texte": "Tenir un cahier de caisse à jour",
+    "categorie": "realise",
+    "valeur": null,
+    "cible": null,
+    "unite": null,
+    "echeance": "2027-03-31"
+   },
+   "ESP-03": {
+    "texte": "Peser chaque livraison sur une balance contrôlée",
+    "categorie": "realise",
+    "valeur": null,
+    "cible": null,
+    "unite": null,
+    "echeance": "2027-03-31"
+   },
+   "ESP-04": {
+    "texte": "Tenir l'assemblée générale et afficher le compte rendu",
+    "categorie": "en_retard",
+    "valeur": null,
+    "cible": null,
+    "unite": null,
+    "echeance": "2027-03-31"
+   },
+   "ESP-05": {
+    "texte": "Élire au moins 2 femmes au bureau",
+    "categorie": "en_cours",
+    "valeur": "1",
+    "cible": 2,
+    "unite": "femmes",
+    "echeance": "2027-04-30"
+   },
+   "ESP-06": {
+    "texte": "Utiliser des sacs hermétiques pour la moitié du stock",
+    "categorie": "en_cours",
+    "valeur": "30",
+    "cible": 50,
+    "unite": "%",
+    "echeance": "2027-05-31"
+   },
+   "ESP-07": {
+    "texte": "Livrer 10 t de riz blanc trié aux normes",
+    "categorie": "en_cours",
+    "valeur": "6.5",
+    "cible": 10,
+    "unite": "t",
+    "echeance": "2027-06-30"
+   },
+   "ESP-08": {
+    "texte": "Organiser 3 démonstrations culinaires",
+    "categorie": "pas_commence",
+    "valeur": "0",
+    "cible": 3,
+    "unite": "démonstrations",
+    "echeance": "2027-05-31"
+   }
+  },
+  "soumissions_kobo": 297,
+  "derniere_visite": {
+   "UNT": "2027-04-08",
+   "LUM": "2027-04-11",
+   "PAI": "2027-04-05",
+   "COU": "2027-04-05",
+   "HAR": "2027-04-11",
+   "VIC": "2027-04-06",
+   "REU": "2027-04-15",
+   "CON": "2027-04-16",
+   "REN": "2027-04-06",
+   "ESP": "2027-04-15",
+   "PRG": "2027-04-09",
+   "EFF": "2027-04-08",
+   "ENT": "2027-04-06",
+   "UNI": "2027-04-07",
+   "SOL": "2027-03-01",
+   "AVE": "2027-03-02"
+  }
+ },
+ "prix": {
+  "semaines": 12,
+  "marches": 6,
+  "produits": 8,
+  "lignes": 576,
+  "alertes_variation_plus_15_pct": [
+   {
+    "marche": "MAR",
+    "produit": "oignon",
+    "semaine": "2027-04-19",
+    "avant": 250,
+    "apres": 295,
+    "variation_pct": 18.0
+   },
+   {
+    "marche": "KOU",
+    "produit": "mais",
+    "semaine": "2027-04-19",
+    "avant": 275,
+    "apres": 230,
+    "variation_pct": -16.4
+   }
+  ],
+  "dernier_releve": {
+   "MAR/riz_paddy": 235,
+   "MAR/riz_blanc": 530,
+   "MAR/mais": 240,
+   "MAR/sorgho": 240,
+   "MAR/niebe": 560,
+   "MAR/oignon": 295,
+   "MAR/lait": 475,
+   "MAR/oeufs": 2550,
+   "YAG/riz_paddy": 215,
+   "YAG/riz_blanc": 480,
+   "YAG/mais": 230,
+   "YAG/sorgho": 235,
+   "YAG/niebe": 505,
+   "YAG/oignon": 230,
+   "YAG/lait": 500,
+   "YAG/oeufs": 2425,
+   "KOU/riz_paddy": 230,
+   "KOU/riz_blanc": 540,
+   "KOU/mais": 230,
+   "KOU/sorgho": 255,
+   "KOU/niebe": 545,
+   "KOU/oignon": 250,
+   "KOU/lait": 475,
+   "KOU/oeufs": 2725,
+   "MOK/riz_paddy": 240,
+   "MOK/riz_blanc": 510,
+   "MOK/mais": 260,
+   "MOK/sorgho": 255,
+   "MOK/niebe": 530,
+   "MOK/oignon": 255,
+   "MOK/lait": 450,
+   "MOK/oeufs": 2800,
+   "MOR/riz_paddy": 230,
+   "MOR/riz_blanc": 505,
+   "MOR/mais": 235,
+   "MOR/sorgho": 230,
+   "MOR/niebe": 525,
+   "MOR/oignon": 245,
+   "MOR/lait": 475,
+   "MOR/oeufs": 2475,
+   "KAE/riz_paddy": 230,
+   "KAE/riz_blanc": 460,
+   "KAE/mais": 235,
+   "KAE/sorgho": 240,
+   "KAE/niebe": 530,
+   "KAE/oignon": 240,
+   "KAE/lait": 425,
+   "KAE/oeufs": 2550
+  }
+ },
+ "stocks": {
+  "mouvements": 96,
+  "soldes": {
+   "AVE/riz_blanc": 1800,
+   "AVE/riz_paddy": 350,
+   "AVE/sacs_hermetiques": 60,
+   "CON/niebe": 7100,
+   "CON/sacs_hermetiques": 50,
+   "COU/mais": 6400,
+   "COU/sacs_hermetiques": 60,
+   "EFF/sorgho": 3650,
+   "ENT/lait": 110,
+   "ESP/riz_blanc": 3000,
+   "ESP/riz_paddy": 4000,
+   "ESP/sacs_hermetiques": 60,
+   "HAR/riz_blanc": 1800,
+   "HAR/riz_paddy": 3800,
+   "HAR/sacs_hermetiques": 50,
+   "LUM/sorgho": 8300,
+   "PAI/niebe": 4750,
+   "PAI/sacs_hermetiques": 50,
+   "PRG/riz_blanc": 1800,
+   "PRG/riz_paddy": 4000,
+   "PRG/sacs_hermetiques": 50,
+   "REN/riz_blanc": 1800,
+   "REN/riz_paddy": 6600,
+   "REN/sacs_hermetiques": 70,
+   "REU/mais": 3600,
+   "REU/sacs_hermetiques": 60,
+   "SOL/aliment_volaille": 2,
+   "SOL/oeufs": 80,
+   "UNI/mais": 250,
+   "UNI/sacs_hermetiques": 60,
+   "UNT/riz_blanc": 1800,
+   "UNT/riz_paddy": 3700,
+   "UNT/sacs_hermetiques": 50,
+   "VIC/oignon": 5500
+  },
+  "stocks_bas": [
+   {
+    "code_cooperative": "AVE",
+    "article": "riz_paddy",
+    "solde": 350,
+    "seuil": 1000
+   },
+   {
+    "code_cooperative": "SOL",
+    "article": "aliment_volaille",
+    "solde": 2,
+    "seuil": 5
+   },
+   {
+    "code_cooperative": "UNI",
+    "article": "mais",
+    "solde": 250,
+    "seuil": 800
+   }
+  ]
+ },
+ "sbcc": {
+  "seances": 22,
+  "femmes": 400,
+  "hommes": 198,
+  "jeunes": 141,
+  "par_theme": {
+   "nutrition": 10,
+   "hygiene": 5,
+   "post_recolte": 4,
+   "genre": 3
+  },
+  "messages": 12
+ },
+ "alertes": {
+  "engagement_en_retard": 6,
+  "echeance_dans_14_jours": 4,
+  "cooperative_sans_visite_30_jours": 2,
+  "stock_bas": 3,
+  "variation_prix_plus_15_pct": 2,
+  "total_vue_suivi": 17
+ },
+ "alertes_compte_espoir": {
+  "engagement_en_retard": 1,
+  "echeance_dans_14_jours": 1,
+  "stock_bas": 0,
+  "variation_prix_plus_15_pct": 0,
+  "total": 2
+ },
+ "courriel_du_lundi": {
+  "objet": "Engagements en retard : 6 dans 5 coopératives",
+  "date_envoi": "2027-04-19T07:00:00+01:00"
+ },
+ "apres_simulation_kobo": {
+  "_note": "Après une soumission « realise » pour ESP-04 datée du 2027-04-19, puis synchronisation.",
+  "realises": 55,
+  "avancement_moyen_pct": 43,
+  "engagements_en_retard": 5,
+  "cooperatives_avec_retard": 4,
+  "espoir_pct": 50,
+  "espoir_realises": 4,
+  "objet_courriel": "Engagements en retard : 5 dans 4 coopératives"
+ },
+ "comptes_de_test": {
+  "nombre": 21,
+  "mot_de_passe": "Demo-2027",
+  "identifiants": [
+   "admin",
+   "suivi.maroua",
+   "lecteur",
+   "agent.a",
+   "agent.b",
+   "coop.unt",
+   "coop.lum",
+   "coop.pai",
+   "coop.cou",
+   "coop.har",
+   "coop.vic",
+   "coop.reu",
+   "coop.con",
+   "coop.ren",
+   "coop.esp",
+   "coop.prg",
+   "coop.eff",
+   "coop.ent",
+   "coop.uni",
+   "coop.sol",
+   "coop.ave"
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{% load ui %}<ul class="alert-list">
+  {% for alert in alerts %}
+  <li><a href="{{ alert.url }}">
+    <span class="a-ico a-{{ alert.level }}" aria-hidden="true">{% icon alert.icon %}</span>
+    <span class="a-main"><span class="a-title">{{ alert.title }}</span>{% if alert.detail %}<span class="a-detail">{{ alert.detail }}</span>{% endif %}</span>
+    <span class="a-go" aria-hidden="true">{% icon "chevron-droite" %}</span>
+  </a></li>
+  {% endfor %}
+</ul>

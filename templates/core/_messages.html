@@ -1,0 +1,10 @@
+{% load ui %}{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <div class="msg {{ message.level_tag }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+    {% if message.level_tag == "success" %}{% icon "ok" %}<span class="sr-only">Confirmation : </span>{% elif message.level_tag == "error" %}{% icon "attention" %}<span class="sr-only">Erreur : </span>{% elif message.level_tag == "warning" %}{% icon "attention" %}<span class="sr-only">Attention : </span>{% else %}{% icon "info" %}<span class="sr-only">Information : </span>{% endif %}
+    <div>{{ message }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

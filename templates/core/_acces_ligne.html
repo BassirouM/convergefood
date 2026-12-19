@@ -1,0 +1,44 @@
+{% load fr %}<li class="acc-row{% if not row.account.is_active %} is-off{% endif %}">
+  <div class="acc-main">
+    <div class="acc-name">{{ row.profile.display_name|default:row.account.username }}{% if row.profile.role == "cooperative" %} <span class="acc-role">administrateur</span>{% endif %}{% if not row.account.is_active %} <span class="acc-role off">désactivé</span>{% endif %}</div>
+    <div class="acc-meta"><span class="acc-id">{{ row.account.username }}</span>{% if super_admin and row.where %}, {{ row.where }}{% endif %}{% if row.request %}{% if row.request.status == "attente" %}, demandée le {{ row.request.created_at|date_fr:"court" }}{% elif row.request.decided_at %}, {{ row.request.get_status_display }} le {{ row.request.decided_at|date_fr:"court" }}{% if row.request.decided_by %} par {{ row.request.decided_by.profile.display_name|default:row.request.decided_by.username }}{% endif %}{% endif %}{% endif %}</div>
+  </div>
+  {% if row.actions or row.give_code or row.disable or row.enable %}
+  <div class="acc-actions">
+    {% for code, label, style in row.actions %}
+    {% if style == "confirm" %}
+    <details class="acc-confirm">
+      <summary class="btn small secondary">{{ label }}</summary>
+      <form method="post" action="{% url 'core:access_action' row.account.pk code %}">{% csrf_token %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <p>Ce compte ne verra plus rien de la coopérative.</p>
+        <button class="btn small danger" type="submit">Confirmer le retrait</button>
+      </form>
+    </details>
+    {% else %}
+    <form method="post" action="{% url 'core:access_action' row.account.pk code %}">{% csrf_token %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      <button class="btn small{% if style == 'secondary' %} secondary{% endif %}" type="submit">{{ label }}</button>
+    </form>
+    {% endif %}
+    {% endfor %}
+    {% if row.give_code %}
+    <form method="post" action="{% url 'core:give_code' row.account.pk %}">{% csrf_token %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      <button class="btn small secondary" type="submit">Donner un code</button>
+    </form>
+    {% endif %}
+    {% if row.disable %}
+    <details class="acc-confirm">
+      <summary class="btn small secondary">Désactiver</summary>
+      <form method="post" action="{% url 'core:account_state' row.account.pk 'desactiver' %}">{% csrf_token %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <p>Ce compte ne pourra plus se connecter. Rien n'est effacé&nbsp;: vous pourrez le réactiver.</p>
+        <button class="btn small danger" type="submit">Confirmer la désactivation</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if row.enable %}
+    <form method="post" action="{% url 'core:account_state' row.account.pk 'reactiver' %}">{% csrf_token %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      <button class="btn small secondary" type="submit">Réactiver</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</li>

@@ -1,0 +1,12 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Documents de la coopérative{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Documents de la coopérative{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'registry:coop_home' %}">{% icon "retour" %}Ma coopérative</a>
+<p class="m-lead">Statuts, procès-verbaux, rapports et conventions. Tous les membres de la coopérative les consultent{% if can_manage %}&nbsp;; vous seul, comme administrateur, en ajoutez ou en retirez{% endif %}.</p>
+{% if can_manage %}<p class="m-actions"><a class="btn" href="{% url 'registry:coop_document_add' %}">{% icon "ajouter" %}Ajouter un document</a></p>{% endif %}
+<section class="m-card" aria-label="Documents">
+  {% include "registry/_documents.html" %}
+</section>
+{% endblock %}

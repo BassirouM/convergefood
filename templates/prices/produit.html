@@ -1,0 +1,37 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Prix&nbsp;: {{ product.label }}{% endblock %}
+{% block head_title %}{{ product.label }}{% endblock %}
+{% block head_sub %}Prix sur les marchés, {{ weeks|length }} semaines{% endblock %}
+{% block content %}
+{% if IS_COOP %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{{ back_label }}</a>
+{% else %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{{ back_label }}</a>
+<div class="page-head"><div><h1>{{ product.label }}</h1><p class="sub">Prix en {{ product.unit }} sur {{ markets|length }} marchés{% if weeks %}, du {{ weeks.0|date_fr }} au {{ weeks|last|date_fr }}{% endif %}.</p></div></div>
+{% endif %}
+<section class="card chart-card" aria-labelledby="h-evolution">
+  <h2 id="h-evolution">Évolution sur {{ weeks|length }} semaines</h2>
+  <p class="pick-label" id="pick-label">Marché mis en avant (ligne bleue)&nbsp;:</p>
+  <ul class="pick-list" aria-labelledby="pick-label">
+    {% for market in markets %}<li><a href="?marche={{ market.code }}"{% if market == highlight %} class="is-on" aria-current="true"{% endif %}>{{ market.name }}</a></li>{% endfor %}
+  </ul>
+  {% if chart %}<div class="chart-scroll">{{ chart }}</div>{% else %}<div class="empty"><p>Aucun prix relevé pour ce produit.</p></div>{% endif %}
+</section>
+<section class="card table-card" aria-labelledby="h-releves">
+  <h2 id="h-releves" class="card-title-pad">Prix relevés, en {{ product.unit }}</h2>
+  <div class="table-wrap">
+    <table class="table price-table">
+      <thead><tr><th scope="col">Semaine du</th>{% for market in markets %}<th scope="col" class="r{% if market == highlight %} is-on{% endif %}">{{ market.name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row" class="nowrap">{{ row.week|date_fr:"court" }}</th>
+          {% for cell in row.cells %}<td class="r{% if cell.variation.flagged %} flag{% endif %}"><div class="price-cell">{% if cell.price is not None %}<b>{{ cell.price|nombre }}</b>{% include "prices/_variation.html" with v=cell.variation %}{% else %}<span class="muted">pas de relevé</span>{% endif %}</div></td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<p class="note-sm">Variation : écart avec la semaine précédente sur le même marché ; une case marquée signale plus de 15&nbsp;%.{% if DEMO_MODE %} Prix fictifs de démonstration.{% endif %}</p>
+{% endblock %}

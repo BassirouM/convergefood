@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Page introuvable{% endblock %}
+{% block content %}
+<div class="errorpage">
+  <p class="code">Erreur 404</p>
+  <h1>Page introuvable</h1>
+  <p>L'adresse est incorrecte, ou cette page ne fait pas partie de votre périmètre.</p>
+  <a class="btn" href="{% url 'core:home' %}">{% icon "retour" %}Retour à l'accueil</a>
+</div>
+{% endblock %}

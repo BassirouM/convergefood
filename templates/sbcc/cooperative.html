@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}SBCC et conseils de la coopérative {{ cooperative.name }}{% endblock %}
+{% block content %}
+{% include "plans/_entete_cooperative.html" %}
+<div class="stock-head">
+  <p class="sub">{% if stats.sessions %}{{ stats.sessions }} séance{{ stats.sessions|pluriel }} SBCC, {{ stats.participants }} participant{{ stats.participants|pluriel }} dont {{ stats.women }} femme{{ stats.women|pluriel }} et {{ stats.youth }} jeune{{ stats.youth|pluriel }}.{% else %}Aucune séance SBCC reçue de Kobo pour cette coopérative.{% endif %} Les conseils suivent la filière {{ advice.sector_label }} et le mois.</p>
+  {% if can_add %}<div class="actions"><a class="btn" href="{% url 'sbcc:add' %}?cooperative={{ cooperative.code }}">{% icon "ajouter" %}Ajouter une séance</a></div>{% endif %}
+</div>
+<section aria-labelledby="h-now">
+  <h2 class="adv-title" id="h-now">{% icon "pousse" %}En {{ advice.month_label }}, pour {{ advice.sector_phrase }}</h2>
+  {% if advice.now %}{% include "sbcc/_conseils.html" with cards=advice.now %}{% else %}<div class="card"><div class="empty"><p>Pas de conseil particulier ce mois-ci pour cette filière.</p></div></div>{% endif %}
+  <p class="note-sm"><a href="{% url 'sbcc:advice' %}?filiere={{ advice.sector }}">Tous les conseils de la filière {{ advice.sector_label }}</a></p>
+</section>
+<section class="card table-card" aria-labelledby="h-seances">
+  <h2 class="card-title-pad" id="h-seances">Séances SBCC</h2>
+  {% include "sbcc/_tableau_seances.html" with show_coop=False %}
+</section>
+{% endblock %}

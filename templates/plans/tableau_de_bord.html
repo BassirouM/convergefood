@@ -1,0 +1,129 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="sub">{% if empty %}Situation au {{ data.at|date_fr }}.{% else %}{{ data.coops_total|nombre }} coopérative{{ data.coops_total|pluriel }}, {{ data.members|nombre }} membres dont {{ data.women_pct|pct }} de femmes. Situation au {{ data.at|date_fr }}{% if not is_today %} (fin du mois){% endif %}.{% endif %}</p>
+  </div>
+  {% if can_export and not empty %}
+  <div class="actions"><a class="btn secondary" href="{{ export_url }}">{% icon "excel" %}Télécharger les données (Excel)</a></div>
+  {% endif %}
+</div>
+
+{% include "core/_filtres.html" %}
+
+{% if empty %}
+<div class="card">
+  <div class="empty">{% if empty_region %}<p>Aucune coopérative de la région {{ empty_region.name }} n'est encore chargée.</p><p>Les plans arrivent par Kobo ou par l'import Excel du sous-bureau de {{ empty_region.office }}.</p>{% else %}<p>Aucun résultat avec ces filtres.</p>{% endif %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
+</div>
+{% else %}
+<section class="dash-hero" aria-labelledby="h-situation">
+  <div class="dh-figure">
+    <h2 id="h-situation">Engagements réalisés</h2>
+    <p class="dh-pct">{{ data.progress_pct }}<span>&nbsp;%</span></p>
+    <p class="dh-line">{{ data.by_category.realise|nombre }} engagement{{ data.by_category.realise|pluriel }} réalisé{{ data.by_category.realise|pluriel }} sur {{ data.engagements|nombre }}</p>
+    <p class="dh-sub">{{ data.plans_loaded }} plan{{ data.plans_loaded|pluriel }} chargé{{ data.plans_loaded|pluriel }} sur {{ data.coops_total }} coopérative{{ data.coops_total|pluriel }}</p>
+  </div>
+  <div class="dh-states">
+    <div class="statebar" role="img" aria-label="{{ states_text }}">{% for part in state_parts %}{% if part.count %}<span class="sb {{ part.css }}" style="width:{{ part.width }}%"></span>{% endif %}{% endfor %}</div>
+    <ul class="statelegend">
+      {% for part in state_parts %}<li><i class="fp {{ part.css }}" aria-hidden="true">{% if part.css == "prog" %}<b style="width:60%"></b>{% endif %}</i><b>{{ part.count|nombre }}</b> {{ part.label }}</li>{% endfor %}
+    </ul>
+    <p class="dh-note">{{ weight_note }}</p>
+  </div>
+</section>
+
+<section class="card dash-watch" aria-labelledby="h-surveiller">
+  <h2 id="h-surveiller">À surveiller</h2>
+  <div class="watch-grid">
+    <div class="watch{% if data.late_rows %} is-late{% endif %}">
+      <p class="wv">{{ data.late_rows|length }}</p>
+      <div class="wt">
+        <p class="wl">{% if data.late_rows %}engagement{{ data.late_rows|length|pluriel }} en retard dans {{ data.late_coops }} coopérative{{ data.late_coops|pluriel }}{% else %}aucun engagement en retard{% endif %}</p>
+        {% if watch.late_names %}<p class="wd">{{ watch.late_names }}</p>{% endif %}
+        {% if late_url and data.late_rows %}<p class="wa"><a href="{{ late_url }}">Voir la liste des retards</a></p>{% endif %}
+      </div>
+    </div>
+    <div class="watch{% if data.no_visit_rows %} is-warn{% endif %}">
+      <p class="wv">{{ data.no_visit_rows|length }}</p>
+      <div class="wt">
+        <p class="wl">{% if data.no_visit_rows %}coopérative{{ data.no_visit_rows|length|pluriel }} sans visite depuis plus de 30 jours{% else %}toutes les coopératives ont reçu une visite ces 30 derniers jours{% endif %}</p>
+        {% if watch.no_visit_names %}<p class="wd">{{ watch.no_visit_names }}</p>{% endif %}
+        {% if no_visit_note %}<p class="wa muted">{{ no_visit_note }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="watch">
+      <p class="wv">{{ watch.near_count }}</p>
+      <div class="wt">
+        <p class="wl">{% if watch.near_count %}engagement{{ watch.near_count|pluriel }} arrive{% if watch.near_count > 1 %}nt{% endif %} à échéance d'ici le {{ watch.near_until|date_fr:"court" }}{% else %}aucune échéance d'ici le {{ watch.near_until|date_fr:"court" }}{% endif %}</p>
+        {% if watch.near_names %}<p class="wd">{{ watch.near_names }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="dash-main">
+  <section class="card dash-field" aria-labelledby="h-coops">
+    <div class="card-head">
+      <h2 id="h-coops">Avancement par coopérative</h2>
+      <p class="field-help">Une case par engagement</p>
+    </div>
+    <ol class="field">
+      {% for row in field_rows %}
+      <li class="frow{% if row.low %} low{% endif %}">
+        <span class="fname">{% if row.url %}<a href="{{ row.url }}">{{ row.name }}</a>{% else %}<b>{{ row.name }}</b>{% endif %}<small>{{ row.commune }}</small></span>
+        <span class="fplots" aria-hidden="true">{% for css, fill in row.cells %}<i class="fp {{ css }}">{% if css == "prog" %}<b style="width:{{ fill }}%"></b>{% endif %}</i>{% endfor %}</span>
+        <span class="fcount">{{ row.done }} sur {{ row.total }}</span>
+        <span class="fpct">{{ row.pct|pct }}</span>
+        <span class="visually-hidden">{{ row.states }}.</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="note-sm">Case pleine&nbsp;: réalisé. Case remplie en partie&nbsp;: en cours. Case hachurée&nbsp;: en retard. Case en pointillé&nbsp;: pas commencé. En rouge, moins de 25&nbsp;% des engagements réalisés.{% if any_plan_link %} Cliquez sur une coopérative pour ouvrir son plan.{% endif %}</p>
+  </section>
+
+  <div class="dash-side">
+    <section class="card" aria-labelledby="h-evolution">
+      <h2 id="h-evolution">Évolution</h2>
+      {% if evolution_note %}<p class="card-sub">{{ evolution_note }}</p>{% endif %}
+      {% if data.monthly %}{{ chart_months }}
+      <details class="chart-data"><summary>{% icon "voir" %}Voir les données</summary>
+        <div class="table-wrap"><table class="table compact">
+          <thead><tr><th scope="col">Fin du mois</th><th scope="col" class="num">Réalisés</th><th scope="col" class="num">Part</th></tr></thead>
+          <tbody>{% for point in data.monthly %}<tr><td>{{ point.at|date_fr }}</td><td class="num">{{ point.done }} sur {{ point.total }}</td><td class="num">{{ point.pct|pct }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+      {% else %}<div class="empty"><p>Pas encore de visite enregistrée.</p></div>{% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="h-domaines">
+      <h2 id="h-domaines">Par domaine</h2>
+      <ul class="dombars">
+        {% for row in data.by_domain %}<li><span class="dname">{{ row.label }}</span><span class="dtrack" aria-hidden="true"><span class="dfill" style="width:{{ row.pct }}%"></span></span><span class="dcount">{{ row.done }} sur {{ row.total }}</span><span class="dpct">{{ row.pct|pct }}</span></li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="card wide late-card" aria-labelledby="h-retards">
+  <div class="card-head">
+    <h2 id="h-retards">Engagements en retard</h2>
+    {% if can_export and data.late_rows %}
+    <div class="actions">
+      {% if late_url %}<a class="card-link" href="{{ late_url }}">Voir la liste</a>{% endif %}
+      <a class="btn secondary small" href="{{ late_export_url }}">{% icon "excel" %}Exporter (Excel)</a>
+    </div>
+    {% endif %}
+  </div>
+  {% include "plans/_retards_table.html" with rows=data.late_rows %}
+</section>
+{% endif %}
+
+<div class="syncline">
+  <span>{% icon "synchroniser" %}{% if last_sync %}Dernière synchronisation Kobo&nbsp;: {{ last_sync.started_at|date_heure_fr }}, {{ last_sync.received|nombre }} soumission{{ last_sync.received|pluriel }}{% else %}Aucune synchronisation Kobo pour le moment{% endif %}</span>
+  {% if can_sync %}
+  <form method="post" action="{% url 'kobo:sync' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn secondary small" type="submit">{% icon "synchroniser" %}Synchroniser</button></form>
+  {% endif %}
+</div>
+{% endblock %}

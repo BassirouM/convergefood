@@ -1,0 +1,3 @@
+-r requirements.txt
+playwright>=1.40
+pyxform>=5.0  # contrôle des formulaires XLSForm par le convertisseur de Kobo (tests)

@@ -1,0 +1,24 @@
+# Service Linux (systemd) : /etc/systemd/system/convergefood.service
+# Non exécuté sur l'ordinateur de démonstration : à valider par l'équipe informatique.
+[Unit]
+Description=ConvergeFood (waitress)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=convergefood
+Group=convergefood
+WorkingDirectory=/srv/convergefood/app
+# N'écoute que sur 127.0.0.1 : seul le relais HTTPS (Caddy) est ouvert sur Internet.
+ExecStart=/srv/convergefood/app/.venv/bin/python -m waitress --listen=127.0.0.1:8000 --threads=8 convergefood.wsgi:application
+Restart=on-failure
+RestartSec=5
+# Le service ne peut écrire que dans son dossier de données et celui des fichiers statiques.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/convergefood/app/instance /srv/convergefood/app/staticfiles /srv/convergefood/sauvegardes
+
+[Install]
+WantedBy=multi-user.target

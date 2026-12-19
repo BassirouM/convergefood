@@ -1,0 +1,73 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Mises à jour des fiches{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Mises à jour des fiches</h1>
+    <p class="sub">L'administrateur de chaque coopérative met à jour sa fiche&nbsp;; le PAM la confirme, puis la fiche à jour part aussi dans Kobo.</p>
+  </div>
+</div>
+
+<section class="acc-section" aria-labelledby="h-attente">
+  <h2 id="h-attente">À confirmer <span class="count-num">{{ pending|length }}</span></h2>
+  {% if pending %}
+  <ul class="upd-list">
+  {% for row in pending %}
+    <li class="upd-row">
+      <div class="upd-head"><b>Coopérative {{ row.update.cooperative.name }}</b><span class="acc-meta">{{ row.update.cooperative.commune }}, proposée le {{ row.update.proposed_at|date_fr:"court" }}</span></div>
+      <div class="table-wrap">
+        <table class="table compact upd-table">
+          <thead><tr><th scope="col">Information</th><th scope="col">Avant</th><th scope="col">Proposé</th></tr></thead>
+          <tbody>{% for line in row.lines %}<tr><th scope="row">{{ line.label }}</th><td>{{ line.old }}</td><td><b>{{ line.new }}</b></td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% if row.update.note %}<p class="upd-note">Mot de la coopérative&nbsp;: «&nbsp;{{ row.update.note }}&nbsp;»</p>{% endif %}
+      {% if row.can_decide %}
+      <div class="upd-actions">
+        <form method="post" action="{% url 'registry:confirm' row.update.pk %}">{% csrf_token %}
+          <button class="btn small" type="submit">{% icon "ok" %}Confirmer</button>
+        </form>
+        <details class="acc-confirm upd-back">
+          <summary class="btn small secondary">Renvoyer à la coopérative</summary>
+          <form method="post" action="{% url 'registry:send_back' row.update.pk %}">{% csrf_token %}
+            <label for="remarque-{{ row.update.pk }}">Ce que la coopérative doit corriger</label>
+            <textarea id="remarque-{{ row.update.pk }}" name="remarque" rows="2" maxlength="300" required></textarea>
+            <button class="btn small danger" type="submit">Renvoyer</button>
+          </form>
+        </details>
+      </div>
+      {% else %}
+      <p class="acc-meta">À confirmer par le PAM.</p>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p class="acc-empty">Aucune mise à jour à confirmer.</p>
+  {% endif %}
+</section>
+
+<section class="acc-section" aria-labelledby="h-historique">
+  <h2 id="h-historique">Réponses données</h2>
+  {% if history %}
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Coopérative</th><th scope="col">Changements</th><th scope="col">Réponse</th></tr></thead>
+        <tbody>
+        {% for row in history %}
+          <tr>
+            <th scope="row">{{ row.update.cooperative.name }}<span class="sub">proposée le {{ row.update.proposed_at|date_fr:"court" }}</span></th>
+            <td>{% for line in row.lines %}{{ line.label }}&nbsp;: {{ line.new }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+            <td>{% if row.update.status == "confirmee" %}Confirmée{% else %}Renvoyée{% endif %} le {{ row.update.decided_at|date_fr:"court" }}{% if row.update.decided_by %} par {{ row.update.decided_by.profile.display_name|default:row.update.decided_by.username }}{% endif %}{% if row.update.remark %}<span class="sub">«&nbsp;{{ row.update.remark }}&nbsp;»</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <p class="acc-empty">Aucune réponse pour l'instant.</p>
+  {% endif %}
+</section>
+{% endblock %}

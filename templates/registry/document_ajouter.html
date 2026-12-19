@@ -1,0 +1,18 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Ajouter un document{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Ajouter un document{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% if IS_COOP %}Documents de la coopérative{% else %}Coopérative {{ cooperative.name }}{% endif %}</a>
+{% if not IS_COOP %}<div class="page-head"><div><h1>Ajouter un document</h1><p class="sub">Coopérative {{ cooperative.name }}, {{ cooperative.commune }}</p></div></div>{% endif %}
+<section class="{% if IS_COOP %}m-card{% else %}card form-card{% endif %}">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer le document</button>
+      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

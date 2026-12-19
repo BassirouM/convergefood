@@ -1,0 +1,35 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}{{ commitment.text }}{% endblock %}
+{% block head_title %}Engagement{% endblock %}
+{% block head_sub %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Plan de la coopérative {{ cooperative.name }}</a>
+<div class="detail">
+  <div>
+    <div class="chips">{% state_chip status.category state_label True %}<span class="chip">{% domain_icon commitment.domain %}{{ commitment.get_domain_display }}</span></div>
+    <h1 class="d-title">{{ commitment.text }}</h1>
+    {% if target %}
+    <section class="target" aria-label="Avancement par rapport à la cible">
+      <div class="t-num"><b>{{ target.done }}</b> sur {{ target.target }}</div>
+      <div class="bar{% if target.complete %} done{% endif %}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ target.pct }}" aria-label="{{ precision }}"><div class="bar-fill" style="width:{{ target.pct }}%"></div></div>
+      <div class="t-note">{{ target.note }}</div>
+    </section>
+    {% endif %}
+    <dl class="facts">
+      <div><dt>{% icon "utilisateur" %}Responsable</dt><dd>{{ commitment.owner_role|default:"Non précisé" }}</dd></div>
+      <div><dt>{% icon "calendrier" %}Échéance</dt><dd>{{ due_text }}</dd></div>
+      <div><dt>{% icon "verifie" %}Vérifié par</dt><dd>{{ verifier }}</dd></div>
+      <div><dt>{% icon "cooperative" %}Coopérative</dt><dd><a href="{{ plan_url }}">{{ cooperative.name }}</a>, {{ cooperative.commune }}</dd></div>
+    </dl>
+    {% if declaration_box %}{% include "plans/_declaration.html" with box=declaration_box %}{% endif %}
+  </div>
+  <section aria-labelledby="h-preuves">
+    <h2 class="sec" id="h-preuves">Visites et preuves</h2>
+    {% if visits %}
+    <ol class="timeline">{% for visit in visits %}{% include "plans/_visite.html" %}{% endfor %}</ol>
+    {% else %}
+    <div class="empty"><p>Aucune visite reçue de Kobo pour cet engagement. La prochaine visite reçue de Kobo l'ajoutera ici.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

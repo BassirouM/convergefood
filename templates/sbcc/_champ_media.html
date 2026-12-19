@@ -1,0 +1,14 @@
+{% load ui %}<div class="field media-field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if current %}
+  <div class="media-current">
+    {% if kind == "photo" %}<img src="{{ current_small|default:current.url }}" alt="Photo actuelle" width="120" height="75" loading="lazy">
+    {% elif kind == "son" %}<audio controls preload="none" src="{{ current.url }}"></audio>
+    {% else %}<video controls preload="none" playsinline src="{{ current.url }}" width="240"></video>{% endif %}
+    {% if remove %}<label class="check">{{ remove }}<span>{{ remove.label }}</span></label>{% endif %}
+  </div>
+  {% endif %}
+  {% include "core/_choix_fichier.html" with input=field input_id=field.id_for_label %}
+  {% if field.help_text %}<span class="hint">{{ field.help_text }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>

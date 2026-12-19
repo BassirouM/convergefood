@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Soumission enregistrée{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Formulaire Kobo de visite</h1></div>
+</div>
+<div class="kobo-wrap">
+  <section class="kobo-result" aria-labelledby="t-envoi">
+    <div class="msg success" role="status">{% icon "ok" %}<span id="t-envoi">Soumission enregistrée dans Kobo (simulé). Synchronisez pour la voir dans le tableau de bord.</span></div>
+    <dl class="facts">
+      <div><dt>Soumission Kobo</dt><dd>{{ kobo_id }}</dd></div>
+      {% if commitment %}<div><dt>Coopérative</dt><dd>{{ commitment.plan.cooperative.name }} ({{ commitment.plan.cooperative.commune }})</dd></div>
+      <div><dt>Engagement</dt><dd>{{ commitment.code }} : {{ commitment.text }}</dd></div>{% endif %}
+      <div><dt>État</dt><dd>{{ state_label }}</dd></div>
+      <div><dt>Date de la visite</dt><dd>{{ payload.date_visite|date_fr }}</dd></div>
+      {% if payload.valeur_atteinte %}<div><dt>Valeur atteinte</dt><dd>{{ payload.valeur_atteinte|nombre }}</dd></div>{% endif %}
+      {% if payload.photo %}<div><dt>Photo de preuve</dt><dd>{{ payload.photo }}</dd></div>{% endif %}
+    </dl>
+    <div class="form-actions">
+      {% if can_sync %}
+      <form method="post" action="{% url 'kobo:sync' %}">{% csrf_token %}<button class="btn" type="submit">{% icon "synchroniser" %}Synchroniser maintenant</button></form>
+      {% endif %}
+      <a class="btn secondary" href="{% url 'kobo:simulation' %}">Remplir un autre formulaire</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

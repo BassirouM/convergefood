@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erreur – ConvergeFood</title>
+<link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<main class="page">
+  <div class="errorpage">
+    <p class="code">Erreur 500</p>
+    <h1>Un problème est survenu</h1>
+    <p>L'opération n'a pas abouti. Revenez à l'accueil et réessayez ; si le problème continue, le détail est dans le journal <code>instance/logs/app.log</code>.</p>
+    <a class="btn" href="/">Retour à l'accueil</a>
+  </div>
+</main>
+</body>
+</html>

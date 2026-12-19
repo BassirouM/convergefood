@@ -1,0 +1,150 @@
+"""Description des comptes (profil, périmètre, droits) pour l'interface et les documents."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from django.contrib.auth import get_user_model
+
+ROLE_LABELS = {
+    "admin": "Super administrateur (PAM, chef de file)",
+    "suivi": "Suivi (sous-bureau du PAM)",
+    "lecteur": "Agence ou institution (lecture)",
+    "agence": "Administrateur d'agence (contenus validés par le PAM)",
+    "agent": "Agent de terrain du partenaire (consultation)",
+    "cooperative": "Administrateur de la coopérative",
+    "membre": "Membre de la coopérative (lecture seule)",
+}
+ROLE_ORDER = ["admin", "suivi", "lecteur", "agence", "agent", "cooperative", "membre"]
+
+# Les 16 coopératives de la démonstration.
+DEMO_COOP_CODES = (
+    "UNT", "LUM", "PAI", "COU", "HAR", "VIC", "REU", "CON",
+    "REN", "ESP", "PRG", "EFF", "ENT", "UNI", "SOL", "AVE",
+)
+DEMO_STAFF_USERNAMES = ("admin", "suivi.maroua", "lecteur", "agent.a", "agent.b")
+
+
+def demo_usernames() -> tuple[str, ...]:
+    """Les 21 identifiants des comptes de test de départ (contrôlés par `verifier_demo`)."""
+    return DEMO_STAFF_USERNAMES + tuple(f"coop.{code.lower()}" for code in DEMO_COOP_CODES)
+
+
+# Membres de la démonstration : un membre de la coopérative Espoir qui a déjà l'accès,
+# et une demande d'accès en attente. Identifiant, nom affiché, coopérative si l'accès est donné.
+DEMO_MEMBER_ACCOUNTS = (
+    ("membre.esp", "Membre de la coopérative Espoir (démo)", "ESP"),
+    ("demande.esp", "Secrétariat de la coopérative Espoir (démo)", None),
+)
+
+
+# Agences du projet : tableau de bord, courriel du lundi et téléchargement des données, sans modification.
+ORGANIZATION_NAMES = {
+    "PAM": "Programme alimentaire mondial",
+    "FAO": "Organisation des Nations unies pour l'alimentation et l'agriculture",
+    "ONUDI": "Organisation des Nations unies pour le développement industriel",
+    "UNEP": "Programme des Nations unies pour l'environnement",
+    "UNCDF": "Fonds d'équipement des Nations unies",
+    "MINADER": "Ministère de l'Agriculture et du Développement rural",
+}
+# « Conseil de la FAO », « message du PAM » : qui a proposé un contenu.
+ORGANIZATION_OF = {"PAM": "du PAM", "FAO": "de la FAO", "ONUDI": "de l'ONUDI", "UNEP": "de l'UNEP",
+                   "UNCDF": "de l'UNCDF"}
+# Comptes de lecture : les agences des Nations unies et le MINADER ont les mêmes écrans, sans aucune modification.
+DEMO_AGENCY_ACCOUNTS = (("agence.fao", "FAO"), ("agence.onudi", "ONUDI"), ("agence.unep", "UNEP"),
+                        ("agence.uncdf", "UNCDF"), ("minader", "MINADER"))
+STAFF_ORGANIZATIONS = {"admin": "PAM", "suivi.maroua": "PAM"}
+# Administrateurs d'agence : ils proposent des contenus de conseil et de sensibilisation, que le PAM valide.
+DEMO_AGENCY_ADMIN_ACCOUNTS = (("admin.fao", "FAO"),)
+
+
+def demo_agency_usernames() -> tuple[str, ...]:
+    return tuple(username for username, _code in DEMO_AGENCY_ACCOUNTS)
+
+
+def demo_agency_admin_usernames() -> tuple[str, ...]:
+    return tuple(username for username, _code in DEMO_AGENCY_ADMIN_ACCOUNTS)
+
+
+def demo_member_usernames() -> tuple[str, ...]:
+    return tuple(spec[0] for spec in DEMO_MEMBER_ACCOUNTS)
+
+
+def all_demo_usernames() -> tuple[str, ...]:
+    """Tous les comptes de démonstration (connexion rapide, remise à zéro)."""
+    return demo_usernames() + demo_member_usernames() + demo_agency_usernames() + demo_agency_admin_usernames()
+
+ROLE_RIGHTS = {
+    "admin": "Le PAM, chef de file : tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.",
+    "suivi": "Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser la démonstration.",
+    "lecteur": "Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, alertes, stocks, prix, nutrition et conseils), courriel du lundi, téléchargement des données (Excel). Aucune modification.",
+    "agence": "Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation du PAM ; tableaux de bord, courriel du lundi, téléchargement des données.",
+    "agent": "Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, le PAM confirme.",
+    "cooperative": "Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (stocks, documents), à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.",
+    "membre": "Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.",
+}
+
+
+@dataclass(frozen=True)
+class AccountRow:
+    username: str
+    name: str
+    role: str
+    role_label: str
+    scope: str
+    rights: str
+
+
+def role_of(user) -> str:
+    profile = getattr(user, "profile", None)
+    if profile is not None:
+        return profile.role
+    return "admin" if getattr(user, "is_superuser", False) else ""
+
+
+def scope_label(user) -> str:
+    profile = getattr(user, "profile", None)
+    role = role_of(user)
+    if role == "agent" and profile is not None and profile.partner_id:
+        codes = ", ".join(profile.partner.cooperatives.order_by("code").values_list("code", flat=True))
+        count = profile.partner.cooperatives.count()
+        partner = profile.partner.name[:1].lower() + profile.partner.name[1:]
+        return f"{count} coopératives du {partner} ({codes})"
+    if role in {"cooperative", "membre"} and profile is not None and profile.cooperative_id:
+        return f"Coopérative {profile.cooperative.name} ({profile.cooperative.commune})"
+    if role == "membre":
+        return "Aucune coopérative tant que l'accès n'est pas donné"
+    if role == "lecteur":
+        agency = getattr(profile, "organization", "") if profile is not None else ""
+        return f"{agency} : toutes les coopératives, lecture seule" if agency else "Toutes les coopératives, lecture seule"
+    if role == "agence":
+        agency = getattr(profile, "organization", "") if profile is not None else ""
+        return f"{agency} : contenus de conseil et de sensibilisation, publiés après validation du PAM"
+    if role in {"admin", "suivi"}:
+        return "Toutes les coopératives"
+    return ""
+
+
+def display_name(user) -> str:
+    profile = getattr(user, "profile", None)
+    if profile is not None and profile.display_name:
+        return profile.display_name
+    return user.get_full_name() or user.get_username()
+
+
+def account_rows() -> list[AccountRow]:
+    users = get_user_model().objects.filter(is_active=True).select_related(
+        "profile", "profile__partner", "profile__cooperative"
+    )
+    rows = [
+        AccountRow(
+            username=user.username,
+            name=display_name(user),
+            role=role_of(user),
+            role_label=ROLE_LABELS.get(role_of(user), ""),
+            scope=scope_label(user),
+            rights=ROLE_RIGHTS.get(role_of(user), ""),
+        )
+        for user in users
+    ]
+    order = {role: index for index, role in enumerate(ROLE_ORDER)}
+    return sorted(rows, key=lambda row: (order.get(row.role, 99), row.username))

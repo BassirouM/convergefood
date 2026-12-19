@@ -1,0 +1,39 @@
+{% extends "layout.html" %}{% load ui %}
+{% block title %}À propos et code source{% endblock %}
+{% block layout %}
+<main id="contenu" class="page">
+  {% if user.is_authenticated %}<a class="backlink" href="/">{% icon "retour" %}Retour à l'accueil</a>{% else %}<a class="backlink" href="{% url 'core:login' %}">{% icon "retour" %}Retour à la connexion</a>{% endif %}
+  <div class="page-head">
+    <div>
+      <h1>À propos et code source</h1>
+      <p class="sub">ConvergeFood suit les coopératives appuyées par le PAM et ses partenaires dans l'Extrême-Nord, l'Adamaoua et l'Est. Version {{ version }}.</p>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-code">
+    <h2 id="h-code">Code source ouvert</h2>
+    <p>Le code de l'application est publié sous licence {{ license_name }}&nbsp;: chacun peut le lire, l'installer sur son propre serveur et l'adapter, en gardant la mention de licence.</p>
+    {% if archive_size %}
+    <p class="about-actions"><a class="btn" href="{% url 'core:source_download' %}" download>{% icon "telecharger" %}Télécharger le code source (.zip, {{ archive_size }})</a></p>
+    <p class="share-note">L'archive contient l'application, les données de démonstration fictives et la documentation. Elle ne contient ni la base de données, ni les mots de passe, ni les réglages locaux.</p>
+    {% else %}
+    <p class="share-note">L'archive du code n'est pas disponible sur cette installation : le code se trouve dans le dépôt git du projet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="h-donnees">
+    <h2 id="h-donnees">Où sont les données</h2>
+    <p>Les formulaires Kobo du PAM restent la base de données. La plateforme lit les soumissions, renvoie dans Kobo les validations et les saisies faites chez elle, et garde une copie de travail qu'elle peut reconstruire à tout moment depuis Kobo.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-libres">
+    <h2 id="h-libres">Logiciels libres utilisés</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Composant</th><th scope="col">À quoi il sert</th><th scope="col">Licence</th></tr></thead>
+        <tbody>{% for component in components %}<tr><th scope="row">{{ component.name }}</th><td>{{ component.role }}</td><td>{{ component.license }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

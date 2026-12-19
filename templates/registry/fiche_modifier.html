@@ -1,0 +1,17 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Mettre à jour la fiche{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Mettre à jour la fiche{% endblock %}
+{% block content %}
+<p class="m-lead">Vos changements partent au PAM. Ils comptent dès qu'il les confirme&nbsp;; la fiche à jour part alors aussi dans Kobo.</p>
+<section class="m-card">
+  <form method="post" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer au PAM</button>
+      <a class="btn secondary" href="{% url 'registry:coop_home' %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

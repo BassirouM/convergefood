@@ -1,0 +1,14 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block head_title %}{{ title }}{% endblock %}
+{% block content %}
+{% if not IS_COOP %}<div class="page-head"><div><h1>{{ title }}</h1></div></div>{% endif %}
+<section class="{% if IS_COOP %}m-card{% else %}card{% endif %}">
+  <div class="empty">
+    <p>La liste des {{ what }} n'est pas encore chargée&nbsp;: ce formulaire ne peut pas s'ouvrir.</p>
+    {% if can_load %}<p><a href="{% url 'core:modules' %}#referentiels">Charger les listes de référence</a> depuis la page Modules.</p>
+    {% else %}<p>Le PAM la charge une seule fois pour tous. Prévenez le sous-bureau du PAM.</p>{% endif %}
+    <p><a class="btn secondary" href="{{ back_url }}">{% icon "retour" %}Retour</a></p>
+  </div>
+</section>
+{% endblock %}

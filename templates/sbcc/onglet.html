@@ -1,0 +1,40 @@
+{% extends "base_mobile.html" %}{% load fr ui %}
+{% block title %}Conseils{% endblock %}
+{% block head_title %}Conseils{% endblock %}
+{% block head_sub %}Coopérative {{ cooperative.name }}, filière {{ advice.sector_label }}{% endblock %}
+{% block content %}
+<section aria-labelledby="h-now">
+  <h2 class="adv-title" id="h-now">{% icon "pousse" %}En {{ advice.month_label }}, pour {{ advice.sector_phrase }}</h2>
+  {% if advice.now %}{% include "sbcc/_conseils.html" with cards=advice.now %}{% else %}<div class="m-card"><div class="empty"><p>Pas de conseil particulier ce mois-ci pour votre filière.</p></div></div>{% endif %}
+  {% if advice.later %}
+  <details class="adv-more">
+    <summary>Les conseils des autres mois ({{ advice.later|length }})</summary>
+    {% include "sbcc/_conseils.html" with cards=advice.later %}
+  </details>
+  {% endif %}
+  <p class="demo-note">{% icon "info" %}Conseils de démonstration, à valider par les services techniques.</p>
+</section>
+<section class="m-card" aria-labelledby="h-seances">
+  <h2 class="m-card-title" id="h-seances">Séances dans votre coopérative</h2>
+  {% if sessions %}
+  <p class="m-note">{{ stats.sessions }} séance{{ stats.sessions|pluriel }}, {{ stats.participants }} participant{{ stats.participants|pluriel }} dont {{ stats.women }} femme{{ stats.women|pluriel }}.</p>
+  <ul class="mv-list">
+    {% for session in sessions %}
+    <li>
+      <span class="mv-ico entree">{% icon "sbcc" %}</span>
+      <div class="mv-main"><b>{{ session.get_theme_display }}</b><span>{{ session.get_kind_display }}, {{ session.get_facilitator_display|lower }}</span></div>
+      <div class="mv-side"><b>{{ session.participants }} pers.</b><span>{{ session.day|date_fr:"court" }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><p>Aucune séance enregistrée pour votre coopérative. Chaque séance animée est enregistrée dans Kobo, puis apparaît ici.</p></div>
+  {% endif %}
+</section>
+<section aria-labelledby="h-messages">
+  <h2 class="adv-title" id="h-messages">{% icon "message" %}Messages à partager</h2>
+  <p class="demo-note">{% icon "info" %}Messages de démonstration, à valider par l'équipe nutrition.</p>
+  <p class="m-note">Touchez un message pour le lire.</p>
+  {% include "sbcc/_messages.html" with level=3 compact=True %}
+</section>
+{% endblock %}
