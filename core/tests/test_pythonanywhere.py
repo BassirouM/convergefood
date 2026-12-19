@@ -79,8 +79,12 @@ class FakeSite:
         if (method, path) == ("GET", "webapps/"):
             return 200, [dict(app) for app in self.webapps]
         if (method, path) == ("POST", "webapps/"):
+            if not re.fullmatch(r"python3\d+", data.get("python_version", "")):
+                return 400, {"python_version": [f'"{data.get("python_version")}" is not a valid choice.']}
             self.webapps.append({"domain_name": data["domain_name"]})
             return 201, {"domain_name": data["domain_name"]}
+        if method == "PATCH" and not re.fullmatch(r"3\.\d+", data.get("python_version", "3.0")):
+            return 400, {"python_version": [f'"{data["python_version"]}" is not a valid choice.']}
         return 200, {"status": "OK"}
 
     def fetch(self, url):
@@ -311,9 +315,33 @@ class WebAppTests(PythonAnywhereCase):
         self.assertIn(("POST", "webapps/", {"domain_name": DOMAIN, "python_version": version}), site.api_calls)
         patch = next(call for call in site.api_calls if call[0] == "PATCH")
         self.assertEqual(patch[1], f"webapps/{DOMAIN}/")
-        self.assertEqual(patch[2], {"python_version": version, "source_directory": str(site.project),
+        self.assertEqual(patch[2], {"source_directory": str(site.project),
                                     "virtualenv_path": str(site.home / ".virtualenvs" / "convergefood"),
                                     "force_https": "true"})
+
+    def test_the_first_install_goes_through_with_an_api_as_strict_as_the_real_one(self):
+        site = self.site()
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        self.assertIn("C'est en ligne", site.text)
+
+    def test_an_existing_web_app_with_another_python_is_moved_to_the_python_of_the_site(self):
+        site = self.site(webapps=[{"domain_name": DOMAIN, "python_version": "3.10"}])
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        patch = next(call for call in site.api_calls if call[0] == "PATCH")
+        self.assertEqual(patch[2]["python_version"], f"{sys.version_info.major}.{sys.version_info.minor}")
+
+    def test_an_existing_web_app_with_the_right_python_is_not_asked_to_change_it(self):
+        current = f"{sys.version_info.major}.{sys.version_info.minor}"
+        site = self.site(webapps=[{"domain_name": DOMAIN, "python_version": current}])
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        patch = next(call for call in site.api_calls if call[0] == "PATCH")
+        self.assertNotIn("python_version", patch[2])
 
     def test_an_existing_web_app_is_reused(self):
         site = self.site(webapps=[{"domain_name": DOMAIN}])

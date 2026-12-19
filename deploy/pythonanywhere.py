@@ -220,21 +220,25 @@ def install_libraries(project: Path, venv: Path, run) -> Path:
 
 
 def configure_webapp(api, domain: str, project: Path, venv: Path) -> bool:
-    """Crée l'application web si elle n'existe pas, puis la fait pointer sur le projet. Renvoie True si créée."""
-    version = f"python{sys.version_info.major}{sys.version_info.minor}"
+    """Crée l'application web si elle n'existe pas, puis la fait pointer sur le projet. Renvoie True si créée.
+
+    L'API écrit la version de Python de deux façons : « python313 » à la création, « 3.13 » ensuite."""
+    version = f"{sys.version_info.major}.{sys.version_info.minor}"
     status, webapps = api("GET", "webapps/")
     if status in (401, 403):
         raise Stop(STALE_TOKEN.format(status=status))
     expect(status, (200,), "lire la liste des applications web", webapps)
-    created = domain not in {webapp.get("domain_name") for webapp in webapps}
-    if created:
-        status, answer = api("POST", "webapps/", {"domain_name": domain, "python_version": version})
+    existing = next((webapp for webapp in webapps if webapp.get("domain_name") == domain), None)
+    if existing is None:
+        creation = {"domain_name": domain, "python_version": "python" + version.replace(".", "")}
+        status, answer = api("POST", "webapps/", creation)
         expect(status, (200, 201), "créer l'application web", answer)
+    other_python = existing is not None and existing.get("python_version") not in (None, version)
     status, answer = api("PATCH", f"webapps/{domain}/", {
-        "python_version": version, "source_directory": str(project), "virtualenv_path": str(venv),
-        "force_https": "true"})
+        **({"python_version": version} if other_python else {}),
+        "source_directory": str(project), "virtualenv_path": str(venv), "force_https": "true"})
     expect(status, (200,), "régler l'application web", answer)
-    return created
+    return existing is None
 
 
 def reload_webapp(api, domain: str, out) -> None:

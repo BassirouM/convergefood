@@ -1,7 +1,8 @@
 """Répétition de l'installation gratuite (deploy/pythonanywhere.py), sans compte PythonAnywhere.
 
 Les commandes sont vraies : environnement Python neuf, bibliothèques, base, données fictives, fichiers statiques.
-Seule l'API de PythonAnywhere est remplacée. Le site est ensuite chargé par son fichier de démarrage, comme le fera
+Seule l'API de PythonAnywhere est remplacée, par une fausse qui refuse ce que la vraie refuse (format de la version
+de Python). Le site est ensuite chargé par son fichier de démarrage, comme le fera
 PythonAnywhere, et l'on contrôle : la page de santé et la page de connexion en HTTPS, le mot de passe propre au site,
 le refus du mot de passe publié, puis une mise à jour qui garde les réglages et les données.
 
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -49,19 +51,27 @@ print(json.dumps({
 
 
 class FakeApi:
-    """Fausse API de PythonAnywhere : garde les applications web créées et note chaque appel."""
+    """Fausse API de PythonAnywhere : garde les applications web créées et note chaque appel.
+
+    Comme la vraie (vue le 19 décembre 2026), elle attend « python313 » à la création et « 3.13 » au réglage."""
 
     def __init__(self):
         self.webapps: list[dict] = []
         self.calls: list[tuple] = []
 
     def __call__(self, method: str, path: str, data: dict | None = None):
+        data = data or {}
         self.calls.append((method, path))
         if (method, path) == ("GET", "webapps/"):
             return 200, list(self.webapps)
         if (method, path) == ("POST", "webapps/"):
-            self.webapps.append({"domain_name": data["domain_name"]})
+            version = re.fullmatch(r"python3(\d+)", data.get("python_version", ""))
+            if not version:
+                return 400, {"python_version": [f'"{data.get("python_version")}" is not a valid choice.']}
+            self.webapps.append({"domain_name": data["domain_name"], "python_version": f"3.{version[1]}"})
             return 201, self.webapps[-1]
+        if method == "PATCH" and not re.fullmatch(r"3\.\d+", data.get("python_version", "3.0")):
+            return 400, {"python_version": [f'"{data["python_version"]}" is not a valid choice.']}
         return 200, {"status": "OK"}
 
 
