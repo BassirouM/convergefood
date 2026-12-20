@@ -3,7 +3,7 @@ import io
 import posixpath
 import re
 import zipfile
-from unittest import mock
+from unittest import mock, skipUnless
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -11,6 +11,11 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.demo import run_demo_setup
 from core.source import MANAGEMENT, PUBLISHING, README_SCREENSHOTS, WORK_LOG, _kept, source_archive, source_files
+
+
+# Téléchargé en archive depuis GitHub, le projet n'a pas de dossier .git : sans la liste des fichiers suivis, il n'y a
+# ni archive du code source ni liste des fichiers publiés à contrôler. La page « À propos » le dit alors (test plus bas).
+needs_git = skipUnless(source_files(), "copie sans git : pas d'archive du code source à contrôler")
 
 
 @override_settings(DEMO_MODE=True, PUBLIC_MODE=False)
@@ -23,10 +28,13 @@ class AboutPageTests(TestCase):
         response = self.client.get("/a-propos/")
         self.assertContains(response, "À propos et code source")
         self.assertContains(response, "licence MIT")
-        self.assertContains(response, 'href="/a-propos/code-source.zip"')
         for component in ("Django", "waitress", "openpyxl", "Atkinson Hyperlegible", "Lucide"):
             self.assertContains(response, component)
         self.assertContains(response, 'href="/connexion/"')
+
+    @needs_git
+    def test_page_offers_the_source_archive(self):
+        self.assertContains(self.client.get("/a-propos/"), 'href="/a-propos/code-source.zip"')
 
     def test_page_is_open_to_every_account_even_while_waiting_for_access(self):
         for username in ("suivi.maroua", "coop.esp", "membre.esp", "demande.esp"):
@@ -41,6 +49,7 @@ class AboutPageTests(TestCase):
 
 
 class SourceArchiveTests(TestCase):
+    @needs_git
     def test_archive_holds_the_application_and_its_licence(self):
         response = self.client.get("/a-propos/code-source.zip")
         self.assertEqual(response.status_code, 200)
@@ -54,6 +63,7 @@ class SourceArchiveTests(TestCase):
                          "core/views_share.py", "outils/mettre_en_ligne.py"):
             self.assertIn(root + expected, names)
 
+    @needs_git
     def test_archive_leaves_out_secrets_local_data_and_the_build_kit(self):
         names = source_files()
         self.assertTrue(names)
@@ -71,6 +81,7 @@ class SourceArchiveTests(TestCase):
                 self.assertNotIn(name, ("ENVOYER_SUR_GITHUB.bat", "core/tests/test_upload_file.py"))
                 self.assertFalse(name.endswith((".sqlite3", ".pyc", ".log", ".exe")))
 
+    @needs_git
     def test_untracked_files_are_never_published(self):
         stray = settings.BASE_DIR / "zz_fichier_non_suivi_test.txt"
         stray.write_text("ne doit pas partir dans l'archive", encoding="utf-8")
@@ -112,6 +123,7 @@ class PublicRepositoryTests(SimpleTestCase):
     def is_published(self, target: str) -> bool:
         return target in self.published or any(name.startswith(target.rstrip("/") + "/") for name in self.published)
 
+    @needs_git
     def test_documents_only_link_to_published_files(self):
         for name in (name for name in self.published if name.endswith(".md")):
             text = (settings.BASE_DIR / name).read_text(encoding="utf-8")
@@ -123,6 +135,7 @@ class PublicRepositoryTests(SimpleTestCase):
                 with self.subTest(document=name, link=target):
                     self.assertTrue(self.is_published(resolved), f"{resolved} n'est pas publié")
 
+    @needs_git
     def test_no_published_file_names_a_file_kept_out_of_the_publication(self):
         hidden = {posixpath.basename(name) for name in WORK_LOG | MANAGEMENT | PUBLISHING}
         for name in self.published:
@@ -132,6 +145,7 @@ class PublicRepositoryTests(SimpleTestCase):
             with self.subTest(file=name):
                 self.assertEqual(sorted(word for word in hidden if word in text), [])
 
+    @needs_git
     def test_the_screenshots_of_the_readme_are_published(self):
         readme = (settings.BASE_DIR / "README.md").read_text(encoding="utf-8")
         shown = set(re.findall(r"docs/captures/[\w-]+\.png", readme))

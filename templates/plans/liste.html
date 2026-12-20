@@ -8,7 +8,7 @@
   </div>
   {% if rows or can_import %}<div class="actions">{% if can_import %}<a class="btn secondary" href="{% url 'plans:import' %}">{% icon "import" %}Importer des plans</a>{% endif %}{% if rows %}<a class="btn secondary" href="{{ export_url }}">{% icon "excel" %}Exporter (Excel)</a>{% endif %}</div>{% endif %}
 </div>
-{% include "core/_filtres.html" %}
+{% if not filters.nothing_loaded %}{% include "core/_filtres.html" %}{% endif %}
 <div class="card">
   {% if rows %}
   <div class="table-wrap">
@@ -30,6 +30,8 @@
     </table>
   </div>
   <p class="note-sm">États&nbsp;: {% for key, label in states %}{% if key != "abandonne" %}<span class="legend-item {{ key|state_class }}">{% glyph key %}{{ label|lower }}</span>{% endif %}{% endfor %}. En rouge&nbsp;: le nombre de jours sans visite, quand il dépasse 30.</p>
+  {% elif filters.nothing_loaded %}
+  {% include "plans/_rien_charge.html" %}
   {% else %}
   <div class="empty"><p>Aucun résultat avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
   {% endif %}

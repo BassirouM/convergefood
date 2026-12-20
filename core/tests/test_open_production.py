@@ -14,7 +14,7 @@ from django.test import TestCase, override_settings
 
 from core import audit, codes, references
 from core import permissions as perms
-from core.models import AuditEntry
+from core.models import AuditEntry, UserProfile
 from core.testing import close_response
 from core.tests.test_permissions import MATRIX
 
@@ -155,6 +155,8 @@ class EmptyProductionPagesTests(TestCase):
     ne tombe en panne."""
 
     DEMONSTRATION_ONLY = ("/demo/reinitialiser/",)
+    PLAN_PAGES = ("/tableau-de-bord/", "/plans/", "/retards/")
+    NO_PLAN_YET = "Aucun plan d'engagement chargé pour l'instant."
 
     def test_what_belongs_to_the_demonstration_is_refused_in_production(self):
         open_production(identifiant=ADDRESS)
@@ -185,3 +187,37 @@ class EmptyProductionPagesTests(TestCase):
         for url in ("/", "/tableau-de-bord/", "/plans/", "/retards/", "/sauvegarde/"):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_the_dashboard_the_plans_and_the_delays_say_that_no_plan_is_loaded_yet(self):
+        open_production(identifiant=ADDRESS)
+        self.client.force_login(get_user_model().objects.get(username=ADDRESS))
+
+        for url in self.PLAN_PAGES:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertContains(response, self.NO_PLAN_YET)
+                self.assertContains(response, 'href="/import/"')
+                self.assertNotContains(response, "Aucun résultat avec ces filtres.")
+                self.assertNotContains(response, "Réinitialiser les filtres")
+
+    def test_an_account_that_cannot_import_gets_the_message_without_the_import_link(self):
+        open_production(identifiant=ADDRESS)
+        reader = get_user_model().objects.create_user("lecture@exemple.org")
+        UserProfile.objects.create(user=reader, role=perms.LECTEUR, display_name="Institution en lecture")
+        self.client.force_login(reader)
+
+        response = self.client.get("/tableau-de-bord/")
+
+        self.assertContains(response, self.NO_PLAN_YET)
+        self.assertNotContains(response, 'href="/import/"')
+
+    def test_the_home_page_says_once_that_no_cooperative_is_loaded(self):
+        open_production(identifiant=ADDRESS)
+        self.client.force_login(get_user_model().objects.get(username=ADDRESS))
+
+        response = self.client.get("/")
+
+        self.assertContains(response, "Aucune coopérative chargée pour l'instant.")
+        self.assertContains(response, 'href="/import/"')
+        self.assertNotContains(response, "Extrême-Nord et Adamaoua et Est")

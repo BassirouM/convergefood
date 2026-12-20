@@ -11,11 +11,11 @@
   {% endif %}
 </div>
 
-{% include "core/_filtres.html" %}
+{% if not filters.nothing_loaded %}{% include "core/_filtres.html" %}{% endif %}
 
 {% if empty %}
 <div class="card">
-  <div class="empty">{% if empty_region %}<p>Aucune coopérative de la région {{ empty_region.name }} n'est encore chargée.</p><p>Les plans arrivent par Kobo ou par l'import Excel du sous-bureau de {{ empty_region.office }}.</p>{% else %}<p>Aucun résultat avec ces filtres.</p>{% endif %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
+  {% if filters.nothing_loaded %}{% include "plans/_rien_charge.html" %}{% else %}<div class="empty">{% if empty_region %}<p>Aucune coopérative de la région {{ empty_region.name }} n'est encore chargée.</p><p>Les plans arrivent par Kobo ou par l'import Excel du sous-bureau de {{ empty_region.office }}.</p>{% else %}<p>Aucun résultat avec ces filtres.</p>{% endif %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>{% endif %}
 </div>
 {% else %}
 <section class="dash-hero" aria-labelledby="h-situation">

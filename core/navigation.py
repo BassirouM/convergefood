@@ -154,6 +154,7 @@ def user_context(request) -> dict:
         "CAN_MANAGE_ACCESS": manage_access,
         "CAN_SHARE": perms.can_share(user) and _reverse("core:share") is not None,
         "CAN_BACKUP": perms.can_download_backup(user),
+        "CAN_IMPORT": perms.can_import(user) and _reverse("plans:import") is not None,
         "PENDING_ACCESS": access.pending_count(user) if manage_access else 0,
         "NAV": nav,
         "MENU_NAV": menu_nav,

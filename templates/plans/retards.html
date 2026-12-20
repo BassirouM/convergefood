@@ -8,9 +8,11 @@
   </div>
   {% if data.late_rows %}<div class="actions"><a class="btn" href="{{ export_url }}">{% icon "excel" %}Exporter (Excel)</a></div>{% endif %}
 </div>
-{% include "core/_filtres.html" %}
+{% if not filters.nothing_loaded %}{% include "core/_filtres.html" %}{% endif %}
 <div class="card">
-  {% if data.coops_total == 0 %}
+  {% if filters.nothing_loaded %}
+  {% include "plans/_rien_charge.html" %}
+  {% elif data.coops_total == 0 %}
   <div class="empty"><p>Aucun résultat avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
   {% else %}
   {% include "plans/_retards_table.html" with rows=data.late_rows %}

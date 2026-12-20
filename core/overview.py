@@ -84,6 +84,7 @@ def overview(user) -> dict:
     return {
         "regions": regions,
         "waiting_regions": waiting,
+        "nothing_loaded": not any(row.cooperatives for row in regions),
         "module_lines": module_lines(user),
         "planned": modules.planned_modules(),
         "last_sync": last_kobo_sync(),

@@ -60,6 +60,11 @@ class CoopFilters:
         filters.values = {key: value for key, value in raw.items() if value and filters._is_valid(key, value)}
         return filters
 
+    @property
+    def nothing_loaded(self) -> bool:
+        """Aucune coopérative visible par ce compte : rien n'est encore chargé, ce n'est pas l'effet d'un filtre."""
+        return not self.base.exists()
+
     def _is_valid(self, key: str, value: str) -> bool:
         if key == "q":
             return True

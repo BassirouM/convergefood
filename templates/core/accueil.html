@@ -33,7 +33,8 @@
       </tbody>
     </table>
   </div>
-  {% if waiting_regions %}<p class="note-sm">{{ waiting_regions|join:" et " }}&nbsp;: aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel du sous-bureau.</p>{% endif %}
+  {% if nothing_loaded %}<p class="note-sm">Aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel.{% if CAN_IMPORT %} <a href="{% url 'plans:import' %}">Importer les plans</a>{% endif %}</p>
+  {% elif waiting_regions %}<p class="note-sm">{{ waiting_regions|join:" et " }}&nbsp;: aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel du sous-bureau.</p>{% endif %}
 </section>
 
 <section class="home-block" aria-labelledby="h-modules">
