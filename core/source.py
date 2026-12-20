@@ -9,6 +9,7 @@ estimatif, proposition aux partenaires). Sans git, il n'y a pas d'archive : la p
 from __future__ import annotations
 
 import io
+import re
 import subprocess
 import zipfile
 from functools import lru_cache
@@ -34,7 +35,11 @@ LOCAL_DIRS = {".git", ".venv", "venv", "instance", "media", "staticfiles", "expo
 PUBLIC_ENV_FILES = {".env.exemple"}
 LOCAL_SUFFIXES = (".pyc", ".log", ".part", ".exe", ".sqlite3", ".db", ".tmp", ".pem", ".key")
 GIT_LIST = ["git", "ls-files", "-z", "--cached"]
+GIT_HEAD = ["git", "rev-parse", "--verify", "HEAD"]
 GIT_TIMEOUT = 20
+COMMIT = re.compile(r"[0-9a-f]{40,64}")  # ce que git rend pour HEAD ; rien d'autre n'entre dans un nom de fichier
+COMMIT_LENGTH = 12
+ARCHIVE_PREFIX = "code-source-"
 
 
 def _kept(name: str) -> bool:
@@ -69,6 +74,51 @@ def source_files(base: Path | None = None) -> list[str]:
         if _kept(name) and not path.is_symlink() and path.is_file():
             kept.append(name)
     return sorted(set(kept))
+
+
+@lru_cache(maxsize=1)
+def head_commit() -> str:
+    """Le début de l'identifiant du commit installé, lu une fois par processus ; chaîne vide sans git."""
+    try:
+        result = subprocess.run(GIT_HEAD, cwd=settings.BASE_DIR, capture_output=True, timeout=GIT_TIMEOUT, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    commit = result.stdout.decode("ascii", "replace").strip()
+    return commit[:COMMIT_LENGTH] if COMMIT.fullmatch(commit) else ""
+
+
+def _archive_path(commit: str) -> Path:
+    return Path(settings.SOURCE_ARCHIVE_DIR) / f"{ARCHIVE_PREFIX}{commit}.zip"
+
+
+def prepared_archive() -> Path | None:
+    """Le fichier que la mise à jour a préparé pour le commit installé ; None s'il n'y en a pas."""
+    commit = head_commit()
+    if not commit:
+        return None
+    path = _archive_path(commit)
+    return path if path.is_file() else None
+
+
+def prepare_archive(version: str) -> Path | None:
+    """Écrit sur le disque l'archive du commit installé et retire celles des commits précédents ; None sans git.
+
+    À lancer à chaque mise à jour, avant le redémarrage du site. Sans cela, le premier téléchargement après un
+    redémarrage construit l'archive : une vingtaine de secondes pendant lesquelles un hébergement à un seul
+    processus ne répond à personne."""
+    commit = head_commit()
+    archive = source_archive(version) if commit else None
+    if archive is None:
+        return None
+    folder = Path(settings.SOURCE_ARCHIVE_DIR)
+    folder.mkdir(parents=True, exist_ok=True)
+    for older in folder.glob(f"{ARCHIVE_PREFIX}*"):
+        older.unlink()
+    path = _archive_path(commit)
+    partial = path.with_suffix(".part")  # un téléchargement ne reçoit jamais un fichier à moitié écrit
+    partial.write_bytes(archive)
+    partial.replace(path)
+    return path
 
 
 @lru_cache(maxsize=2)

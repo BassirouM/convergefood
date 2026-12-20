@@ -12,6 +12,8 @@ from core.tests.test_pythonanywhere import DOMAIN, FakeSite, PythonAnywhereCase,
 
 ADDRESS = "coordination@exemple.org"
 PRODUCTION = ("--production", ADDRESS)
+# En dernier dans les deux modes : les fichiers statiques, puis l'archive du code source de la page « À propos ».
+LAST = ["collectstatic", "preparer_archive"]
 
 
 class ModeCase(PythonAnywhereCase):
@@ -75,8 +77,7 @@ class OpeningProductionTests(ModeCase):
 
         site.install(argv=PRODUCTION)
 
-        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "ouvrir_production",
-                                                      "collectstatic"])
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "ouvrir_production", *LAST])
 
     def test_the_first_super_administrator_gets_a_code_in_a_file_that_is_never_shown(self):
         site = self.demonstration()
@@ -172,7 +173,7 @@ class ProductionUpdateTests(ModeCase):
 
         self.assertEqual(site.install(), 0, site.text)
 
-        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "collectstatic"])
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", *LAST])
         self.assertEqual(env_values(site.project / ".env")["DEMO_MODE"], "0")
         self.assertEqual((site.project / "instance" / "db.sqlite3").read_text(encoding="utf-8"), "base de production")
 
@@ -190,7 +191,7 @@ class ProductionUpdateTests(ModeCase):
 
         self.assertEqual(site.install(argv=("--production",)), 0, site.text)
 
-        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "collectstatic"])
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", *LAST])
         self.assertEqual((site.project / "instance" / "db.sqlite3").read_text(encoding="utf-8"), "base de production")
         self.assertTrue((site.project / "instance-demonstration" / "db.sqlite3").exists())
 
@@ -225,7 +226,7 @@ class BackToTheDemonstrationTests(ModeCase):
                          "base de production")
         self.assertFalse((site.project / "instance-demonstration").exists())
         self.assertEqual(env_values(site.project / ".env")["DEMO_MODE"], "1")
-        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "demo_setup", "collectstatic"])
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "demo_setup", *LAST])
 
     def test_production_then_comes_back_with_its_data_and_needs_no_address(self):
         site = self.production()
@@ -247,7 +248,7 @@ class BackToTheDemonstrationTests(ModeCase):
 
         self.assertEqual((site.project / "instance" / "db.sqlite3").read_text(encoding="utf-8"), "base de démonstration")
         self.assertFalse((site.project / "instance-production").exists())
-        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "demo_setup", "collectstatic"])
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "demo_setup", *LAST])
 
 
 class CurrentModeTests(SimpleTestCase):

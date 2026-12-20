@@ -50,7 +50,9 @@ NETWORK_TIMEOUT = 90
 ERROR_LINES = 15
 BASE_STEPS = (("migrate", "--noinput"), ("charger_referentiels",))
 DEMO_STEPS = (("demo_setup", "--si-vide"),)
-STATIC_STEPS = (("collectstatic", "--noinput"),)
+# En dernier, avant le redémarrage : les fichiers statiques, puis l'archive du code source de la page « À propos »
+# (préparée ici, le site n'a plus à la construire au premier téléchargement).
+LAST_STEPS = (("collectstatic", "--noinput"), ("preparer_archive",))
 # Les deux modes du site, et la valeur de DEMO_MODE dans .env. Les données du mode quitté attendent dans
 # instance-<mode>, à côté de instance/ : rien n'est effacé, et le retour les reprend.
 DEMONSTRATION, PRODUCTION = "demonstration", "production"
@@ -417,7 +419,7 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
         run([python, "manage.py", *step], project)
     if code_file is not None:
         run([python, "manage.py", "ouvrir_production", "--identifiant", address, "--fichier-code", code_file], project)
-    for step in STATIC_STEPS:
+    for step in LAST_STEPS:
         run([python, "manage.py", *step], project)
     out("[5/6] Application web")
     configure_webapp(api, domain, project, venv)

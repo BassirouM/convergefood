@@ -5,10 +5,10 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 
-from core.source import source_archive
+from core.source import prepared_archive, source_archive
 
 LICENSE_NAME = "MIT"
 NBSP = chr(160)
@@ -59,9 +59,13 @@ def about(request):
 @login_not_required
 def source_download(request):
     version = settings.APP_VERSION
-    archive = source_archive(version)
-    if archive is None:
-        raise Http404("Archive du code indisponible sur cette installation.")
-    response = HttpResponse(archive, content_type="application/zip")
+    prepared = prepared_archive()
+    if prepared is not None:
+        response = FileResponse(prepared.open("rb"), content_type="application/zip")
+    else:
+        archive = source_archive(version)
+        if archive is None:
+            raise Http404("Archive du code indisponible sur cette installation.")
+        response = HttpResponse(archive, content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="convergefood-{version}-code-source.zip"'
     return response

@@ -266,6 +266,7 @@ class InstallStepsTests(PythonAnywhereCase):
         order = [site.position("-m", "venv"), site.position("pip", "install", "requirements.txt"),
                  site.position("migrate"), site.position("charger_referentiels"),
                  site.position("demo_setup", "--si-vide"), site.position("collectstatic"),
+                 site.position("preparer_archive"),
                  site.position("POST", f"webapps/{DOMAIN}/reload/"), site.position(f"https://{DOMAIN}/sante/")]
         self.assertEqual(order, sorted(order))
         for command in site.commands:

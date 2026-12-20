@@ -2,15 +2,21 @@
 import io
 import posixpath
 import re
+import shutil
+import tempfile
 import zipfile
+from pathlib import Path
 from unittest import mock, skipUnless
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.demo import run_demo_setup
-from core.source import MANAGEMENT, PUBLISHING, README_SCREENSHOTS, WORK_LOG, _kept, source_archive, source_files
+from core.source import (MANAGEMENT, PUBLISHING, README_SCREENSHOTS, WORK_LOG, _kept, head_commit, prepare_archive,
+                         source_archive, source_files)
+from core.testing import close_response
 
 
 # Téléchargé en archive depuis GitHub, le projet n'a pas de dossier .git : sans la liste des fichiers suivis, il n'y a
@@ -107,6 +113,101 @@ class SourceArchiveTests(TestCase):
         self.assertContains(page, "L'archive du code n'est pas disponible sur cette installation")
         self.assertNotContains(page, 'href="/a-propos/code-source.zip"')
         self.assertEqual(download.status_code, 404)
+
+
+class ArchiveFolderTests(SimpleTestCase):
+    def test_tests_never_read_the_archive_prepared_for_the_site(self):
+        self.assertTrue(Path(settings.SOURCE_ARCHIVE_DIR).is_relative_to(tempfile.gettempdir()))
+
+
+class PreparedArchiveTests(TestCase):
+    """La mise à jour prépare l'archive une fois, sur le disque. Le site l'envoie telle quelle : il n'a plus à la
+    refaire à chaque redémarrage, ce qui bloquait un hébergement à un seul processus une vingtaine de secondes."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp(prefix="archive-"))
+        self.addCleanup(shutil.rmtree, self.folder, ignore_errors=True)
+        override = override_settings(SOURCE_ARCHIVE_DIR=self.folder)
+        override.enable()
+        self.addCleanup(override.disable)
+        for cached in (source_archive, head_commit):
+            cached.cache_clear()
+            self.addCleanup(cached.cache_clear)
+
+    @needs_git
+    def test_the_prepared_archive_is_a_file_named_after_the_commit_in_place(self):
+        path = prepare_archive(settings.APP_VERSION)
+
+        self.assertRegex(head_commit(), r"^[0-9a-f]{12}$")
+        self.assertEqual((path.parent, path.name), (self.folder, f"code-source-{head_commit()}.zip"))
+        with zipfile.ZipFile(path) as archive:
+            names = {name.split("/", 1)[1] for name in archive.namelist()}
+        self.assertEqual(names, set(source_files()))
+
+    @needs_git
+    def test_the_download_sends_the_prepared_file_without_building_it_again(self):
+        expected = prepare_archive(settings.APP_VERSION).read_bytes()
+
+        with mock.patch("core.views_about.source_archive", side_effect=AssertionError("archive refaite")):
+            response = self.client.get("/a-propos/code-source.zip")
+            sent = b"".join(response.streaming_content)
+        close_response(response)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        name = f"convergefood-{settings.APP_VERSION}-code-source.zip"
+        self.assertEqual(response["Content-Disposition"], f'attachment; filename="{name}"')
+        self.assertEqual(sent, expected)
+
+    @needs_git
+    def test_an_archive_prepared_for_another_commit_is_not_sent(self):
+        (self.folder / "code-source-000000000000.zip").write_bytes(b"ancienne archive")
+
+        response = self.client.get("/a-propos/code-source.zip")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(zipfile.is_zipfile(io.BytesIO(response.content)))
+
+    @needs_git
+    def test_preparing_again_removes_the_archives_of_older_commits(self):
+        (self.folder / "code-source-000000000000.zip").write_bytes(b"ancienne archive")
+
+        path = prepare_archive(settings.APP_VERSION)
+
+        self.assertEqual([entry.name for entry in self.folder.iterdir()], [path.name])
+
+    def test_without_git_nothing_is_prepared(self):
+        with mock.patch("core.source._git_files", return_value=[]):
+            self.assertIsNone(prepare_archive(settings.APP_VERSION))
+
+        self.assertEqual(list(self.folder.iterdir()), [])
+
+    @needs_git
+    def test_the_command_prepares_the_archive_and_says_so(self):
+        out = io.StringIO()
+
+        call_command("preparer_archive", stdout=out)
+
+        self.assertIn("Archive du code source prête", out.getvalue())
+        self.assertEqual([entry.name for entry in self.folder.iterdir()], [f"code-source-{head_commit()}.zip"])
+
+    def test_the_command_reports_a_disk_error_and_lets_the_update_go_on(self):
+        out = io.StringIO()
+
+        with mock.patch("core.management.commands.preparer_archive.prepare_archive", side_effect=OSError("disque plein")):
+            call_command("preparer_archive", stdout=out)
+
+        self.assertIn("non préparée", out.getvalue())
+        self.assertIn("disque plein", out.getvalue())
+
+    def test_the_command_does_not_fail_without_git(self):
+        out = io.StringIO()
+
+        with mock.patch("core.source._git_files", return_value=[]):
+            call_command("preparer_archive", stdout=out)
+
+        self.assertIn("pas d'archive", out.getvalue())
+        self.assertEqual(list(self.folder.iterdir()), [])
 
 
 class PublicRepositoryTests(SimpleTestCase):

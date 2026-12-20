@@ -156,6 +156,8 @@ LOG_DIR = INSTANCE_DIR / "logs"
 LOG_FILE = LOG_DIR / "app.log"
 EMAIL_FILE_PATH = INSTANCE_DIR / "courriels"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# L'archive du code source de la page « À propos », préparée à chaque mise à jour par `manage.py preparer_archive`.
+SOURCE_ARCHIVE_DIR = INSTANCE_DIR / "code-source"
 for _folder in (INSTANCE_DIR, MEDIA_ROOT, LOG_DIR, EMAIL_FILE_PATH, STATIC_ROOT):
     _folder.mkdir(parents=True, exist_ok=True)
 
@@ -257,6 +259,7 @@ if TESTING:
 
     atexit.register(_clean_test_folder)
     MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="media-"))
+    SOURCE_ARCHIVE_DIR = Path(tempfile.tempdir) / "code-source"  # jamais l'archive préparée pour le vrai site
 
 LOGIN_URL = "/connexion/"
 # Demandes d'accès des membres : au plus N par adresse IP et par heure (formulaire public).
