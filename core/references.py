@@ -1,6 +1,7 @@
-"""Listes de référence des modules : articles de stock, produits des relevés de prix, marchés, messages…
+"""Listes de référence des modules : articles de stock, produits des relevés de prix, marchés…
 
-Ce ne sont pas des données de démonstration : la production en a besoin dès le premier jour. Chaque module
+Ce ne sont pas des données de démonstration : la production en a besoin dès le premier jour. Les textes d'exemple
+du module Nutrition et conseils font exception : seul le site de démonstration les charge. Chaque module
 actif les déclare (point d'extension `references`, qui renvoie des `Reference`). La commande
 `charger_referentiels`, ou le bouton de la page « Modules » pour le super administrateur, ajoute ce qui manque
 sans changer ce qui existe : un libellé corrigé par la coordination dans l'administration est gardé."""

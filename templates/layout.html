@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Accueil{% endblock %} – ConvergeFood</title>
+<title>{% if TEST_SITE %}{{ TEST_SITE }}&nbsp;: {% endif %}{% block title %}Accueil{% endblock %} – ConvergeFood</title>
 <meta name="theme-color" content="#006BA6">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="{% static 'icons/favicon-48.png' %}">
 <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
-<meta name="apple-mobile-web-app-title" content="ConvergeFood">
+<meta name="apple-mobile-web-app-title" content="{{ APP_SHORT_NAME|default:"ConvergeFood" }}">
 <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ STATIC_VERSION }}">
 <script src="{% static 'js/app.js' %}?v={{ STATIC_VERSION }}" defer></script>
 </head>
-<body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
+<body class="{% if TEST_SITE %}is-test {% endif %}{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
 <a class="skip" href="#contenu">Aller au contenu</a>
+{% if TEST_SITE %}<p class="test-site"><b>{{ TEST_SITE }}</b>&nbsp;: {{ TEST_SITE_USE }}</p>{% endif %}
 <div class="install-bar" data-install-bar hidden>
   <p><b>Installer l'application sur ce téléphone</b> <span data-install-how data-iphone="Touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;»." hidden></span></p>
   <div class="install-actions">

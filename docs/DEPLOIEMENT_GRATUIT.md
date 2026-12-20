@@ -65,8 +65,8 @@ La commande télécharge le nouveau code, met la base à jour et recharge le sit
 
 Le plus sûr est de tenir deux sites, chacun sur son compte gratuit :
 
-- le premier reste en démonstration : il sert aux essais et aux formations, avec ses données fictives ;
-- le second ne reçoit que les vraies données.
+- le premier reste en démonstration : il sert aux essais et aux formations, avec ses données fictives. Il porte la mention « Site de test » en tête de chaque page, au début du titre de l'onglet et dans le nom de l'application installée ;
+- le second ne reçoit que les vraies données : ni donnée fictive, ni texte d'exemple, ni mention de test.
 
 Personne ne risque alors de saisir un essai au milieu des vraies données. PythonAnywhere accepte un second compte gratuit pour cet usage, avec la même adresse de courriel. On s'y connecte alors avec le nom du compte, pas avec l'adresse.
 
@@ -79,7 +79,7 @@ git clone https://github.com/BassirouM/convergefood.git
 python3.13 convergefood/deploy/pythonanywhere.py --production coordination@exemple.org
 ```
 
-Remplacez l'adresse par celle du premier super administrateur : ce sera son identifiant. Le site ouvre directement en production : une base neuve, les listes de référence, aucune donnée fictive, et le code de premier accès du super administrateur dans un fichier. La suite est la même que pour un seul site : voir « Ensuite », plus bas.
+Remplacez l'adresse par celle du premier super administrateur : ce sera son identifiant. Le site ouvre directement en production : une base neuve, les listes de référence, aucune donnée fictive ni texte d'exemple, et le code de premier accès du super administrateur dans un fichier. La suite est la même que pour un seul site : voir « Ensuite », plus bas.
 
 Chaque site se met à jour dans la console de son compte, par la commande de « Mettre à jour ». Seul le site de production se relie au vrai Kobo : la démonstration garde son Kobo simulé.
 
@@ -94,7 +94,7 @@ python3.13 ~/convergefood/deploy/pythonanywhere.py --production coordination@exe
 Remplacez l'adresse par celle du premier super administrateur : ce sera son identifiant. La commande :
 
 - range les données de la démonstration dans le dossier `instance-demonstration` ;
-- crée une base neuve, avec les listes de référence (articles, produits, marchés, messages) et sans aucune donnée fictive ;
+- crée une base neuve, avec les listes de référence (articles, produits, marchés), sans donnée fictive ni texte d'exemple ;
 - coupe le mode démonstration : plus de date simulée, plus de connexion rapide, plus de Kobo simulé ;
 - crée le compte du super administrateur, sans mot de passe, et écrit son code de premier accès dans un fichier que le compte seul peut lire.
 
@@ -126,7 +126,7 @@ C'est validé quand :
 - le super administrateur ouvre sa session avec son adresse et le mot de passe qu'il a choisi ;
 - le contrôle de production ne laisse aucune ligne « À FAIRE ».
 
-Les deux façons ont été répétées sur un ordinateur, avec de vraies commandes et une fausse API de PythonAnywhere : un second site ouvert directement en production, puis mis à jour ; et, sur un seul site, production, retour à la démonstration, retour à la production, sans rien perdre. Elles n'ont pas encore tourné sur un vrai compte.
+Les deux façons ont été répétées sur un ordinateur, avec de vraies commandes et une fausse API de PythonAnywhere : un second site ouvert directement en production, puis mis à jour ; et, sur un seul site, production, retour à la démonstration, retour à la production, sans rien perdre. La première a ensuite tourné le 20 décembre 2026 sur un vrai compte gratuit du système européen : site ouvert directement en production, page de connexion en HTTPS, contrôle de production sans point bloquant. La seconde, sur un seul site, n'a pas encore tourné sur un vrai compte.
 
 ### Relier un vrai Kobo
 
@@ -153,6 +153,8 @@ python3.13 ~/convergefood/deploy/pythonanywhere.py
 ```
 
 La première range la clé dans les réglages du site, sans l'afficher. La deuxième crée ou retrouve les formulaires, fait l'essai et range leurs identifiants. La troisième recharge le site, qui parle alors au vrai Kobo.
+
+Sur un site de production, ces commandes viennent après l'import des vraies coopératives : les formulaires en donnent la liste. Un formulaire déjà présent dans le compte Kobo sous le même titre n'est pas recréé : pour la production, prenez un autre compte Kobo que celui de l'essai, ou retirez-en d'abord les formulaires d'essai, qui listent les coopératives fictives. Quand une coopérative s'ajoute, le formulaire se remplace aujourd'hui à la main dans Kobo, avec le fichier écrit par `python manage.py export_xlsform`.
 
 Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vrai compte Kobo gratuit : quatre formulaires créés et déployés, puis, pour chacun, une soumission d'essai envoyée, relue, envoyée en double sans doublon, validée et supprimée (avec sa photo pour le suivi d'un engagement). Les trois commandes du site en ligne n'ont pas encore tourné sur un vrai compte.
 

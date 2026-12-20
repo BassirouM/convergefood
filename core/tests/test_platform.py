@@ -44,7 +44,7 @@ class PlatformHomeTests(TestCase):
 
     def test_brand_is_convergefood(self):
         response = self.client.get("/connexion/")
-        self.assertContains(response, "<title>Connexion – ConvergeFood</title>")
+        self.assertContains(response, "Connexion – ConvergeFood</title>")
         self.assertContains(response, "<span>ConvergeFood</span>")
 
     def test_modules_page_lists_active_and_planned_modules(self):

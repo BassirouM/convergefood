@@ -128,7 +128,9 @@ def xlsform() -> tuple[list[Question], list[Choice]]:
         Question("text", "lieu", "Lieu", required=False),
         Question("text", "notes", "Notes", required=False, appearance="multiline"),
     ]
-    messages = SbccMessage.objects.filter(review_status=PUBLISHED).order_by("position", "code")
+    messages = list(SbccMessage.objects.filter(review_status=PUBLISHED).order_by("position", "code"))
+    if not messages:  # une question sans aucun choix : Kobo refuserait le formulaire
+        questions = [question for question in questions if question.name != "messages"]
     choices = [
         *cooperative_choices(),
         *choices_from("themes", THEMES.items()),

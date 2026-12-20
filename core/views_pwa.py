@@ -24,10 +24,11 @@ BACKGROUND_COLOR = "#F2F4F0"
 @login_not_required
 @require_GET
 def manifest(request):
+    name, short_name = brand.app_names(settings.DEMO_MODE)
     data = {
         "id": "/",
-        "name": "ConvergeFood",
-        "short_name": "ConvergeFood",
+        "name": name,
+        "short_name": short_name,
         "description": f"ConvergeFood. {brand.SLOGAN}",
         "lang": "fr",
         "dir": "ltr",

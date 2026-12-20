@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fr ui %}
+{% block title %}Ajouter une séance SBCC{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Séances SBCC</a>
+<div class="page-head"><div><h1>Ajouter une séance</h1></div></div>
+<section class="card">
+  <div class="empty">
+    <p>Aucun message de nutrition n'est encore publié&nbsp;: une séance s'appuie sur les messages validés par la coordination.</p>
+    <p>Ajoutez un premier message, ou validez ceux que les agences proposent dans «&nbsp;Contenus&nbsp;».</p>
+    <p><a class="btn" href="{% url 'sbcc:message_add' %}">{% icon "ajouter" %}Ajouter un message</a></p>
+  </div>
+</section>
+{% endblock %}

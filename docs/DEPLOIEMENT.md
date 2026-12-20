@@ -200,7 +200,7 @@ sudo -u convergefood .venv/bin/python manage.py check --deploy
 sudo -u convergefood .venv/bin/python manage.py verifier_production
 ```
 
-`charger_referentiels` ajoute les listes dont les formulaires ont besoin dès le premier jour : marchés, articles de stock, produits des relevés de prix, messages de nutrition et conseils par filière (fichiers `data/` de chaque module). Il ne change rien à ce qui existe. Si cette étape est oubliée, le super administrateur la voit dans « À faire » et la lance depuis la page « Modules ».
+`charger_referentiels` ajoute les listes dont les formulaires ont besoin dès le premier jour : marchés, articles de stock, produits des relevés de prix (fichiers `data/` de chaque module). Il ne change rien à ce qui existe. Si cette étape est oubliée, le super administrateur la voit dans « À faire » et la lance depuis la page « Modules ». Les messages de nutrition et les conseils par filière livrés avec le code sont des exemples : seul un site de démonstration les charge. En production, les agences proposent leurs textes et la coordination les valide.
 
 `check --deploy` ne doit rien signaler avec les réglages ci-dessus. Deux remarques de Django sont volontairement écartées dans les réglages (HSTS sur les sous-domaines et liste des navigateurs), pour la raison donnée plus haut.
 

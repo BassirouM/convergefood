@@ -13,6 +13,13 @@ from django.utils.safestring import mark_safe
 BLUE = "#007DBC"
 # Le slogan du programme, sous le nom sur la page de connexion, dans l'icône installée et en tête des documents.
 SLOGAN = "Agir ensemble, nourrir durablement."
+# Le site de démonstration sert aux essais et aux formations : il le dit en tête de chaque page, au début du titre de
+# l'onglet et dans le nom de l'application installée. Le site de production ne porte jamais cette mention.
+APP_NAME = "ConvergeFood"
+TEST_SITE = "Site de test"
+TEST_SITE_USE = "essais et formations"
+TEST_APP_NAME = "ConvergeFood (site de test)"
+TEST_APP_SHORT_NAME = "Test ConvergeFood"
 VIEW = 64  # le dessin tient dans un carré de 64 × 64
 CORNER = 14  # arrondi du carré
 RING, RADIUS = 12.2, 13.6  # cercle des centres, rayon de chaque cercle : chaque cercle couvre le centre
@@ -21,6 +28,11 @@ ANGLES = (-90, -18, 54, 126, 198)  # un cercle en haut, deux sur les côtés, de
 # le trait s'épaissit et le point grossit, pour rester lisible dans un onglet du navigateur.
 STYLES = {"grand": (0.9, 0.075, 0.72, 4.2), "moyen": (1.25, 0.1, 0.85, 5.8), "petit": (1.7, 0.12, 0.92, 7.0)}
 SUPERSAMPLING = 8  # les icônes sont dessinées en grand puis réduites : bords lisses
+
+
+def app_names(test_site: bool) -> tuple[str, str]:
+    """Nom complet et nom court de l'application installée sur un téléphone."""
+    return (TEST_APP_NAME, TEST_APP_SHORT_NAME) if test_site else (APP_NAME, APP_NAME)
 
 
 def centers() -> list[tuple[float, float]]:

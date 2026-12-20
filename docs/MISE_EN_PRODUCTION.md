@@ -8,12 +8,12 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 
 | Sujet | État |
 |---|---|
-| Site de démonstration | En ligne, sur un compte gratuit de PythonAnywhere. Les données sont fictives et la date est simulée (19 avril 2027). Il reste en ligne pour les essais et les formations. |
-| Site de production | À installer sur un second compte gratuit : une commande l'ouvre directement en production, avec une base neuve et sans aucune donnée fictive. Répété sur un ordinateur avec de vraies commandes. Pas encore fait en ligne. |
+| Site de démonstration | En ligne, sur un compte gratuit de PythonAnywhere. Les données sont fictives et la date est simulée (19 avril 2027). Il reste en ligne pour les essais et les formations, et porte la mention « Site de test ». |
+| Site de production | En ligne depuis le 20 décembre 2026, sur un second compte gratuit (système européen de PythonAnywhere), ouvert directement en production : base neuve, un seul compte, aucune coopérative, aucune donnée fictive. Contrôle de production : rien de bloquant, trois points à surveiller (base SQLite, pas de serveur d'envoi des courriels, Kobo encore simulé). |
 | Un seul site, deux modes | Possible aussi : une commande passe un même site de la démonstration à la production, une autre le ramène. Rien n'est effacé dans un sens ni dans l'autre. |
 | Comptes | Numéro de téléphone pour les coopératives, adresse de courriel pour les agences et les institutions. Chaque personne choisit son mot de passe avec un code de premier accès. |
 | Plans d'engagement | La page « Import » donne un modèle Excel et charge les vrais plans. Le nombre d'engagements peut varier d'une coopérative à l'autre. |
-| Liaison Kobo | Essayée le 20 décembre 2026 depuis un ordinateur, sur un compte gratuit de KoboToolbox : envoi, lecture, photo, validation et suppression. Le site de production n'y est pas encore relié. |
+| Liaison Kobo | Essayée le 20 décembre 2026 depuis un ordinateur, sur un compte gratuit de KoboToolbox : envoi, lecture, photo, validation et suppression. Le site de production n'y est pas encore relié : ses formulaires donnent la liste des coopératives, ils se créent donc après l'import des vraies coopératives. |
 | Sauvegardes | La commande existe et la restauration a été essayée. Sur le compte gratuit, rien n'est automatique : le super administrateur télécharge une sauvegarde depuis son menu, « Sauvegarde ». |
 | Courriels | En démonstration, ils sont écrits dans des fichiers. L'envoi réel n'a pas été essayé. |
 
@@ -23,12 +23,12 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 |---|---|---|
 | L'envoi du dernier code sur GitHub | Le site en ligne se met à jour à partir de GitHub. | Responsable |
 | L'adresse de courriel du premier super administrateur | Ce sera son identifiant. Il crée ensuite tous les autres comptes. | Responsable |
-| Un second compte gratuit chez PythonAnywhere | Le site de production s'y installe. Le site de démonstration reste en ligne pour les essais et les formations. | Responsable |
+| Un second compte gratuit chez PythonAnywhere | Fait le 20 décembre 2026 : le site de production y est installé. Le site de démonstration reste en ligne pour les essais et les formations. | Responsable |
 | Un compte Kobo de test et sa clé | Essayer la liaison dans les deux sens (`ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat`). | Responsable |
 | La liste des coopératives et leurs plans d'engagement | À saisir dans le modèle Excel de la page « Import ». | Coordination et partenaires |
 | Le numéro de téléphone de l'administrateur de chaque coopérative | Ce sera son identifiant. Une seule personne désignée par coopérative. | Partenaires de terrain |
 | Les adresses de courriel des agences et des institutions | Comptes de lecture, comptes des contenus, alertes. | Agences |
-| Une relecture des conseils agricoles et des messages de nutrition | Les textes livrés sont des exemples : à faire valider par les services techniques, ou à remplacer. | Agences et services techniques |
+| Les messages de nutrition et les conseils agricoles | Le site de production n'en porte aucun au départ : les textes d'exemple restent sur le site de test. Chaque agence propose les siens, la coordination les valide. | Agences et coordination |
 
 ## Deux chemins
 
@@ -45,15 +45,16 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 
 ## Dans quel ordre
 
-1. Envoyer le dernier code sur GitHub, puis mettre le site à jour.
+1. Envoyer le dernier code sur GitHub, puis mettre les deux sites à jour, chacun dans sa console.
 2. Essayer la liaison avec un vrai Kobo, d'abord sur l'ordinateur. Fait le 20 décembre 2026 : l'essai a réussi sur un compte gratuit de KoboToolbox.
-3. Installer le site de production sur un second compte gratuit : `--production` avec l'adresse du premier super administrateur. Le site de démonstration reste en ligne.
-4. Lancer le contrôle de production (`python manage.py verifier_production`) : aucune ligne « À FAIRE » ne doit rester.
-5. Relier le site de production au vrai Kobo.
-6. Charger les vrais plans d'engagement par la page « Import ».
-7. Créer les comptes des équipes, puis celui de l'administrateur de chaque coopérative du pilote.
-8. Faire l'essai pilote, quatre semaines.
-9. Corriger ce que le pilote a montré, puis choisir l'hébergement durable et ouvrir aux autres coopératives.
+3. Installer le site de production sur un second compte gratuit : `--production` avec l'adresse du premier super administrateur. Fait le 20 décembre 2026. Le site de démonstration reste en ligne.
+4. Lancer le contrôle de production (`python manage.py verifier_production`) : aucune ligne « À FAIRE » ne doit rester. Fait le 20 décembre 2026 : rien de bloquant.
+5. Charger les vraies coopératives et leurs plans d'engagement par la page « Import ».
+6. Créer les comptes des équipes, puis celui de l'administrateur de chaque coopérative du pilote.
+7. Faire proposer les premiers messages de nutrition et les premiers conseils par les agences ; la coordination les valide.
+8. Relier le site de production au vrai Kobo, avec ses propres formulaires : ils donnent la liste des coopératives et des messages publiés. Jusque-là, ne rien saisir du terrain sur ce site (avancement, stocks, prix, séances).
+9. Faire l'essai pilote, quatre semaines.
+10. Corriger ce que le pilote a montré, puis choisir l'hébergement durable et ouvrir aux autres coopératives.
 
 ## Les décisions à prendre ensemble
 
@@ -82,7 +83,7 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 | Sujet | État |
 |---|---|
 | Recette en conditions de production | Faite le 19 décembre 2026 : base PostgreSQL vide, réglages de production, parcours de chaque profil, essai de charge. Voir `docs/RECETTE.md`. |
-| Site de production gratuit | Répété le 20 décembre 2026 sur un ordinateur, des deux façons : un second site ouvert directement en production, puis mis à jour ; un seul site passé en production, ramené à la démonstration, puis à la production. À chaque fois : base neuve, premier accès du super administrateur par son code, contrôle de production sans point bloquant. Pas encore fait sur un vrai compte. |
+| Site de production gratuit | Répété le 20 décembre 2026 sur un ordinateur, des deux façons : un second site ouvert directement en production, puis mis à jour ; un seul site passé en production, ramené à la démonstration, puis à la production. Puis installé le même jour sur un vrai compte, le second, sur le système européen : site ouvert directement en production, page de connexion en HTTPS, connexion de démonstration refusée, contrôle de production sans point bloquant. Le passage d'un seul site d'un mode à l'autre n'a pas tourné sur un vrai compte. |
 | Tests automatiques sur PostgreSQL 16 | Essayé sur l'ordinateur de démonstration, le 16 décembre 2026. Pas relancé depuis. |
 | Sauvegarde et restauration | Essayé, sur SQLite et sur PostgreSQL. |
 | Contrôle de déploiement de Django | Essayé avec les réglages de production. |

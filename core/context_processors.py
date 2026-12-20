@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from django.conf import settings
 
-from core import dates, pwa
+from core import brand, dates, pwa
 from core.views_demo import quick_accounts, quick_login_enabled
 
 
@@ -11,6 +11,9 @@ def app(request):
     quick = quick_login_enabled()
     context = {
         "DEMO_MODE": settings.DEMO_MODE,
+        "TEST_SITE": brand.TEST_SITE if settings.DEMO_MODE else "",
+        "TEST_SITE_USE": brand.TEST_SITE_USE,
+        "APP_SHORT_NAME": brand.app_names(settings.DEMO_MODE)[1],
         "QUICK_LOGIN": quick,
         "QUICK_ACCOUNTS": quick_accounts() if quick else (),
         "BASE_TEMPLATE": "base.html",

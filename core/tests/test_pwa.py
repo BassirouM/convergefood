@@ -16,6 +16,7 @@ KEPT_IN_ADVANCE = ("/hors-ligne/", "/hors-ligne/envoi-garde/")
 
 
 class PwaTests(TestCase):
+    @override_settings(DEMO_MODE=False)
     def test_manifest(self):
         response = self.client.get("/manifest.webmanifest")
         self.assertEqual(response.status_code, 200)

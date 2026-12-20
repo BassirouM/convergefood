@@ -22,7 +22,7 @@ from kobo.formats import KoboError
 from plans.constants import SECTORS
 from plans.models import Cooperative
 from sbcc import services
-from sbcc.forms import MessageImageForm, SessionForm
+from sbcc.forms import MessageImageForm, SessionForm, message_choices
 from sbcc.models import FACILITATORS, KINDS, THEME_ICONS, THEMES, SbccMessage, SbccSession
 
 NBSP = "\u00a0"
@@ -193,6 +193,8 @@ def session_add(request):
     user = request.user
     if not perms.can_add_sbcc(user):
         raise PermissionDenied("Seule la coordination enregistre une séance ici ; sur le terrain, elle se saisit dans KoboCollect.")
+    if not message_choices():
+        return render(request, "sbcc/seance_sans_message.html", {"back_url": reverse("sbcc:home")})
     initial = {"cooperative": request.GET.get("cooperative", "").upper()[:10]}
     form = SessionForm(request.POST or None, user=user, initial=initial)
     if request.method == "POST" and form.is_valid():

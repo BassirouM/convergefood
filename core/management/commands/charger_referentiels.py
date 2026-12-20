@@ -1,6 +1,7 @@
-"""Charge les listes de référence des modules actifs (articles de stock, produits des prix, marchés, messages
-de nutrition, conseils par filière). À lancer après `migrate` à la mise en service, puis après chaque mise à jour :
-la commande ajoute ce qui manque et ne change rien à ce qui existe."""
+"""Charge les listes de référence des modules actifs (articles de stock, produits des prix, marchés ; sur le site de
+démonstration, aussi les messages de nutrition et les conseils par filière d'exemple). À lancer après `migrate` à
+la mise en service, puis après chaque mise à jour : la commande ajoute ce qui manque et ne change rien à ce qui
+existe."""
 from django.core.management.base import BaseCommand
 
 from core import references
