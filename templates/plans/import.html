@@ -74,7 +74,7 @@
         {% for run in history %}
         <tr>
           <td>{{ run.created_at|date_heure_fr }}</td>
-          <td>{% if run.user %}{{ run.user.profile.display_name|default:run.user.username }}{% else %}Préparation de la démonstration{% endif %}</td>
+          <td>{% if run.user %}{{ run.user.profile.display_name|default:run.user.username }}{% else %}Chargement initial{% endif %}</td>
           <td>{{ run.filename|default:"plans_engagement_demo.xlsx" }}</td>
           <td>{% if run.ok %}{% state_chip "realise" "Réussi" %} {{ run.commitments_created }} nouveau{{ run.commitments_created|pluriel:",x" }}, {{ run.commitments_updated }} modifié{{ run.commitments_updated|pluriel }}{% else %}{% state_chip "en_retard" "Refusé" %} {{ run.errors|length }} erreur{{ run.errors|length|pluriel }}{% endif %}</td>
         </tr>

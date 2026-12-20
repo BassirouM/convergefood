@@ -22,7 +22,7 @@ def _for_cooperative(cooperative) -> list[Todo]:
     latest = _latest_declarations(cooperative)
     for declaration in latest.values():
         if declaration.status == ProgressDeclaration.RETURNED:
-            items.append(Todo(f"Déclaration renvoyée par le PAM pour l'engagement {declaration.commitment.code}\u00a0: "
+            items.append(Todo(f"Déclaration renvoyée par la coordination pour l'engagement {declaration.commitment.code}\u00a0: "
                               f"lisez sa remarque et déclarez à nouveau",
                               reverse("plans:commitment", args=[declaration.commitment.code]), icon="retour"))
     pending = sum(1 for declaration in latest.values() if declaration.status == ProgressDeclaration.PENDING)
@@ -36,8 +36,8 @@ def _for_cooperative(cooperative) -> list[Todo]:
         items.append(Todo(counted(len(late), "1 engagement en retard\u00a0: déclarez son avancement",
                                   "engagements en retard\u00a0: déclarez leur avancement"), url))
     if pending:
-        items.append(Todo(counted(pending, "1 déclaration attend la vérification du PAM",
-                                  "déclarations attendent la vérification du PAM"),
+        items.append(Todo(counted(pending, "1 déclaration attend la vérification de la coordination",
+                                  "déclarations attendent la vérification de la coordination"),
                           reverse("plans:coop_home"), action=False, icon="horloge"))
     return items
 
@@ -59,8 +59,8 @@ def for_user(user) -> list[Todo]:
         items.append(Todo(counted(waiting, "1 déclaration d'avancement à vérifier", "déclarations d'avancement à vérifier"),
                           reverse("plans:declarations"), icon="verifie"))
     else:
-        items.append(Todo(counted(waiting, "1 déclaration d'avancement attend la vérification du PAM",
-                                  "déclarations d'avancement attendent la vérification du PAM"),
+        items.append(Todo(counted(waiting, "1 déclaration d'avancement attend la vérification de la coordination",
+                                  "déclarations d'avancement attendent la vérification de la coordination"),
                           reverse("plans:declarations"), action=False, icon="horloge"))
     return items
 

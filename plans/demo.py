@@ -20,7 +20,7 @@ def reset() -> None:
 
 
 def finish() -> str:
-    """Une déclaration de la coopérative Espoir attend la vérification du PAM. Elle n'est pas
+    """Une déclaration de la coopérative Espoir attend la vérification de la coordination. Elle n'est pas
     confirmée : les chiffres attendus de la démonstration ne bougent pas."""
     author = get_user_model().objects.filter(username="coop.esp").first()
     commitment = Commitment.objects.filter(code="ESP-07").first()
@@ -32,4 +32,4 @@ def finish() -> str:
         declared_at=dates.at_time(dates.today() - timedelta(days=1), 17, 40),
         comment="Deuxième livraison de 1,5 t au magasin de la coopérative, bon de livraison n°\u00a0214.",
     )
-    return "Plans : 1 déclaration d'avancement en attente de la vérification du PAM (ESP-07)."
+    return "Plans : 1 déclaration d'avancement en attente de la vérification de la coordination (ESP-07)."

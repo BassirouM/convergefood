@@ -27,7 +27,7 @@ def ensure_markets() -> None:
 
 
 def load_markets() -> int:
-    """Liste de référence : ajoute les marchés absents, garde un nom corrigé par le PAM."""
+    """Liste de référence : ajoute les marchés absents, garde un nom corrigé par la coordination."""
     added = 0
     for position, (code, name) in enumerate(MARKETS.items(), start=1):
         added += Market.objects.get_or_create(code=code, defaults={"name": name, "position": position})[1]

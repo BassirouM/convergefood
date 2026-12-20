@@ -22,7 +22,7 @@ from core import modules
 ADMIN = "admin"
 SUIVI = "suivi"
 LECTEUR = "lecteur"
-AGENCY_ADMIN = "agence"  # administrateur d'une agence : propose des contenus, publiés après validation du PAM
+AGENCY_ADMIN = "agence"  # administrateur d'une agence : propose des contenus, publiés après validation de la coordination
 AGENT = "agent"  # agent de terrain du partenaire : consulte seulement
 COOPERATIVE = "cooperative"  # administrateur de la coopérative (un seul par coopérative)
 MEMBRE = "membre"  # membre de la coopérative : lecture seule

@@ -36,7 +36,7 @@ FACILITATORS = {
     "agent": "Agent du partenaire",
     "animatrice": "Animatrice du partenaire",
     "relais": "Relais communautaire",
-    "pam": "Équipe nutrition du PAM",
+    "pam": "Équipe nutrition du programme",
 }
 MONTHS_ALL_YEAR = ""
 
@@ -122,7 +122,7 @@ def _size(stored) -> str:
 
 
 class MediaContent(review.Reviewed):
-    """Ce qu'un message et un conseil ont en commun : la validation par le PAM et le message audio."""
+    """Ce qu'un message et un conseil ont en commun : la validation par la coordination et le message audio."""
 
     audio = models.FileField("message audio", upload_to=AUDIO_FOLDER, blank=True, max_length=120)
     audio_language = models.CharField("langue du message audio", max_length=10, choices=LANGUAGES.items(), blank=True)

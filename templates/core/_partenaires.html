@@ -1,0 +1,12 @@
+<section class="partners" aria-label="Partenaires du programme">
+  {% for group in groups %}
+  <div class="partners-group">
+    <h2 class="partners-title">{{ group.title }}</h2>
+    <ul class="partners-list">
+      {% for partner in group.partners %}
+      <li>{% if partner.logo %}<img src="{{ partner.logo }}" alt="{{ partner.name }}"{% if partner.width %} width="{{ partner.width }}" height="{{ partner.height }}"{% endif %} loading="lazy" decoding="async">{% elif partner.short != partner.name %}<abbr class="partner-name" title="{{ partner.name }}">{{ partner.short }}</abbr>{% else %}<span class="partner-name">{{ partner.short }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>

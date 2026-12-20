@@ -8,7 +8,7 @@
     <dl class="facts">{% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
     {% if pending %}
     <div class="sheet-state is-pending" role="status">
-      <p><b>Mise à jour proposée le {{ pending.proposed_at|date_fr:"court" }}</b>, en attente de confirmation par le PAM.</p>
+      <p><b>Mise à jour proposée le {{ pending.proposed_at|date_fr:"court" }}</b>, en attente de confirmation par la coordination.</p>
       <ul class="change-list">{% for line in pending_lines %}<li>{{ line.label }}&nbsp;: {{ line.old }} devient <b>{{ line.new }}</b></li>{% endfor %}</ul>
       <p><a href="{% url 'registry:updates' %}">Voir les mises à jour à confirmer</a></p>
     </div>

@@ -43,7 +43,7 @@ class CooperativeSheet(models.Model):
 
 class SheetUpdate(models.Model):
     PENDING, CONFIRMED, RETURNED = "a_confirmer", "confirmee", "renvoyee"
-    STATUSES = [(PENDING, "à confirmer par le PAM"), (CONFIRMED, "confirmée"), (RETURNED, "renvoyée à la coopérative")]
+    STATUSES = [(PENDING, "à confirmer par la coordination"), (CONFIRMED, "confirmée"), (RETURNED, "renvoyée à la coopérative")]
 
     cooperative = models.ForeignKey(
         "plans.Cooperative", verbose_name="coopérative", on_delete=models.CASCADE, related_name="sheet_updates"
@@ -61,7 +61,7 @@ class SheetUpdate(models.Model):
         related_name="+",
     )
     decided_at = models.DateTimeField("décidée le", null=True, blank=True)
-    remark = models.CharField("remarque du PAM", max_length=300, blank=True)
+    remark = models.CharField("remarque de la coordination", max_length=300, blank=True)
 
     class Meta:
         ordering = ["-proposed_at", "-id"]

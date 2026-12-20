@@ -37,7 +37,7 @@ def _plural(count: int, word: str) -> str:
 
 
 def message_groups() -> list[dict]:
-    """Les messages publiés, par thème. Ceux qui attendent la validation du PAM restent dans « Contenus »."""
+    """Les messages publiés, par thème. Ceux qui attendent la validation de la coordination restent dans « Contenus »."""
     items = list(review.published(SbccMessage.objects.all()))
     return [{"theme": code, "label": label, "icon": THEME_ICONS[code],
              "messages": [item for item in items if item.theme == code]}
@@ -192,7 +192,7 @@ def _entry_fields(data: dict) -> dict:
 def session_add(request):
     user = request.user
     if not perms.can_add_sbcc(user):
-        raise PermissionDenied("Seul le PAM enregistre une séance ici ; sur le terrain, elle se saisit dans KoboCollect.")
+        raise PermissionDenied("Seule la coordination enregistre une séance ici ; sur le terrain, elle se saisit dans KoboCollect.")
     initial = {"cooperative": request.GET.get("cooperative", "").upper()[:10]}
     form = SessionForm(request.POST or None, user=user, initial=initial)
     if request.method == "POST" and form.is_valid():

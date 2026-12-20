@@ -6,10 +6,10 @@ from dataclasses import dataclass
 from django.contrib.auth import get_user_model
 
 ROLE_LABELS = {
-    "admin": "Super administrateur (PAM, chef de file)",
-    "suivi": "Suivi (sous-bureau du PAM)",
+    "admin": "Super administrateur",
+    "suivi": "Suivi (sous-bureau)",
     "lecteur": "Agence ou institution (lecture)",
-    "agence": "Administrateur d'agence (contenus validés par le PAM)",
+    "agence": "Administrateur d'agence (contenus validés par la coordination)",
     "agent": "Agent de terrain du partenaire (consultation)",
     "cooperative": "Administrateur de la coopérative",
     "membre": "Membre de la coopérative (lecture seule)",
@@ -32,8 +32,8 @@ def demo_usernames() -> tuple[str, ...]:
 # Membres de la démonstration : un membre de la coopérative Espoir qui a déjà l'accès,
 # et une demande d'accès en attente. Identifiant, nom affiché, coopérative si l'accès est donné.
 DEMO_MEMBER_ACCOUNTS = (
-    ("membre.esp", "Membre de la coopérative Espoir (démo)", "ESP"),
-    ("demande.esp", "Secrétariat de la coopérative Espoir (démo)", None),
+    ("membre.esp", "Membre de la coopérative Espoir", "ESP"),
+    ("demande.esp", "Secrétariat de la coopérative Espoir", None),
 )
 
 
@@ -74,11 +74,11 @@ def all_demo_usernames() -> tuple[str, ...]:
     return demo_usernames() + demo_member_usernames() + demo_agency_usernames() + demo_agency_admin_usernames()
 
 ROLE_RIGHTS = {
-    "admin": "Le PAM, chef de file : tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.",
-    "suivi": "Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser la démonstration.",
+    "admin": "Tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.",
+    "suivi": "Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.",
     "lecteur": "Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, alertes, stocks, prix, nutrition et conseils), courriel du lundi, téléchargement des données (Excel). Aucune modification.",
-    "agence": "Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation du PAM ; tableaux de bord, courriel du lundi, téléchargement des données.",
-    "agent": "Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, le PAM confirme.",
+    "agence": "Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.",
+    "agent": "Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.",
     "cooperative": "Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (stocks, documents), à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.",
     "membre": "Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.",
 }
@@ -118,7 +118,7 @@ def scope_label(user) -> str:
         return f"{agency} : toutes les coopératives, lecture seule" if agency else "Toutes les coopératives, lecture seule"
     if role == "agence":
         agency = getattr(profile, "organization", "") if profile is not None else ""
-        return f"{agency} : contenus de conseil et de sensibilisation, publiés après validation du PAM"
+        return f"{agency} : contenus de conseil et de sensibilisation, publiés après validation de la coordination"
     if role in {"admin", "suivi"}:
         return "Toutes les coopératives"
     return ""

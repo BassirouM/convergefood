@@ -120,7 +120,7 @@ def _edit(request, kind: str, item=None):
         if published_now:
             messages.success(request, f"{noun} publié\u00a0: les coopératives le voient dès maintenant.")
         else:
-            messages.success(request, f"{noun} envoyé au PAM\u00a0: il sera publié après sa validation.")
+            messages.success(request, f"{noun} envoyé à la coordination\u00a0: il sera publié après sa validation.")
         return redirect("sbcc:contents")
     return render(request, "sbcc/contenu_form.html", {
         "form": form, "kind": kind, "item": item, "reviewer": perms.can_review_content(user),

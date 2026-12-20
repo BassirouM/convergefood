@@ -2,11 +2,11 @@
 
 - Seul l'administrateur de la coopérative déclare ; une seule déclaration attend à la fois pour un engagement.
 - Une déclaration ne compte pas tant qu'elle n'est pas vérifiée : les chiffres du plan ne bougent pas.
-- Confirmée par le PAM, elle part dans Kobo comme une soumission du formulaire « Suivi d'un engagement ». Kobo reste
+- Confirmée par la coordination, elle part dans Kobo comme une soumission du formulaire « Suivi d'un engagement ». Kobo reste
   la base de référence ; la plateforme la reçoit comme toute autre visite.
 - Son numéro unique d'envoi est fixé dès la déclaration : si l'envoi est refait (double appui, réseau coupé), Kobo
   ne garde qu'une copie.
-- Renvoyée, elle porte la remarque du PAM ; la coopérative déclare de nouveau.
+- Renvoyée, elle porte la remarque de la coordination ; la coopérative déclare de nouveau.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def pending_for(commitment) -> ProgressDeclaration | None:
 def blocked_reason(commitment) -> str:
     """Pourquoi la coopérative ne peut pas déclarer maintenant ; vide si elle peut."""
     if pending_for(commitment) is not None:
-        return "Une déclaration attend déjà la vérification du PAM."
+        return "Une déclaration attend déjà la vérification de la coordination."
     category = statuses_for([commitment])[commitment.pk].category
     if category in CLOSED:
         return f"Cet engagement est {CLOSED[category]}{NBSP}: rien à déclarer."
@@ -76,7 +76,7 @@ def _reduced_photo(photo) -> ContentFile | None:
 
 def declare(commitment, *, by, state: str, value: Decimal | None = None, comment: str = "",
             photo=None) -> ProgressDeclaration:
-    """Enregistre la déclaration de la coopérative ; elle attend la vérification du PAM."""
+    """Enregistre la déclaration de la coopérative ; elle attend la vérification de la coordination."""
     cooperative = commitment.plan.cooperative
     if not perms.can_declare_progress(by, cooperative):
         raise DeclarationError("Seul l'administrateur de la coopérative déclare l'avancement de son plan.")
@@ -110,7 +110,7 @@ def kobo_fields(declaration: ProgressDeclaration) -> dict:
     """Les réponses du formulaire Kobo « Suivi d'un engagement », au nom du compte du PAM qui confirme."""
     commitment = declaration.commitment
     day = declaration.declared_at.astimezone(dates.DOUALA).date()
-    note = f"Déclaration de la coopérative du {date_fr(day)}, vérifiée par le PAM."
+    note = f"Déclaration de la coopérative du {date_fr(day)}, vérifiée par la coordination."
     return {
         "cooperative": commitment.plan.cooperative.code,
         "engagement": commitment.code,
@@ -140,7 +140,7 @@ def confirm(declaration: ProgressDeclaration, by) -> str:
     """Le PAM confirme : la déclaration part dans Kobo, puis elle compte dans le plan."""
     cooperative = declaration.commitment.plan.cooperative
     if not perms.can_verify_declaration(by, cooperative):
-        raise DeclarationError("Seul le PAM vérifie la déclaration d'une coopérative.")
+        raise DeclarationError("Seule la coordination vérifie la déclaration d'une coopérative.")
     declaration.refresh_from_db()
     if declaration.status != ProgressDeclaration.PENDING:
         raise DeclarationError(ANSWERED)
@@ -163,7 +163,7 @@ def send_back(declaration: ProgressDeclaration, by, remark: str) -> str:
     """Le PAM renvoie la déclaration à la coopérative, avec ce qu'elle doit corriger."""
     cooperative = declaration.commitment.plan.cooperative
     if not perms.can_verify_declaration(by, cooperative):
-        raise DeclarationError("Seul le PAM répond à la déclaration d'une coopérative.")
+        raise DeclarationError("Seule la coordination répond à la déclaration d'une coopérative.")
     remark = " ".join((remark or "").split())
     if len(remark) < 3:
         raise DeclarationError("Écrivez ce que la coopérative doit corriger.")

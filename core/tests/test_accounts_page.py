@@ -218,7 +218,7 @@ class AccountListTests(AccountsTestCase):
         self.assertEqual(groups["Agents des partenaires"], {"agent.a", "agent.b"})
         self.assertIn("agence.fao", groups["Agences et institutions"])
         self.assertIn("minader", groups["Agences et institutions"])
-        self.assertNotIn("agence.fao", groups["Sous-bureau du PAM"])
+        self.assertNotIn("agence.fao", groups["Sous-bureau"])
         for usernames in groups.values():
             self.assertNotIn("coop.esp", usernames)
             self.assertNotIn("membre.esp", usernames)

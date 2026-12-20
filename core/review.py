@@ -1,6 +1,6 @@
-"""Validation des contenus par le PAM.
+"""Validation des contenus par la coordination.
 
-Un contenu proposé par l'administrateur d'une agence attend la validation du PAM avant d'être publié ; le PAM peut le
+Un contenu proposé par l'administrateur d'une agence attend la validation de la coordination avant d'être publié ; le PAM peut le
 renvoyer avec une remarque. Ce que le PAM ajoute ou corrige lui-même est publié tout de suite. Un module s'en sert en
 faisant hériter son modèle de `Reviewed`.
 """
@@ -33,7 +33,7 @@ class Reviewed(models.Model):
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="décidé par", null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+")
     reviewed_at = models.DateTimeField("décidé le", null=True, blank=True)
-    review_note = models.CharField("remarque du PAM", max_length=NOTE_MAX, blank=True)
+    review_note = models.CharField("remarque de la coordination", max_length=NOTE_MAX, blank=True)
 
     class Meta:
         abstract = True
@@ -76,9 +76,9 @@ def can_edit(user, item) -> bool:
 
 def submit(item, by) -> bool:
     """Prépare l'enregistrement d'un contenu ajouté ou corrigé (le module l'enregistre ensuite).
-    Renvoie True s'il est publié tout de suite (il vient du PAM), False s'il attend la validation du PAM."""
+    Renvoie True s'il est publié tout de suite (il vient du PAM), False s'il attend la validation de la coordination."""
     if not perms.can_propose_content(by):
-        raise ReviewError("Seuls le PAM et les administrateurs des agences proposent des contenus.")
+        raise ReviewError("Seuls la coordination et les administrateurs des agences proposent des contenus.")
     now = dates.now()
     if item.pk is None:
         item.organization = "" if perms.is_pam(by) else perms.user_organization(by)
@@ -94,7 +94,7 @@ def submit(item, by) -> bool:
 
 def _decide(item, by, status: str, note: str = "") -> None:
     if not perms.can_review_content(by):
-        raise ReviewError("Seul le PAM valide les contenus proposés par les agences.")
+        raise ReviewError("Seule la coordination valide les contenus proposés par les agences.")
     with transaction.atomic():
         locked = type(item).objects.select_for_update().get(pk=item.pk)
         if locked.review_status != PENDING:

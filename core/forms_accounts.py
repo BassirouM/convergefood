@@ -131,7 +131,7 @@ class AccountForm(_IdentityForm):
         if role == perms.AGENT and not cleaned.get("partner"):
             self.add_error("partner", "Choisissez le partenaire de cet agent.")
         if role == perms.AGENCY_ADMIN and cleaned.get("organization") in ("", "PAM"):
-            self.add_error("organization", "Choisissez l'agence de cet administrateur (pas le PAM, qui valide).")
+            self.add_error("organization", "Choisissez l'agence de cet administrateur (pas celle de la coordination, qui valide).")
         if role in perms.COOP_ROLES and cooperative is None and "cooperative" not in self.errors:
             self.add_error("cooperative", "Choisissez la coopérative de ce compte.")
         if role == perms.COOPERATIVE and cooperative is not None:

@@ -45,8 +45,8 @@
   </div>
   <div class="signatures">
     <div><b>Responsable du magasin</b><span>Nom, date et signature</span></div>
-    <div><b>Visé par le PAM</b><span>Nom, date et signature</span></div>
+    <div><b>Visé par la coordination</b><span>Nom, date et signature</span></div>
   </div>
-  <p class="sheet-foot">Quantités en {{ card.item.unit }}. Fiche établie le {{ now|date_heure_fr }} à partir des mouvements enregistrés dans Kobo (formulaire «&nbsp;Mouvement de stock&nbsp;»).{% if DEMO_MODE %} Données fictives de démonstration.{% endif %}</p>
+  <p class="sheet-foot">Quantités en {{ card.item.unit }}. Fiche établie le {{ now|date_heure_fr }} à partir des mouvements enregistrés dans Kobo (formulaire «&nbsp;Mouvement de stock&nbsp;»).</p>
 </article>
 {% endblock %}

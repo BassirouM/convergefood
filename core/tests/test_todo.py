@@ -34,7 +34,7 @@ class TodoTests(TestCase):
         found = {item.text: item for item in items("coop.esp")}
 
         request = found["1 demande d'accès d'un membre à traiter"]
-        waiting = found["1 déclaration attend la vérification du PAM"]
+        waiting = found["1 déclaration attend la vérification de la coordination"]
         self.assertEqual((request.url, request.action), ("/acces/", True))
         self.assertEqual((waiting.url, waiting.action), ("/ma-cooperative/plan/", False))
 
@@ -68,7 +68,7 @@ class TodoTests(TestCase):
 
         self.assertEqual(len(found), 1)
         self.assertEqual((found[0].url, found[0].action), (f"/engagements/{WAITING}/", True))
-        self.assertNotIn("1 déclaration attend la vérification du PAM", texts("coop.esp"))
+        self.assertNotIn("1 déclaration attend la vérification de la coordination", texts("coop.esp"))
 
     def test_the_pam_is_asked_to_verify(self):
         for username in ("suivi.maroua", "admin"):
@@ -84,7 +84,7 @@ class TodoTests(TestCase):
     def test_the_agent_is_told_without_being_asked(self):
         found = {item.text: item for item in items("agent.b")}
 
-        told = found["1 déclaration d'avancement attend la vérification du PAM"]
+        told = found["1 déclaration d'avancement attend la vérification de la coordination"]
         self.assertFalse(told.action)
 
     def test_the_super_administrator_sees_every_member_request(self):

@@ -1,13 +1,13 @@
 {% load fr ui %}{% if CAN_SHARE %}<a href="{% url 'core:share' %}">{% icon "partager" %}Partager l'application</a>{% endif %}
 {% if CAN_MANAGE_ACCESS %}<a href="{% url 'core:access' %}">{% icon "utilisateur" %}{% if IS_COOP %}Membres et accès{% else %}Comptes et accès{% endif %}{% if PENDING_ACCESS %}<span class="badge">{{ PENDING_ACCESS }}<span class="visually-hidden"> demande{{ PENDING_ACCESS|pluriel }} en attente</span></span>{% endif %}</a>{% endif %}
 <a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}Changer de mot de passe</a>
-{% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}Courriels de démonstration</a>{% endif %}
-{% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}Réinitialiser la démonstration</a>{% endif %}
+{% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}Courriels</a>{% endif %}
+{% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}Réinitialiser les données</a>{% endif %}
 {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "reglages" %}Administration</a>{% endif %}
 <a href="{% url 'core:about' %}">{% icon "document" %}À propos et code source</a>
 {% if QUICK_LOGIN %}
 <hr>
-<div class="menu-title">Changer de profil (démo)</div>
+<div class="menu-title">Changer de profil</div>
 <div class="switch">
   {% for account in QUICK_ACCOUNTS %}
   <form method="post" action="{% url 'core:quick_login' account.username %}">{% csrf_token %}

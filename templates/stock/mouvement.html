@@ -4,10 +4,10 @@
 {% block head_sub %}Ajouter une {{ kind_label|lower }}{% endblock %}
 {% block content %}
 {% if IS_COOP %}
-<p class="m-lead">La saisie part dans Kobo, la base de données du PAM, puis s'affiche dans le stock du magasin.</p>
+<p class="m-lead">La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock du magasin.</p>
 {% else %}
 <a class="backlink" href="{{ back_url }}">{% icon "retour" %}Stock de la coopérative {{ cooperative.name }}</a>
-<div class="page-head"><div><h1>Ajouter une {{ kind_label|lower }}</h1><p class="sub">Coopérative {{ cooperative.name }}. La saisie part dans Kobo, la base de données du PAM, puis s'affiche dans le stock.</p></div></div>
+<div class="page-head"><div><h1>Ajouter une {{ kind_label|lower }}</h1><p class="sub">Coopérative {{ cooperative.name }}. La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock.</p></div></div>
 {% endif %}
 <section class="{% if IS_COOP %}m-card{% else %}card form-card{% endif %}">
   <form method="post" novalidate>

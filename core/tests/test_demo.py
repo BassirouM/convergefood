@@ -42,11 +42,11 @@ class DemoSetupTests(TestCase):
         accounts = {account.username: account for account in create_demo_accounts()}
         self.assertEqual(len(accounts), 21)
         self.assertEqual(list(accounts), load_expected()["comptes_de_test"]["identifiants"])
-        self.assertEqual(accounts["suivi.maroua"].name, "Sous-bureau de Maroua (démo)")
+        self.assertEqual(accounts["suivi.maroua"].name, "Sous-bureau de Maroua")
         self.assertEqual(accounts["agent.b"].role, "agent")
         self.assertTrue(accounts["agent.a"].scope.startswith("9 coopératives du partenaire A"))
         self.assertEqual(accounts["coop.esp"].scope, "Coopérative Espoir (Yagoua)")
-        self.assertEqual(accounts["coop.esp"].name, "Coopérative Espoir (démo)")
+        self.assertEqual(accounts["coop.esp"].name, "Coopérative Espoir")
         admin = get_user_model().objects.get(username="admin")
         self.assertTrue(admin.is_superuser and admin.is_staff)
         self.assertFalse(get_user_model().objects.get(username="suivi.maroua").is_staff)

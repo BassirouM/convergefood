@@ -101,7 +101,27 @@
     refresh();
   }
 
-  /* Application installable : service worker et bouton « Installer l'application ». */
+  /* « Plus tard » : la barre d'installation ne revient qu'après ce nombre de jours. */
+  var INSTALL_LATER_KEY = "cf-installer-plus-tard";
+  var INSTALL_LATER_DAYS = 7;
+  var DAY_MS = 86400000;
+
+  function installPostponed() {
+    try {
+      var at = Number(window.localStorage.getItem(INSTALL_LATER_KEY));
+      return at > 0 && Date.now() - at < INSTALL_LATER_DAYS * DAY_MS;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function alreadyInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  /* Application installable : service worker, boutons « Installer l'application », et barre proposée au
+     lancement sur téléphone. Sur Android, Chrome fabrique alors une vraie application à partir du site.
+     Un iPhone n'a pas de bouton d'installation : la barre lui dit les deux gestes à faire. */
   function setupPwa() {
     if ("serviceWorker" in navigator && window.isSecureContext) {
       window.addEventListener("load", function () {
@@ -111,10 +131,18 @@
     }
     var deferred = null;
     var buttons = document.querySelectorAll("[data-install]");
+    var bar = document.querySelector("[data-install-bar]");
+    function showBar() {
+      if (bar && !alreadyInstalled() && !installPostponed()) { bar.hidden = false; }
+    }
+    function hideBar() {
+      if (bar) { bar.hidden = true; }
+    }
     window.addEventListener("beforeinstallprompt", function (event) {
       event.preventDefault();
       deferred = event;
       buttons.forEach(function (button) { button.hidden = false; });
+      showBar();
     });
     buttons.forEach(function (button) {
       button.addEventListener("click", function () {
@@ -123,12 +151,31 @@
         deferred.userChoice.then(function () {
           deferred = null;
           buttons.forEach(function (b) { b.hidden = true; });
+          hideBar();
         });
       });
     });
     window.addEventListener("appinstalled", function () {
       buttons.forEach(function (b) { b.hidden = true; });
+      hideBar();
     });
+    if (bar) {
+      var later = bar.querySelector("[data-install-later]");
+      if (later) {
+        later.addEventListener("click", function () {
+          try {
+            window.localStorage.setItem(INSTALL_LATER_KEY, String(Date.now()));
+          } catch (error) { /* navigation privée : la barre reviendra à la prochaine page */ }
+          hideBar();
+        });
+      }
+      var how = bar.querySelector("[data-install-how]");
+      if (how && /iphone|ipad|ipod/i.test(window.navigator.userAgent)) {
+        how.textContent = how.getAttribute("data-iphone");
+        how.hidden = false;
+        showBar();
+      }
+    }
   }
 
   /* Dès que le réseau revient, et quand l'application revient à l'écran (au plus toutes les 30 minutes),

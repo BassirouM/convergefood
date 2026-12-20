@@ -157,7 +157,7 @@ def _espoir_extras(coop, statutes_day: date) -> list[tuple]:
             "programme ConvergeFood.",
             "Le partenaire accompagne la coopérative dans la mise en œuvre de son plan d'engagement : visites de "
             "suivi, appui à la tenue des documents et à la vente groupée.",
-            "L'agent du partenaire confirme les mises à jour de la fiche de la coopérative ; le PAM les reçoit.",
+            "L'agent du partenaire consulte le plan et la fiche de la coopérative ; la coordination du programme confirme les mises à jour.",
             "Durée : du 1er octobre 2026 au 30 septembre 2027, renouvelable.",
             "Signée par la Présidence de la coopérative et la direction du partenaire.",
         ]),

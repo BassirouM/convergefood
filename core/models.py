@@ -5,22 +5,23 @@ from django.conf import settings
 from django.db import models
 
 ROLES = [
-    ("admin", "Super administrateur (PAM, chef de file)"),
-    ("suivi", "Suivi (sous-bureau du PAM)"),
+    ("admin", "Super administrateur"),
+    ("suivi", "Suivi (sous-bureau)"),
     ("lecteur", "Agence ou institution (lecture)"),
-    ("agence", "Administrateur d'agence (contenus validés par le PAM)"),
+    ("agence", "Administrateur d'agence (contenus validés par la coordination)"),
     ("agent", "Agent de terrain du partenaire (consultation)"),
     ("cooperative", "Administrateur de la coopérative"),
     ("membre", "Membre de la coopérative"),
 ]
-# Agences du projet ConvergeFood (le PAM en est le chef de file) et institutions nationales qui suivent le projet.
+# Agences du programme ConvergeFood et institutions nationales qui le suivent, par ordre alphabétique :
+# aucune n'est mise en avant.
 ORGANIZATIONS = [
-    ("PAM", "PAM, chef de file"),
     ("FAO", "FAO"),
-    ("ONUDI", "ONUDI"),
-    ("UNEP", "UNEP"),
-    ("UNCDF", "UNCDF"),
     ("MINADER", "MINADER"),
+    ("ONUDI", "ONUDI"),
+    ("PAM", "PAM"),
+    ("UNCDF", "UNCDF"),
+    ("UNEP", "UNEP"),
 ]
 
 

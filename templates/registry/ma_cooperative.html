@@ -14,12 +14,12 @@
   <dl class="facts">{% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
   {% if pending %}
   <div class="sheet-state is-pending" role="status">
-    <p><b>Mise à jour en attente de confirmation</b> par le PAM, proposée le {{ pending.proposed_at|date_fr:"court" }}.</p>
+    <p><b>Mise à jour en attente de confirmation</b> par la coordination, proposée le {{ pending.proposed_at|date_fr:"court" }}.</p>
     <ul class="change-list">{% for line in pending_lines %}<li>{{ line.label }}&nbsp;: {{ line.old }} devient <b>{{ line.new }}</b></li>{% endfor %}</ul>
   </div>
   {% elif returned %}
   <div class="sheet-state is-returned" role="status">
-    <p><b>Mise à jour renvoyée</b> par le PAM le {{ returned.decided_at|date_fr:"court" }}&nbsp;: «&nbsp;{{ returned.remark }}&nbsp;»</p>
+    <p><b>Mise à jour renvoyée</b> par la coordination le {{ returned.decided_at|date_fr:"court" }}&nbsp;: «&nbsp;{{ returned.remark }}&nbsp;»</p>
     {% if can_edit %}<p>Corrigez la fiche, puis envoyez-la de nouveau.</p>{% endif %}
   </div>
   {% elif sheet.confirmed_at %}

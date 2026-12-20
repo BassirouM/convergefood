@@ -117,8 +117,8 @@ def sync_page(request):
 
 def _mode_label() -> str:
     if settings.KOBO_MODE != "live":
-        return "Kobo simulé (démonstration)"
-    return "MoDa du PAM (API Ona)" if settings.KOBO_API == "ona" else "Kobo du PAM (API KoboToolbox)"
+        return "Kobo simulé"
+    return "MoDa (API Ona)" if settings.KOBO_API == "ona" else "Kobo (API KoboToolbox)"
 
 
 @require_POST

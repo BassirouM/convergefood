@@ -2,7 +2,7 @@
   <h2 class="sec" id="h-declaration">Avancement déclaré par la coopérative</h2>
   {% if box.pending %}
   <div class="decl-card">
-    <p class="decl-state">{% glyph "en_cours" %}En attente de la vérification du PAM</p>
+    <p class="decl-state">{% glyph "en_cours" %}En attente de la vérification de la coordination</p>
     <dl class="facts decl-facts">
       <div><dt>Déclaré</dt><dd>le {{ box.pending.declared_at|date_fr }} par {{ box.declared_by }}</dd></div>
       <div><dt>État</dt><dd>{{ box.state }}</dd></div>
@@ -28,10 +28,10 @@
   </div>
   {% else %}
   {% if box.returned %}
-  <div class="msg warning decl-returned">{% icon "attention" %}<div><p>Votre déclaration du {{ box.returned.declared_at|date_fr }} a été renvoyée par le PAM le {{ box.returned.decided_at|date_fr }}&nbsp;:</p><p>«&nbsp;{{ box.returned.remark }}&nbsp;»</p>{% if box.can_declare %}<p>Corrigez-la, puis déclarez de nouveau.</p>{% endif %}</div></div>
+  <div class="msg warning decl-returned">{% icon "attention" %}<div><p>Votre déclaration du {{ box.returned.declared_at|date_fr }} a été renvoyée par la coordination le {{ box.returned.decided_at|date_fr }}&nbsp;:</p><p>«&nbsp;{{ box.returned.remark }}&nbsp;»</p>{% if box.can_declare %}<p>Corrigez-la, puis déclarez de nouveau.</p>{% endif %}</div></div>
   {% endif %}
   {% if box.can_declare %}
-  <p class="decl-hint">Un engagement a avancé depuis la dernière visite&nbsp;? Dites-le&nbsp;: le PAM vérifie, puis la déclaration compte dans le plan.</p>
+  <p class="decl-hint">Un engagement a avancé depuis la dernière visite&nbsp;? Dites-le&nbsp;: la coordination vérifie, puis la déclaration compte dans le plan.</p>
   <a class="btn" href="{{ box.declare_url }}">{% icon "ajouter" %}Déclarer l'avancement</a>
   {% endif %}
   {% endif %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Page expirée{% endblock %}
+{% block content %}
+<div class="errorpage">
+  <h1>La page a expiré</h1>
+  {% if user.is_authenticated %}
+  <p>Vous êtes déjà connecté, sans doute depuis un autre onglet. Rien n'a été enregistré : reprenez depuis l'accueil.</p>
+  <a class="btn" href="{% url 'core:home' %}">{% icon "retour" %}Retour à l'accueil</a>
+  {% else %}
+  <p>Cette page est restée ouverte trop longtemps. Rien n'a été envoyé : ouvrez de nouveau la page de connexion.</p>
+  <a class="btn" href="{% url 'core:login' %}">{% icon "retour" %}Revenir à la connexion</a>
+  {% endif %}
+</div>
+{% endblock %}

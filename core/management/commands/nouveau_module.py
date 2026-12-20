@@ -92,7 +92,7 @@ from {key}.module import MODULE
 
 
 @perms.requires_module("{key}")
-@perms.allowed(perms.can_view_modules)  # équipes du PAM, agences et partenaires ; à adapter dans core/permissions.py
+@perms.allowed(perms.can_view_modules)  # coordination, agences et partenaires ; à adapter dans core/permissions.py
 def home(request):
     return render(request, "{key}/accueil.html", {{"module": MODULE}})
 ''',

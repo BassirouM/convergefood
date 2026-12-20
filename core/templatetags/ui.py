@@ -10,7 +10,7 @@ from django.conf import settings
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 
-from core import brand
+from core import brand, programme
 
 register = template.Library()
 
@@ -191,6 +191,19 @@ def _parcel_svg(states, columns: int, css: str) -> str:
 @register.simple_tag
 def brand_slogan():
     return brand.SLOGAN
+
+
+@register.simple_tag
+def programme_regions():
+    """« Extrême-Nord, Adamaoua et Est » : les régions de mise en œuvre, dans l'ordre du programme."""
+    names = list(programme.PROJECT_REGIONS)
+    return f"{', '.join(names[:-1])} et {names[-1]}"
+
+
+@register.inclusion_tag("core/_partenaires.html")
+def partners_band():
+    """Le bandeau des partenaires de la page de connexion (`core/programme.py`)."""
+    return {"groups": programme.groups()}
 
 
 @register.simple_tag

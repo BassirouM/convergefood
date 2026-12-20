@@ -14,11 +14,11 @@ def _for_cooperative(user, cooperative) -> list[Todo]:
     if not perms.can_edit_sheet(user, cooperative):
         return []
     if services.pending_update(cooperative) is not None:
-        return [Todo("La mise à jour de la fiche attend la confirmation du PAM", reverse("registry:coop_home"),
+        return [Todo("La mise à jour de la fiche attend la confirmation de la coordination", reverse("registry:coop_home"),
                      action=False, icon="horloge")]
     decision = services.latest_decision(cooperative)
     if decision is not None and decision.status == SheetUpdate.RETURNED:
-        return [Todo("Fiche renvoyée par le PAM\u00a0: lisez sa remarque et corrigez-la",
+        return [Todo("Fiche renvoyée par la coordination\u00a0: lisez sa remarque et corrigez-la",
                      reverse("registry:sheet_edit"), icon="retour")]
     # Premier jour d'une coopérative importée : sa fiche n'a jamais été confirmée et des informations manquent.
     missing = services.missing_count(cooperative)
@@ -42,8 +42,8 @@ def for_user(user) -> list[Todo]:
     if perms.can_confirm_update(user):
         return [Todo(counted(waiting, "1 mise à jour de fiche à confirmer", "mises à jour de fiche à confirmer"),
                      reverse("registry:updates"), icon="verifie")]
-    return [Todo(counted(waiting, "1 mise à jour de fiche attend la confirmation du PAM",
-                         "mises à jour de fiche attendent la confirmation du PAM"),
+    return [Todo(counted(waiting, "1 mise à jour de fiche attend la confirmation de la coordination",
+                         "mises à jour de fiche attendent la confirmation de la coordination"),
                  reverse("registry:updates"), action=False, icon="horloge")]
 
 

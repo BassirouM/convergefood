@@ -16,7 +16,13 @@
 </head>
 <body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
 <a class="skip" href="#contenu">Aller au contenu</a>
-{% if DEMO_MODE %}<div class="demo-banner">Démonstration : données fictives. Date simulée : {{ TODAY|date_fr:"long" }}.</div>{% endif %}
+<div class="install-bar" data-install-bar hidden>
+  <p><b>Installer l'application sur ce téléphone</b> <span data-install-how data-iphone="Touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;»." hidden></span></p>
+  <div class="install-actions">
+    <button class="btn" type="button" data-install hidden>{% icon "telecharger" %}Installer</button>
+    <button class="btn secondary" type="button" data-install-later>Plus tard</button>
+  </div>
+</div>
 {% block layout %}{% endblock %}
 </body>
 </html>

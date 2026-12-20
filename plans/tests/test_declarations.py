@@ -94,7 +94,7 @@ class DeclareTests(DeclarationTestCase):
         self.assertEqual((declaration.status, declaration.declared_by, declaration.state, declaration.value),
                          (ProgressDeclaration.PENDING, account("coop.esp"), "en_cours", Decimal("40")))
         page = self.client.get(f"/engagements/{SACS}/")
-        self.assertContains(page, f"Déclaration envoyée{NBSP}: le PAM la vérifie avant qu&#x27;elle parte dans Kobo.")
+        self.assertContains(page, f"Déclaration envoyée{NBSP}: la coordination la vérifie avant qu&#x27;elle parte dans Kobo.")
 
     def test_a_declaration_counts_only_once_verified(self):
         self.login("coop.esp")
@@ -133,7 +133,7 @@ class DeclareTests(DeclarationTestCase):
         response = self.client.post(f"/engagements/{SACS}/declarer/", {"state": "en_cours", "value": "45"},
                                     follow=True)
 
-        self.assertContains(response, "Une déclaration attend déjà la vérification du PAM.")
+        self.assertContains(response, "Une déclaration attend déjà la vérification de la coordination.")
         self.assertEqual(ProgressDeclaration.objects.count(), 1)
 
     def test_a_finished_commitment_takes_no_declaration(self):
@@ -222,7 +222,7 @@ class VerifyTests(DeclarationTestCase):
         sent = MockSubmission.objects.get(payload___uuid=declaration.submission_uuid).payload
         self.assertEqual((sent["engagement"], sent["etat"], sent["valeur_atteinte"], sent["_submitted_by"]),
                          ("ESP-06", "en_cours", "40", "suivi.maroua"))
-        self.assertIn("Déclaration de la coopérative du 19 avril 2027, vérifiée par le PAM.", sent["commentaire"])
+        self.assertIn("Déclaration de la coopérative du 19 avril 2027, vérifiée par la coordination.", sent["commentaire"])
         self.assertIn("Sacs achetés pour 40 % du stock.", sent["commentaire"])
         followup = FollowUp.objects.get(kobo_uuid=declaration.submission_uuid)
         self.assertEqual((followup.commitment, followup.value, followup.submitted_by),
@@ -383,7 +383,7 @@ class ListTests(DeclarationTestCase):
 
         self.assertContains(page, "Utiliser des sacs hermétiques pour la moitié du stock")
         self.assertNotContains(page, "Confirmer et envoyer dans Kobo")
-        self.assertContains(page, "À vérifier par le PAM.")
+        self.assertContains(page, "À vérifier par la coordination.")
 
     def test_cooperatives_and_agencies_do_not_open_the_list(self):
         for username in ("coop.esp", "membre.esp", "agence.fao"):
@@ -400,7 +400,7 @@ class ListTests(DeclarationTestCase):
 
                 page = self.client.get(f"/engagements/{SACS}/")
 
-                self.assertContains(page, "En attente de la vérification du PAM")
+                self.assertContains(page, "En attente de la vérification de la coordination")
                 self.assertNotContains(page, f'href="/engagements/{SACS}/declarer/"')
 
     def test_the_pam_verifies_from_the_commitment_page(self):

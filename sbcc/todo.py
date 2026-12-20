@@ -34,12 +34,12 @@ def for_user(user) -> list[Todo]:
     items = []
     returned = _count(review.RETURNED, organization)
     if returned:
-        items.append(Todo(counted(returned, f"1 proposition renvoyée par le PAM{NBSP}: à corriger",
-                                  f"propositions renvoyées par le PAM{NBSP}: à corriger"), url, icon="retour"))
+        items.append(Todo(counted(returned, f"1 proposition renvoyée par la coordination{NBSP}: à corriger",
+                                  f"propositions renvoyées par la coordination{NBSP}: à corriger"), url, icon="retour"))
     waiting = _count(review.PENDING, organization)
     if waiting:
-        items.append(Todo(counted(waiting, "1 proposition attend la validation du PAM",
-                                  "propositions attendent la validation du PAM"), url, action=False, icon="horloge"))
+        items.append(Todo(counted(waiting, "1 proposition attend la validation de la coordination",
+                                  "propositions attendent la validation de la coordination"), url, action=False, icon="horloge"))
     return items
 
 

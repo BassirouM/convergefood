@@ -35,5 +35,5 @@
   <div class="empty"><p>Aucun prix {% if filters.active %}avec ces filtres{% else %}relevé pour l'instant{% endif %}.</p>{% if filters.active %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% elif can_edit %}<p><a href="{% url 'prices:entry' %}">Saisir le premier relevé</a></p>{% endif %}</div>
   {% endif %}
 </div>
-<p class="note-sm">Prix en FCFA relevés chaque semaine sur les marchés (formulaire Kobo «&nbsp;Relevé de prix&nbsp;»). Cliquez sur un produit pour voir son évolution sur douze semaines.{% if DEMO_MODE %} Prix fictifs de démonstration.{% endif %}</p>
+<p class="note-sm">Prix en FCFA relevés chaque semaine sur les marchés (formulaire Kobo «&nbsp;Relevé de prix&nbsp;»). Cliquez sur un produit pour voir son évolution sur douze semaines.</p>
 {% endblock %}

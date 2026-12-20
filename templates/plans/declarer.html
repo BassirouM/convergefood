@@ -5,7 +5,7 @@
 {% block content %}
 <a class="backlink" href="{{ back_url }}">{% icon "retour" %}Engagement {{ commitment.code }}</a>
 <h1 class="m-title">{{ commitment.text }}</h1>
-<p class="m-lead">Le PAM vérifie votre déclaration. Elle compte dans le plan et part dans Kobo dès qu'il la confirme.</p>
+<p class="m-lead">La coordination vérifie votre déclaration. Confirmée, elle compte dans le plan et part dans Kobo.</p>
 <section class="m-card">
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}{% envoi_unique %}

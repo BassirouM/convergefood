@@ -7,7 +7,7 @@
   <div class="empty">
     <p>La liste des {{ what }} n'est pas encore chargée&nbsp;: ce formulaire ne peut pas s'ouvrir.</p>
     {% if can_load %}<p><a href="{% url 'core:modules' %}#referentiels">Charger les listes de référence</a> depuis la page Modules.</p>
-    {% else %}<p>Le PAM la charge une seule fois pour tous. Prévenez le sous-bureau du PAM.</p>{% endif %}
+    {% else %}<p>La coordination du programme la charge une seule fois pour tous. Prévenez votre sous-bureau.</p>{% endif %}
     <p><a class="btn secondary" href="{{ back_url }}">{% icon "retour" %}Retour</a></p>
   </div>
 </section>

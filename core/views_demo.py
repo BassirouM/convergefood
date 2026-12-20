@@ -19,7 +19,7 @@ from core.accounts import account_rows, all_demo_usernames
 from core.demo import DemoRefused, run_demo_setup
 from core.network import hosted
 
-# Les profils proposés sur la page de connexion et dans « Changer de profil (démo) ».
+# Les profils proposés sur la page de connexion et dans « Changer de profil ».
 _QUICK_ACCOUNTS = (
     {"username": "suivi.maroua", "label": "Sous-bureau de Maroua", "icon": "tableau-de-bord"},
     {"username": "lecteur", "label": "Lecteur", "icon": "voir"},
@@ -92,7 +92,7 @@ def demo_accounts(request):
 @require_http_methods(["GET", "POST"])
 @perms.allowed(perms.can_reset_demo)
 def demo_reset(request):
-    """« Réinitialiser la démonstration » : confirmation, puis rechargement complet.
+    """« Réinitialiser les données » : confirmation, puis rechargement complet.
     Les comptes de test sont recréés : la personne est reconnectée avec le même identifiant."""
     if request.method == "GET":
         return render(request, "core/reinitialiser.html")
@@ -106,6 +106,6 @@ def demo_reset(request):
     if user is None:
         return redirect("core:login")
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-    messages.success(request, "Démonstration réinitialisée : données et comptes de test revenus au lundi 19 avril 2027.")
+    messages.success(request, "Données réinitialisées : tout est revenu à l'état du lundi 19 avril 2027.")
     return redirect("core:home")
 

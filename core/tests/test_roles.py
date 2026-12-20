@@ -83,7 +83,7 @@ class AgencyAdministratorTests(TestCase):
         account = user("admin.fao")
         self.assertEqual((account.profile.role, account.profile.organization), (perms.AGENCY_ADMIN, "FAO"))
         self.assertEqual(scope_label(account),
-                         "FAO : contenus de conseil et de sensibilisation, publiés après validation du PAM")
+                         "FAO : contenus de conseil et de sensibilisation, publiés après validation de la coordination")
 
     def test_an_agency_administrator_reads_everything_and_changes_no_data(self):
         account, esp = user("admin.fao"), Cooperative.objects.get(code="ESP")

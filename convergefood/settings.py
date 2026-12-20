@@ -262,6 +262,8 @@ LOGIN_URL = "/connexion/"
 # Demandes d'accès des membres : au plus N par adresse IP et par heure (formulaire public).
 ACCESS_REQUEST_LIMIT = int(env_str("ACCESS_REQUEST_LIMIT", "5"))
 LOGIN_REDIRECT_URL = "/"
+# Formulaire expiré : une page en français qui dit quoi faire, à la place de la page anglaise de Django.
+CSRF_FAILURE_VIEW = "core.views_errors.expired_form"
 LOGOUT_REDIRECT_URL = "/connexion/"
 # Durée de session : une journée de travail au bureau (PAM, sous-bureau, agences) ; un mois sur le terrain
 # (coopérative, membre, agent), pour ne pas retaper le mot de passe à chaque passage de réseau (core/signals.py).

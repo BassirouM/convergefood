@@ -77,7 +77,7 @@ class CooperativeSheetTests(TestCase):
         self.assertEqual(update.changes, {"members": [65, 68]})
         self.assertEqual(update.proposed_by.username, "coop.lum")
         self.lum.refresh_from_db()
-        self.assertEqual(self.lum.members, 65)  # rien ne change avant la confirmation du PAM
+        self.assertEqual(self.lum.members, 65)  # rien ne change avant la confirmation de la coordination
         self.assertContains(self.client.get("/ma-cooperative/"), "en attente de confirmation")
 
     def test_a_proposal_without_change_is_refused(self):
@@ -95,7 +95,7 @@ class CooperativeSheetTests(TestCase):
         self.login("coop.esp")  # Espoir a déjà une mise à jour en attente (démonstration)
         self.assertRedirects(self.client.get("/ma-cooperative/fiche/"), "/ma-cooperative/", fetch_redirect_response=False)
 
-    # --- confirmation par le PAM ------------------------------------------------------------------------
+    # --- confirmation par la coordination ------------------------------------------------------------------------
 
     def test_the_pam_confirms_and_the_sheet_is_updated_and_sent_to_kobo(self):
         update = SheetUpdate.objects.get(cooperative=self.esp, status=SheetUpdate.PENDING)

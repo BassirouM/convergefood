@@ -193,7 +193,7 @@ def declaration_photo_path(instance: "ProgressDeclaration", filename: str) -> st
 
 
 class ProgressDeclaration(models.Model):
-    """Avancement d'un engagement déclaré par la coopérative. Il ne compte qu'une fois vérifié par le PAM : il part
+    """Avancement d'un engagement déclaré par la coopérative. Il ne compte qu'une fois vérifié par la coordination : il part
     alors dans Kobo comme une soumission du formulaire « Suivi d'un engagement », sous le numéro `submission_uuid`."""
 
     PENDING = "attente"
@@ -219,7 +219,7 @@ class ProgressDeclaration(models.Model):
         related_name="+",
     )
     decided_at = models.DateTimeField("vérifiée le", null=True, blank=True)
-    remark = models.CharField("remarque du PAM", max_length=300, blank=True)
+    remark = models.CharField("remarque de la coordination", max_length=300, blank=True)
     submission_uuid = models.CharField(
         "numéro unique de l'envoi dans Kobo", max_length=64, unique=True, default=new_submission_uuid, editable=False
     )

@@ -9,12 +9,12 @@
     {% if reviewer %}
     <p class="sub">Ce que vous enregistrez est publié tout de suite&nbsp;: les coopératives le voient dans leur onglet «&nbsp;Conseils&nbsp;».</p>
     {% else %}
-    <p class="sub">Le PAM relit votre proposition avant de la publier. Vous pouvez la corriger tant qu'elle n'est pas publiée.</p>
+    <p class="sub">La coordination relit votre proposition avant de la publier. Vous pouvez la corriger tant qu'elle n'est pas publiée.</p>
     {% endif %}
   </div>
 </div>
 {% if item and item.review_status == "renvoye" and item.review_note %}
-<div class="msg warning" role="status">{% icon "attention" %}<div><p>Remarque du PAM&nbsp;: «&nbsp;{{ item.review_note }}&nbsp;»</p></div></div>
+<div class="msg warning" role="status">{% icon "attention" %}<div><p>Remarque de la coordination&nbsp;: «&nbsp;{{ item.review_note }}&nbsp;»</p></div></div>
 {% endif %}
 <section class="card form-card">
   <form method="post" enctype="multipart/form-data" novalidate>
@@ -30,7 +30,7 @@
       {% if form.video %}{% include "sbcc/_champ_media.html" with field=form.video remove=form.remove_video current=item.video kind="vidéo" icon="video" button="Choisir une vidéo" empty="Aucune vidéo choisie" %}{% endif %}
     </fieldset>
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "enregistrer" %}{% if reviewer %}Enregistrer et publier{% else %}Envoyer au PAM{% endif %}</button>
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% if reviewer %}Enregistrer et publier{% else %}Envoyer à la coordination{% endif %}</button>
       <a class="btn secondary" href="{% url 'sbcc:contents' %}">Annuler</a>
     </div>
   </form>

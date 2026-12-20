@@ -49,11 +49,11 @@ MEDIA_FOLDERS = ("preuves", "kobo-simule")
 
 STAFF_ACCOUNTS = (
     # identifiant, nom affiché, profil, code du partenaire, nom d'utilisateur Kobo
-    ("admin", "PAM, super administrateur (démo)", "admin", None, ""),
-    ("suivi.maroua", "Sous-bureau de Maroua (démo)", "suivi", None, ""),
-    ("lecteur", "Lecteur (démo)", "lecteur", None, ""),
-    ("agent.a", "Agent du partenaire A (démo)", "agent", "A", "agent_a"),
-    ("agent.b", "Agent du partenaire B (démo)", "agent", "B", "agent_b"),
+    ("admin", "Super administrateur", "admin", None, ""),
+    ("suivi.maroua", "Sous-bureau de Maroua", "suivi", None, ""),
+    ("lecteur", "Lecteur", "lecteur", None, ""),
+    ("agent.a", "Agent du partenaire A", "agent", "A", "agent_a"),
+    ("agent.b", "Agent du partenaire B", "agent", "B", "agent_b"),
 )
 
 
@@ -102,7 +102,7 @@ def create_demo_accounts() -> list[DemoAccount]:
     coops = {coop.code: coop for coop in Cooperative.objects.filter(code__in=DEMO_COOP_CODES)}
     specs = [(username, name, role, partners.get(code) if code else None, None, kobo)
              for username, name, role, code, kobo in STAFF_ACCOUNTS]
-    specs += [(f"coop.{code.lower()}", f"Coopérative {coops[code].name} (démo)", "cooperative", None, coops[code], "")
+    specs += [(f"coop.{code.lower()}", f"Coopérative {coops[code].name}", "cooperative", None, coops[code], "")
               for code in DEMO_COOP_CODES if code in coops]
     for username, name, role, partner, coop, kobo in specs:
         user, _created = users.get_or_create(username=username)
@@ -179,7 +179,7 @@ def create_demo_agencies() -> str:
         user.save()
         UserProfile.objects.update_or_create(user=user, defaults={
             "role": perms.LECTEUR, "partner": None, "cooperative": None, "organization": code,
-            "display_name": f"{code} (démo)",
+            "display_name": f"{code}",
         })
     for username, code in DEMO_AGENCY_ADMIN_ACCOUNTS:
         user, _created = users.get_or_create(username=username)
@@ -188,7 +188,7 @@ def create_demo_agencies() -> str:
         user.save()
         UserProfile.objects.update_or_create(user=user, defaults={
             "role": perms.AGENCY_ADMIN, "partner": None, "cooperative": None, "organization": code,
-            "display_name": f"Administration des contenus {code} (démo)",
+            "display_name": f"Administration des contenus {code}",
         })
     codes = ", ".join(code for _username, code in DEMO_AGENCY_ACCOUNTS)
     return (f"Comptes de lecture : {codes} (mêmes écrans, courriel du lundi, téléchargement des données) ; "

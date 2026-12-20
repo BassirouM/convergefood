@@ -197,7 +197,7 @@ def plan_plots(plan) -> list[RowView]:
 
 
 def account_labels(usernames) -> dict[str, str]:
-    """Rôle de chaque compte Kobo : « Agent du partenaire B », « Suivi (sous-bureau du PAM) »…"""
+    """Rôle de chaque compte Kobo : « Agent du partenaire B », « Suivi (sous-bureau) »…"""
     from core.accounts import ROLE_LABELS
     from core.models import UserProfile
 

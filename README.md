@@ -136,6 +136,8 @@ Les propositions sont les bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Code sous licence MIT (fichier [LICENSE](LICENSE)). Chaque personne peut l'utiliser, le modifier et le redistribuer. Les photos des messages de sensibilisation gardent leur propre licence : voir [docs/CREDITS_PHOTOS.md](docs/CREDITS_PHOTOS.md).
 
+Les logos des partenaires (dossier `static/partenaires/`) appartiennent à leurs organisations et ne sont pas couverts par cette licence : voir [static/partenaires/SOURCES.md](static/partenaires/SOURCES.md).
+
 ## In English
 
 ConvergeFood is an open-source web application for monitoring farmer cooperatives and their commitment plans, built for the ConvergeFood programme (WFP and partners) in Cameroon. It offers a partner dashboard, an installable offline-capable phone space for each cooperative, two-way integration with KoboToolbox or WFP's MoDa, and pluggable modules (stocks, market prices, nutrition and SBCC, alerts). The interface is in French. It runs on Python and Django, with SQLite or PostgreSQL, and ships with Docker files and scripts for a small server.

@@ -38,7 +38,7 @@ SUPER_ADMIN_ACTIONS = (ALL, ADMINISTRATOR)
 ACCOUNT_STATES = {"desactiver": False, "reactiver": True}
 STAFF_GROUPS = (
     (perms.ADMIN, "Super administrateurs"),
-    (perms.SUIVI, "Sous-bureau du PAM"),
+    (perms.SUIVI, "Sous-bureau"),
     (perms.LECTEUR, "Agences et institutions"),
     (perms.AGENCY_ADMIN, "Administrateurs des agences"),
     (perms.AGENT, "Agents des partenaires"),

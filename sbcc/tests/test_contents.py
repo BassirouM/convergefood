@@ -214,5 +214,5 @@ class DemoContentTests(TestCase):
         self.client.force_login(user("suivi.maroua"))
         self.assertContains(self.client.get("/"), "1 contenu à valider")
         self.client.force_login(user("admin.fao"))
-        self.assertContains(self.client.get("/"), "attend la validation du PAM")
+        self.assertContains(self.client.get("/"), "attend la validation de la coordination")
         self.assertContains(self.client.get("/sbcc/contenus/"), waiting.get().title)

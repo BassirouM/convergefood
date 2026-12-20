@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Kobo : synchronisation et validation</h1>
-    <p class="sub">Kobo est la base de données du PAM. La plateforme y lit les soumissions et y renvoie les validations. Source : {{ mode_label }}.</p>
+    <p class="sub">Kobo est la base de données du programme. La plateforme y lit les soumissions et y renvoie les validations. Source : {{ mode_label }}.</p>
   </div>
   <div class="actions">
     <form method="post" action="{% url 'kobo:check' %}">{% csrf_token %}
@@ -61,11 +61,11 @@
     {% if can_validate %}<p><a class="btn secondary" href="{% url 'kobo:validation' %}">{% icon "verifie" %}Valider les visites</a></p>{% endif %}
   </section>
   <section class="card" aria-labelledby="t-main">
-    <h2 id="t-main">Le PAM garde la main sur ses données</h2>
+    <h2 id="t-main">Le programme garde la main sur ses données</h2>
     <ul class="plain-list">
       <li>Kobo reste la base de référence : la plateforme n'en garde qu'une copie de travail.</li>
       <li>Seuls les champs utiles sont copiés : ni géolocalisation, ni nom de personne.</li>
-      <li>L'accès passe par un jeton que le PAM peut retirer à tout moment.</li>
+      <li>L'accès passe par un jeton que le titulaire du compte Kobo peut retirer à tout moment.</li>
       <li>Toute la plateforme se reconstruit depuis Kobo : <code>python manage.py sync_kobo --reconstruire</code>.</li>
       <li>Chaque échange avec Kobo est inscrit dans le journal ci-dessous.</li>
     </ul>

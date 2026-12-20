@@ -38,7 +38,7 @@ class SentEmail:
 
 
 def _names(header) -> str:
-    """« Sous-bureau de Maroua (démo) » plutôt que l'adresse, quand le nom est connu."""
+    """« Sous-bureau de Maroua » plutôt que l'adresse, quand le nom est connu."""
     if header is None:
         return ""
     return ", ".join(address.display_name or address.addr_spec for address in header.addresses)

@@ -162,7 +162,7 @@ def propose(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
         raise UpdateError("Seul l'administrateur de la coopérative met sa fiche à jour.")
     with transaction.atomic():
         if pending_update(cooperative) is not None:
-            raise UpdateError("Une mise à jour attend déjà la confirmation du PAM.")
+            raise UpdateError("Une mise à jour attend déjà la confirmation de la coordination.")
         current = current_values(cooperative)
         changes = {}
         for field in FIELDS:
@@ -194,7 +194,7 @@ def _record_in_kobo(cooperative, by) -> None:
 def confirm(update: SheetUpdate, by) -> str:
     cooperative = update.cooperative
     if not perms.can_confirm_update(by, cooperative):
-        raise UpdateError("Seul le PAM confirme la fiche d'une coopérative.")
+        raise UpdateError("Seule la coordination confirme la fiche d'une coopérative.")
     with transaction.atomic():
         update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
         if update.status != SheetUpdate.PENDING:
@@ -212,13 +212,13 @@ def confirm(update: SheetUpdate, by) -> str:
         update.save()
         _record_in_kobo(cooperative, by)
     logger.info("Fiche de %s confirmée par %s.", cooperative.code, by.get_username())
-    return f"Fiche de la coopérative {cooperative.name} confirmée : le PAM la reçoit à jour."
+    return f"Fiche de la coopérative {cooperative.name} confirmée : elle part à jour dans Kobo."
 
 
 def send_back(update: SheetUpdate, by, remark: str) -> str:
     cooperative = update.cooperative
     if not perms.can_confirm_update(by, cooperative):
-        raise UpdateError("Seul le PAM répond à la mise à jour d'une coopérative.")
+        raise UpdateError("Seule la coordination répond à la mise à jour d'une coopérative.")
     remark = (remark or "").strip()
     if len(remark) < 3:
         raise UpdateError("Écrivez ce que la coopérative doit corriger.")

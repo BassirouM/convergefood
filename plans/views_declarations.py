@@ -44,7 +44,7 @@ def declare(request, code: str):
         except declarations.DeclarationError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, f"Déclaration envoyée{NBSP}: le PAM la vérifie avant qu'elle parte dans Kobo.")
+            messages.success(request, f"Déclaration envoyée{NBSP}: la coordination la vérifie avant qu'elle parte dans Kobo.")
             return redirect(page)
     return render(request, "plans/declarer.html", {
         "form": form, "commitment": commitment, "cooperative": cooperative, "back_url": page,

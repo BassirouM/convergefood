@@ -145,7 +145,7 @@ class StockTests(TestCase):
         response = self.client.get("/stocks/ESP/riz_blanc/fiche/")
         self.assertContains(response, "Fiche de stock")
         self.assertContains(response, "Responsable du magasin")
-        self.assertContains(response, "Visé par le PAM")
+        self.assertContains(response, "Visé par la coordination")
         self.assertContains(response, "data-print")
         response = self.client.get("/stocks/ESP/riz_blanc/fiche/?du=2027-04-01&au=2027-04-19")
         self.assertContains(response, "du 1er avril 2027 au 19 avril 2027")

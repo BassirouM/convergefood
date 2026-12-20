@@ -6,9 +6,9 @@
   <div>
     <h1>Contenus de conseil</h1>
     {% if reviewer %}
-    <p class="sub">Messages de sensibilisation et conseils agricoles, avec photo, message audio et vidéo. Les agences proposent, le PAM valide&nbsp;: rien n'arrive aux coopératives sans son accord. Ce que vous ajoutez vous-même est publié tout de suite.</p>
+    <p class="sub">Messages de sensibilisation et conseils agricoles, avec photo, message audio et vidéo. Les agences proposent, la coordination valide&nbsp;: rien n'arrive aux coopératives sans son accord. Ce que vous ajoutez vous-même est publié tout de suite.</p>
     {% else %}
-    <p class="sub">Proposez des messages de sensibilisation et des conseils agricoles, avec photo, message audio et vidéo. Le PAM relit chaque proposition avant que les coopératives la voient.</p>
+    <p class="sub">Proposez des messages de sensibilisation et des conseils agricoles, avec photo, message audio et vidéo. La coordination relit chaque proposition avant que les coopératives la voient.</p>
     {% endif %}
   </div>
   <div class="actions">
@@ -59,9 +59,9 @@
     <li class="upd-row content-row">
       <div class="upd-head"><b>{{ row.item.title }}</b><span class="acc-meta">{{ row.kind_label }}, {{ row.topic|lower }}, proposé le {{ row.item.proposed_at|date_fr:"court" }}</span></div>
       {% if row.item.review_status == "attente" %}
-      <p class="content-state attente">{% icon "horloge" %}En attente de la validation du PAM</p>
+      <p class="content-state attente">{% icon "horloge" %}En attente de la validation de la coordination</p>
       {% elif row.item.review_status == "renvoye" %}
-      <p class="content-state renvoye">{% icon "retour" %}Renvoyé par le PAM&nbsp;: «&nbsp;{{ row.item.review_note }}&nbsp;»</p>
+      <p class="content-state renvoye">{% icon "retour" %}Renvoyé par la coordination&nbsp;: «&nbsp;{{ row.item.review_note }}&nbsp;»</p>
       {% else %}
       <p class="content-state publie">{% icon "ok" %}Publié le {{ row.item.reviewed_at|date_fr:"court" }}&nbsp;: les coopératives le voient</p>
       {% endif %}

@@ -9,7 +9,7 @@ MODULE = ModuleSpec(
     "convergence", "Convergence",
     "Les interventions qui se rejoignent sur chaque coopérative, région par région, et la note de situation.",
     "partager", setting="convergence", order=15, urls="convergence.urls",
-    audience="Direction du PAM, agences, partenaires",
+    audience="Coordination, agences, partenaires",
     nav=(NavEntry("convergence", "Convergence", "partager", "convergence:accueil", order=25, group="suivi",
                   allowed="core.permissions.can_view_modules"),),
 )

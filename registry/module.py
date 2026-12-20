@@ -11,8 +11,8 @@ def can_open_record(user, cooperative) -> bool:
 MODULE = ModuleSpec(
     "registre", "Registre des coopératives",
     "Fiche de chaque coopérative (membres, femmes, jeunes, terres, magasin, assemblée générale) : "
-    "l'administrateur de la coopérative la met à jour, le PAM la confirme.",
-    "cooperative", setting="registre", order=80, urls="registry.urls", audience="Coopératives, agents des partenaires, PAM",
+    "l'administrateur de la coopérative la met à jour, la coordination la confirme.",
+    "cooperative", setting="registre", order=80, urls="registry.urls", audience="Coopératives, agents des partenaires, coordination",
     nav=(NavEntry("updates", "Mises à jour", "verifie", "registry:updates", order=80, group="verifier",
                   allowed="core.permissions.can_view_updates", badge="registry.services.pending_count"),),
     coop_tabs=(NavEntry("coop_home", "Coopérative", "cooperative", "registry:coop_home", order=10, prefixes=("/acces/",)),),

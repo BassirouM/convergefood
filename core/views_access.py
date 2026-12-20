@@ -101,7 +101,7 @@ def account_summary(profile) -> str:
         return f"Agence ou institution{agency}, en lecture seule."
     if profile.role == perms.AGENCY_ADMIN:
         return (f"Administrateur des contenus de l'agence {profile.get_organization_display()}, "
-                "publiés après validation du PAM.")
+                "publiés après validation de la coordination.")
     if profile.role == perms.AGENT:
         return "Agent de terrain, en consultation."
     return f"{profile.get_role_display()}."

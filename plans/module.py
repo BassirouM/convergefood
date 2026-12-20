@@ -5,7 +5,7 @@ from kobo.registry import KoboForm
 MODULE = ModuleSpec(
     "plans", "Plans d'engagement",
     "Engagements de chaque coopérative, visites de suivi, retards, tableau de bord et courriel du lundi.",
-    "plans", order=10, urls="plans.urls", audience="PAM, partenaires, coopératives, agences",
+    "plans", order=10, urls="plans.urls", audience="Coordination, partenaires, coopératives, agences",
     nav=(
         NavEntry("dashboard", "Tableau de bord", "tableau-de-bord", "plans:dashboard", order=20, for_cooperatives=True, group="suivi"),
         NavEntry("plans", "Coopératives", "cooperative", "plans:list", order=30, group="suivi",

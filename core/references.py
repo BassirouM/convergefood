@@ -3,7 +3,7 @@
 Ce ne sont pas des données de démonstration : la production en a besoin dès le premier jour. Chaque module
 actif les déclare (point d'extension `references`, qui renvoie des `Reference`). La commande
 `charger_referentiels`, ou le bouton de la page « Modules » pour le super administrateur, ajoute ce qui manque
-sans changer ce qui existe : un libellé corrigé par le PAM dans l'administration est gardé."""
+sans changer ce qui existe : un libellé corrigé par la coordination dans l'administration est gardé."""
 from __future__ import annotations
 
 import csv

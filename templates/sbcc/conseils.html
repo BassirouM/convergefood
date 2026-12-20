@@ -28,5 +28,5 @@
   <ul class="coop-links">{% for cooperative in cooperatives %}<li><a class="strong" href="{% url 'sbcc:cooperative' cooperative.code %}">{{ cooperative.name }}</a><span class="muted">{{ cooperative.commune }}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">Aucune coopérative de cette filière dans votre périmètre.</p>{% endif %}
 </section>
-<p class="note-sm">Conseils de démonstration, à valider par les services techniques. Les agences en proposent de nouveaux&nbsp;; le PAM les valide avant que les coopératives les voient.</p>
+<p class="note-sm">Les agences proposent les conseils&nbsp;; la coordination les valide avant que les coopératives les voient.</p>
 {% endblock %}

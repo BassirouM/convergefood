@@ -347,7 +347,7 @@ class SimulationAndPagesTests(TestCase):
         self.client.force_login(self.suivi)
         page = self.client.get("/synchronisation/")
         self.assertContains(page, "297 reçues, 297 nouvelles, 0 modifiée, 0 erreur")
-        self.assertContains(page, "Le PAM garde la main sur ses données")
+        self.assertContains(page, "Le programme garde la main sur ses données")
         response = self.client.post("/synchronisation/", follow=True)
         self.assertContains(response, "Synchronisation terminée.")
         self.assertContains(response, "297 reçues, 0 nouvelle, 0 modifiée, 0 erreur")

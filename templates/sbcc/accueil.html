@@ -51,5 +51,5 @@
 {% else %}
 <div class="card"><div class="empty">{% if filters.active %}<p>Aucune séance avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% else %}<p>Aucune séance enregistrée pour l'instant.</p>{% if can_add %}<p><a href="{% url 'sbcc:add' %}">Ajouter la première séance</a></p>{% endif %}{% endif %}</div></div>
 {% endif %}
-<p class="note-sm">Chaque séance est une soumission du formulaire Kobo «&nbsp;Séance SBCC&nbsp;», saisie sur le terrain dans KoboCollect ou, par le PAM, dans cette page.{% if DEMO_MODE %} Séances fictives de démonstration.{% endif %}</p>
+<p class="note-sm">Chaque séance est une soumission du formulaire Kobo «&nbsp;Séance SBCC&nbsp;», saisie sur le terrain dans KoboCollect ou, par la coordination, dans cette page.</p>
 {% endblock %}

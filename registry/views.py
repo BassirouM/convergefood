@@ -46,7 +46,7 @@ def sheet_edit(request):
     if cooperative is None or not perms.can_edit_sheet(request.user, cooperative):
         raise PermissionDenied("Seul l'administrateur de la coopérative met sa fiche à jour.")
     if services.pending_update(cooperative) is not None:
-        messages.warning(request, "Une mise à jour attend déjà la confirmation du PAM.")
+        messages.warning(request, "Une mise à jour attend déjà la confirmation de la coordination.")
         return redirect("registry:coop_home")
     form = SheetForm(request.POST or None, initial=services.current_values(cooperative))
     if request.method == "POST" and form.is_valid():
@@ -55,7 +55,7 @@ def sheet_edit(request):
         except services.UpdateError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Mise à jour envoyée au PAM. Elle compte dès qu'il la confirme.")
+            messages.success(request, "Mise à jour envoyée à la coordination. Elle compte dès sa confirmation.")
             return redirect("registry:coop_home")
     return render(request, "registry/fiche_modifier.html", {
         "form": form, "cooperative": cooperative, "partner_label": services.partner_label(cooperative),

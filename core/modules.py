@@ -265,7 +265,7 @@ def run_hooks(name: str, *args, **kwargs) -> list:
 @dataclass(frozen=True)
 class Todo:
     """Une chose qu'un compte a à faire, en tête de son accueil (point d'extension `todo(user)`).
-    `action` faux : une simple information (« 1 déclaration attend la vérification du PAM »)."""
+    `action` faux : une simple information (« 1 déclaration attend la vérification de la coordination »)."""
 
     text: str
     url: str

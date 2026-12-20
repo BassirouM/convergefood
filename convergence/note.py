@@ -1,7 +1,6 @@
 """La note de situation (Word) : l'essentiel du programme sur deux pages, calculé au moment du téléchargement."""
 from __future__ import annotations
 
-from django.conf import settings
 
 from convergence.services import Convergence
 from core import dates
@@ -42,8 +41,6 @@ def _essentials(view: Convergence, plans: DashboardData | None) -> list:
 def build_note(view: Convergence, plans: DashboardData | None) -> bytes:
     today = dates.today()
     subtitle = f"Programme ConvergeFood, situation au {date_fr(today)}."
-    if settings.DEMO_MODE:
-        subtitle += " Données fictives de démonstration."
     document = new_document("Note de situation", subtitle,
                             f"ConvergeFood. Note produite par l'application le {date_fr(today)}, "
                             "à partir des données du moment.")
@@ -51,7 +48,7 @@ def build_note(view: Convergence, plans: DashboardData | None) -> bytes:
     bullets(document, _essentials(view, plans))
 
     heading(document, "Par région")
-    table(document, ["Région", "Sous-bureau du PAM", "Coopératives", "Toutes les interventions", "Membres", "Femmes"],
+    table(document, ["Région", "Sous-bureau", "Coopératives", "Toutes les interventions", "Membres", "Femmes"],
           [(region.name, region.office or "—", len(region.rows), region.complete if region.rows else "—",
             nombre(region.members) if region.rows else "—",
             f"{region.women_pct} %" if region.rows else "—") for region in view.regions],

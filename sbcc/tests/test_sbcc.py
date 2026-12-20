@@ -111,7 +111,7 @@ class SbccTests(TestCase):
     def test_messages_page(self):
         self.client.force_login(user("coop.esp"))
         response = self.client.get("/sbcc/messages/")
-        self.assertContains(response, "Messages de démonstration, à valider par l'équipe nutrition")
+        self.assertNotContains(response, "Messages de démonstration")
         self.assertEqual(sum(len(group["messages"]) for group in response.context["groups"]), 12)
 
     def test_cooperative_advice_tab(self):
@@ -122,7 +122,7 @@ class SbccTests(TestCase):
         self.assertEqual({advice.sector for advice in response.context["advice"].now + response.context["advice"].later},
                          {"riz"})
         self.assertEqual(len(response.context["sessions"]), 2)
-        self.assertContains(response, "à valider par les services techniques")
+        self.assertNotContains(response, "de démonstration")
 
     def test_advice_follows_the_sector_and_the_month(self):
         espoir = Cooperative.objects.get(code="ESP")

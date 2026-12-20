@@ -84,16 +84,10 @@ class LoginPageTests(TestCase):
         self.assertNotContains(response, "à partir de Kobo")
 
     @override_settings(DEMO_MODE=True, DEMO_TODAY=date(2027, 4, 19))
-    def test_demo_banner_is_shown(self):
-        response = self.client.get("/connexion/")
-        self.assertContains(
-            response, "Démonstration : données fictives. Date simulée : lundi 19 avril 2027."
-        )
-
-    @override_settings(DEMO_MODE=False)
-    def test_demo_banner_hidden_outside_demo(self):
+    def test_no_demonstration_banner_even_in_demo_mode(self):
         response = self.client.get("/connexion/")
         self.assertNotContains(response, "Démonstration : données fictives")
+        self.assertNotContains(response, "Date simulée")
 
     def test_wrong_password_shows_french_error(self):
         get_user_model().objects.create_user("essai", password="Bon-mot-2027")

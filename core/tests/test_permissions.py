@@ -15,7 +15,7 @@ from plans.models import Cooperative
 PROFILES = ("admin", "suivi.maroua", "lecteur", "agence.fao", "admin.fao", "agent.b", "coop.esp", "membre.esp")
 
 # Les agents de terrain consultent seulement. Seul l'administrateur de la coopérative met à jour son plan et sa fiche ;
-# le PAM confirme. Les administrateurs d'agence gèrent les contenus, publiés après validation du PAM.
+# le PAM confirme. Les administrateurs d'agence gèrent les contenus, publiés après validation de la coordination.
 #                                       admin suivi lect. agence ag.adm agent coop membre
 MATRIX = {
     "/":                                (200, 200, 200, 200, 200, 200, 302, 302),
@@ -46,7 +46,7 @@ MATRIX = {
     # Espoir a déjà une mise à jour qui attend le PAM : son administrateur est renvoyé vers sa fiche (302).
     "/ma-cooperative/fiche/":           (403, 403, 403, 403, 403, 403, 302, 403),
     "/admin/":                          (200, 302, 302, 302, 302, 302, 302, 302),
-    # Stocks : tout le monde voit ; saisie par l'administrateur de la coopérative et par le PAM.
+    # Stocks : tout le monde voit ; saisie par l'administrateur de la coopérative et par la coordination.
     "/stocks/":                         (200, 200, 200, 200, 200, 200, 302, 302),
     "/stocks/ESP/":                     (200, 200, 200, 200, 200, 200, 302, 302),
     "/stocks/LUM/":                     (200, 200, 200, 200, 200, 200, 404, 404),
@@ -54,7 +54,7 @@ MATRIX = {
     "/stocks/ESP/entree/ajouter/":      (200, 200, 403, 403, 403, 403, 200, 403),
     "/stocks/ESP/riz_blanc/fiche/":     (200, 200, 200, 200, 200, 200, 200, 200),
     "/stocks/LUM/sorgho/fiche/":        (200, 200, 200, 200, 200, 200, 404, 404),
-    # Prix : tout le monde voit ; relevé et import par le PAM.
+    # Prix : tout le monde voit ; relevé et import par la coordination.
     "/prix/":                           (200, 200, 200, 200, 200, 200, 302, 302),
     "/prix/oignon/":                    (200, 200, 200, 200, 200, 200, 200, 200),
     "/prix/saisir/":                    (200, 200, 403, 403, 403, 403, 403, 403),
@@ -63,7 +63,7 @@ MATRIX = {
     "/alertes/":                        (200, 200, 200, 200, 200, 200, 302, 302),
     "/alertes/?niveau=haute":           (200, 200, 200, 200, 200, 200, 302, 302),
     "/ma-cooperative/alertes/":         (302, 302, 302, 302, 302, 302, 200, 200),
-    # Nutrition et conseils : séances ajoutées par le PAM ; une coopérative retrouve tout dans son onglet.
+    # Nutrition et conseils : séances ajoutées par la coordination ; une coopérative retrouve tout dans son onglet.
     "/sbcc/":                           (200, 200, 200, 200, 200, 200, 302, 302),
     "/sbcc/?format=xlsx":               (200, 200, 200, 200, 200, 200, 302, 302),
     "/sbcc/messages/":                  (200, 200, 200, 200, 200, 200, 200, 200),
@@ -183,13 +183,13 @@ class DemoResetTests(TestCase):
         original = Cooperative.objects.get(code="LUM").members
         Cooperative.objects.filter(code="LUM").update(members=original + 40)
         self.client.force_login(user("suivi.maroua"))
-        self.assertContains(self.client.get("/demo/reinitialiser/"), "Réinitialiser la démonstration")
+        self.assertContains(self.client.get("/demo/reinitialiser/"), "Réinitialiser les données")
         response = self.client.post("/demo/reinitialiser/")
         self.assertRedirects(response, "/", fetch_redirect_response=False)
         self.assertEqual(Cooperative.objects.get(code="LUM").members, original)
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)  # toujours connecté, avec le compte recréé
-        self.assertContains(response, "Démonstration réinitialisée")
+        self.assertContains(response, "Données réinitialisées")
 
     def test_reset_is_closed_to_other_profiles_and_outside_demo_mode(self):
         self.client.force_login(user("lecteur"))

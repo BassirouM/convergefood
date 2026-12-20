@@ -178,7 +178,7 @@ class PriceTests(TestCase):
     def test_pages_and_excel_export(self):
         self.client.force_login(user("lecteur"))
         response = self.client.get("/prix/")
-        self.assertContains(response, "Prix fictifs de démonstration.")
+        self.assertNotContains(response, "Prix fictifs de démonstration.")
         self.assertEqual(len(response.context["table"].flagged), 2)
         response = self.client.get("/prix/?marche=MAR&produit=oignon")
         self.assertEqual((len(response.context["table"].rows), len(response.context["table"].markets)), (1, 1))

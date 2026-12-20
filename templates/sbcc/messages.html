@@ -8,6 +8,6 @@
 <div class="page-head"><div><h1>Messages SBCC</h1><p class="sub">Les messages utilisés pendant les séances de sensibilisation, par thème, avec leur image à montrer pendant la causerie et leur message audio. Ils se cochent dans le formulaire Kobo «&nbsp;Séance SBCC&nbsp;».</p></div>
   <div class="actions">{% if can_propose %}<a class="btn" href="{% url 'sbcc:contents' %}">{% icon "message" %}Contenus de conseil</a>{% endif %}<button class="btn secondary" type="button" data-print>{% icon "imprimer" %}Imprimer les fiches</button></div></div>
 {% endif %}
-<p class="demo-note">{% icon "info" %}Messages de démonstration, à valider par l'équipe nutrition. Les photos, sous licence libre, servent d'illustration{% if can_edit %}&nbsp;: «&nbsp;Changer l'image&nbsp;» met à la place une image validée par l'équipe{% endif %}.</p>
+<p class="demo-note">{% icon "info" %}Les photos, sous licence libre, servent d'illustration{% if can_edit %}&nbsp;: «&nbsp;Changer l'image&nbsp;» met à la place une image validée par l'équipe{% endif %}.</p>
 {% include "sbcc/_messages.html" %}
 {% endblock %}

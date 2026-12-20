@@ -6,11 +6,7 @@
   <section class="auth-panel" aria-label="ConvergeFood">
     <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
     <p class="auth-lead auth-slogan">{% brand_slogan %}</p>
-    <dl class="auth-facts">
-      <div><dt>Régions et sous-bureaux du PAM</dt><dd>Extrême-Nord (Maroua), Adamaoua (Ngaoundéré), Est (Bertoua)</dd></div>
-      <div><dt>Agences</dt><dd>PAM (chef de file), FAO, ONUDI, UNEP, UNCDF</dd></div>
-      <div><dt>Données</dt><dd>Formulaires Kobo du PAM&nbsp;: le PAM garde la main sur les données.</dd></div>
-    </dl>
+    <p class="auth-regions"><span>Régions de mise en œuvre</span>{% programme_regions %}</p>
     {% parcel_field %}
   </section>
   <div class="auth-main">
@@ -53,5 +49,6 @@
     {% endif %}
     <p class="auth-foot"><a href="{% url 'core:about' %}">À propos et code source ouvert</a></p>
   </div>
+  {% partners_band %}
 </main>
 {% endblock %}

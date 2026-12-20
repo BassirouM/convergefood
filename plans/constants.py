@@ -1,4 +1,5 @@
 """Listes de référence (code → libellé), dans l'ordre d'affichage."""
+from core.programme import PROJECT_REGIONS  # les régions du programme et leur sous-bureau
 
 DOMAINS = {
     "pratiques": "Pratiques",
@@ -44,8 +45,6 @@ SECTORS = {
     "oeufs": "œufs",
 }
 
-# Régions où le projet ConvergeFood est mis en œuvre, et le sous-bureau du PAM qui suit chacune.
-PROJECT_REGIONS = {"Extrême-Nord": "Maroua", "Adamaoua": "Ngaoundéré", "Est": "Bertoua"}
 REGIONS = list(PROJECT_REGIONS)
 
 NEAR_DUE_DAYS = 14

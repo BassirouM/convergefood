@@ -84,7 +84,7 @@ def load() -> str:
             f"{count} séances dans le Kobo simulé.")
 
 
-# Une proposition de la FAO attend la validation du PAM : elle montre le circuit, sans changer les chiffres attendus.
+# Une proposition de la FAO attend la validation de la coordination : elle montre le circuit, sans changer les chiffres attendus.
 PENDING_ADVICE = {
     "sector": "riz", "months": "6,7", "title": "Semer des variétés à cycle court",
     "text": ("Quand les pluies arrivent tard, semez une variété de riz à cycle court (90 à 100 jours) : la récolte "
@@ -104,7 +104,7 @@ def finish() -> str:
         review_status=review.PENDING, organization="FAO", proposed_by=author,
         proposed_at=dates.at_time(dates.today() - timedelta(days=1), 10, 15),
     )
-    return "Contenus : 1 conseil de la FAO attend la validation du PAM."
+    return "Contenus : 1 conseil de la FAO attend la validation de la coordination."
 
 
 def checks(expected: dict) -> list:
@@ -115,7 +115,7 @@ def checks(expected: dict) -> list:
     stats = session_stats(SbccSession.objects.all())
     return [
         Check("Messages SBCC", exp["messages"], review.published(SbccMessage.objects.all()).count()),
-        Check("Contenus en attente de validation du PAM", 1,
+        Check("Contenus en attente de validation de la coordination", 1,
               CropAdvice.objects.filter(review_status=review.PENDING).count()
               + SbccMessage.objects.filter(review_status=review.PENDING).count()),
         Check("Séances SBCC (reçues de Kobo)", exp["seances"], stats.sessions),

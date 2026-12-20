@@ -67,7 +67,7 @@ def weekly_subject(at: date | datetime | None = None) -> str:
 
 
 def recipients() -> list[str]:
-    """Sous-bureau du PAM, agences du projet (UNEP, ONUDI, UNCDF, FAO) et MINADER : comptes actifs avec une adresse,
+    """Sous-bureau, agences du projet (UNEP, ONUDI, UNCDF, FAO) et MINADER : comptes actifs avec une adresse,
     sous la forme « "Nom" <adresse> »."""
     agencies = Q(profile__role__in=AGENCY_ROLES) & ~Q(profile__organization="")
     users = (get_user_model().objects.filter(is_active=True).filter(Q(profile__role=RECIPIENT_ROLE) | agencies)

@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% load fr ui %}
-{% block title %}Courriels de démonstration{% endblock %}
+{% block title %}Courriels{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Courriels de démonstration</h1>
+    <h1>Courriels</h1>
     <p class="sub">Aucun courriel réel ne part&nbsp;: {% if writes_files %}chaque courriel est écrit dans un fichier du dossier <code>instance/courriels/</code>{% else %}cette page montre seulement les fichiers du dossier <code>instance/courriels/</code>{% endif %}. Le courriel du lundi part chaque lundi à 7&nbsp;h&nbsp;00 vers les comptes du sous-bureau.</p>
   </div>
   {% if can_send %}
@@ -35,7 +35,7 @@
     {% else %}
     <div class="empty">
       <p>Aucun courriel dans <code>instance/courriels/</code>.</p>
-      <p>{% if can_send %}Envoyez le courriel de cette semaine avec «&nbsp;Envoyer maintenant&nbsp;».{% else %}Le courriel du lundi apparaîtra ici après la remise à zéro de la démonstration.{% endif %}</p>
+      <p>{% if can_send %}Envoyez le courriel de cette semaine avec «&nbsp;Envoyer maintenant&nbsp;».{% else %}Le courriel du lundi apparaîtra ici après la réinitialisation des données.{% endif %}</p>
     </div>
     {% endif %}
   </section>
