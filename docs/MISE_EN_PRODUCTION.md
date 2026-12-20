@@ -46,7 +46,7 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 ## Dans quel ordre
 
 1. Envoyer le dernier code sur GitHub, puis mettre le site à jour.
-2. Essayer la liaison avec un vrai Kobo, d'abord sur l'ordinateur.
+2. Essayer la liaison avec un vrai Kobo, d'abord sur l'ordinateur. Fait le 20 décembre 2026 : l'essai a réussi sur un compte gratuit de KoboToolbox.
 3. Passer le site en production : `--production` avec l'adresse du premier super administrateur.
 4. Lancer le contrôle de production (`python manage.py verifier_production`) : aucune ligne « À FAIRE » ne doit rester.
 5. Relier le site au vrai Kobo.

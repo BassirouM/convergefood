@@ -5,7 +5,7 @@ Chaque domaine de travail est un **module** branché sur ce socle. Les plans d'e
 d'autres, comme les stocks, les prix des marchés ou la nutrition (SBCC). Un nouveau module suit toujours la même
 recette ; il ne modifie pas les autres, ni le socle.
 
-Kobo reste au centre : les données d'un module arrivent par un formulaire Kobo du PAM, et toute saisie faite dans la
+Kobo reste au centre : les données d'un module arrivent par un formulaire Kobo du programme, et toute saisie faite dans la
 plateforme part d'abord dans Kobo. La copie locale peut être reconstruite à tout moment depuis Kobo.
 
 ## En bref
@@ -69,7 +69,7 @@ Exemple : le module prévu « Formations » (sessions, participants, sujets).
 
    MODULE = ModuleSpec(
        "formations", "Formations", "Sessions, participants (dont femmes et jeunes), sujets, attestations.",
-       "utilisateur", setting="formations", order=90, urls="formations.urls", audience="Partenaires, PAM",
+       "utilisateur", setting="formations", order=90, urls="formations.urls", audience="Partenaires, agences",
        nav=(NavEntry("formations", "Formations", "utilisateur", "formations:accueil", order=85,
                      allowed="core.permissions.can_view_modules"),),
        record_tabs=(NavEntry("formations", "Formations", "utilisateur", "formations:cooperative", order=45),),
@@ -122,7 +122,7 @@ Exemple : le module prévu « Formations » (sessions, participants, sujets).
    - `references()` renvoie des `core.references.Reference` (libellé, nombre d'éléments, fonction qui charge) : les
      listes dont les formulaires du module ont besoin dès le premier jour (articles, produits, marchés…).
      `python manage.py charger_referentiels` et le bouton de la page « Modules » ajoutent celles qui manquent, sans
-     toucher à ce que le PAM a corrigé ; tant qu'une liste est vide, le super administrateur le voit dans « À traiter ».
+     toucher à ce que le super administrateur a corrigé ; tant qu'une liste est vide, le super administrateur le voit dans « À traiter ».
    - `coop_actions(user, cooperative)` renvoie des `core.modules.Action` (libellé, adresse, icône, rang) : les
      formulaires que le module propose à la coopérative, en gros boutons dans « Saisir » sur son accueil.
    - `demo_reset()`, `demo_load()`, `demo_finish()` et `demo_checks(expected)` : données fictives écrites dans le
@@ -166,9 +166,9 @@ toucher aux autres. Le suivi des plans et la liaison Kobo restent toujours actif
 
 | Module | Ce qu'il fera | Pour qui |
 |---|---|---|
-| Ventes groupées et contrats d'achat | Offres groupées, contrats avec les acheteurs, livraisons et paiements, dont les achats pour les cantines scolaires | Coopératives, acheteurs, PAM |
+| Ventes groupées et contrats d'achat | Offres groupées, contrats avec les acheteurs, livraisons et paiements, dont les achats pour les cantines scolaires | Coopératives, acheteurs, agences |
 | Intrants et équipements | Semences, engrais, bâches et sacs distribués ; suivi de leur utilisation | MINADER, partenaires |
-| Formations | Sessions, participants (dont femmes et jeunes), sujets, attestations | Partenaires, PAM |
+| Formations | Sessions, participants (dont femmes et jeunes), sujets, attestations | Partenaires, agences |
 | Finances de la coopérative | Caisse, cotisations, épargne et crédit ; état simple pour l'assemblée générale | Coopératives, bailleurs |
-| Récoltes et pertes après récolte | Volumes récoltés, séchage, pertes au stockage | MINADER, PAM |
+| Récoltes et pertes après récolte | Volumes récoltés, séchage, pertes au stockage | MINADER, agences |
 | Carte des coopératives et des magasins | Localisation des coopératives, des magasins et des marchés | Tous les profils |

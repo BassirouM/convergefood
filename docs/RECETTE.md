@@ -33,7 +33,7 @@ L'application répond ensuite sur http://127.0.0.1:8010/. L'identifiant et le mo
 |---|---|---|
 | Super administrateur (premier compte) | Connexion ; accueil à la vraie date ; listes de référence chargées ; import du classeur des plans (16 coopératives, 128 engagements) ; création de comptes avec code de premier accès ; liaison Kobo (test de connexion, synchronisation) ; courriel du lundi | Conforme |
 | Administrateur de coopérative | Premier accès par code ; rappel « Complétez la fiche » ; mise à jour de la fiche envoyée à l'agent ; entrée de stock de 2 500 kg de riz paddy ; déclaration d'avancement avec photo ; document de la coopérative ; acceptation de la demande d'un membre | Conforme après corrections |
-| Agent du partenaire | Premier accès par code ; « À traiter » ; confirmation de la fiche, qui revient à la coopérative et au PAM | Conforme |
+| Agent du partenaire | Premier accès par code ; « À traiter » ; confirmation de la fiche, qui revient à la coopérative et à la coordination | Conforme |
 | Agence (lecture seule) | Premier accès ; tableau de bord ; téléchargement Excel ; pages qui modifient refusées (code 403) | Conforme |
 | Membre de coopérative | Demande d'accès ; page d'attente ; accès donné par l'administrateur de la coopérative | Conforme |
 | Visiteur non connecté | Page introuvable en français ; photo protégée renvoyée vers la connexion ; page de santé | Conforme |
@@ -63,7 +63,7 @@ Choix gardé (F6) : sous une déclaration d'avancement, l'application montre l'
 
 ## Ce qui n'a pas été essayé
 
-- Un vrai serveur Kobo : il faut le compte de test que le PAM doit créer. MoDa : il faut un accès du PAM.
+- Un vrai serveur Kobo : il faut le compte de test que le responsable doit créer. MoDa : il faut un accès à MoDa.
 - L'envoi réel de courriels : en recette, ils sont écrits dans des fichiers.
 - HTTPS avec un vrai nom de domaine : les réglages sont vérifiés par le contrôle de Django, pas en conditions réelles.
 - Un vrai téléphone en 3G sur le terrain : le poids et le temps des pages ont été mesurés sur un réseau 3G simulé pendant la refonte (`outils/mesurer_3g.py`), pas refaits ici.
@@ -73,7 +73,7 @@ Choix gardé (F6) : sous une déclaration d'avancement, l'application montre l'
 
 À refaire sur le serveur du pilote, avec les vrais comptes. Chaque ligne dit ce qu'on fait et ce qu'on doit voir.
 
-**Super administrateur (PAM)**
+**Super administrateur (coordination du programme)**
 - [ ] Ouvrir l'accueil : la date du jour est la vraie date.
 - [ ] Page « Modules » : les listes de référence ont toutes des éléments.
 - [ ] Importer le classeur des plans : le contrôle annonce les coopératives et les engagements, puis l'import les enregistre.

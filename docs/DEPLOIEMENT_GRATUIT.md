@@ -132,12 +132,12 @@ python3.13 ~/convergefood/deploy/pythonanywhere.py
 
 La première range la clé dans les réglages du site, sans l'afficher. La deuxième crée ou retrouve les formulaires, fait l'essai et range leurs identifiants. La troisième recharge le site, qui parle alors au vrai Kobo.
 
-Ce parcours est écrit et testé avec de fausses commandes. Il n'a pas encore tourné contre un vrai compte Kobo.
+Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vrai compte Kobo gratuit : quatre formulaires créés et déployés, puis, pour chacun, une soumission d'essai envoyée, relue, envoyée en double sans doublon, validée et supprimée (avec sa photo pour le suivi d'un engagement). Les trois commandes du site en ligne n'ont pas encore tourné sur un vrai compte.
 
 ### Les limites du compte gratuit
 
 - **Un clic par mois** : dans l'onglet « Web », le bouton « Run until … from today » prolonge le site. Sans ce clic, le site s'arrête au bout d'un mois.
-- **Pas de liaison avec MoDa** : un compte gratuit n'appelle que les sites d'une liste tenue par PythonAnywhere. `kf.kobotoolbox.org`, `eu.kobotoolbox.org` et `api.ona.io` y sont (liste lue le 20 décembre 2026) ; les serveurs du PAM n'y sont pas. PythonAnywhere accepte les demandes d'ajout pour les API publiques.
+- **Pas de liaison avec MoDa** : un compte gratuit n'appelle que les sites d'une liste tenue par PythonAnywhere. `kf.kobotoolbox.org`, `eu.kobotoolbox.org` et `api.ona.io` y sont (liste lue le 20 décembre 2026) ; les serveurs de MoDa n'y sont pas. PythonAnywhere accepte les demandes d'ajout pour les API publiques.
 - **Pas de tâche planifiée** : aucune sauvegarde automatique, pas de synchronisation de nuit, pas de courriel du lundi automatique. Tout se lance à la main.
 - **Sauvegarde à la main** : après chaque journée de saisie, le super administrateur ouvre son menu, « Sauvegarde », puis « Télécharger une sauvegarde ». L'archive contient la base et les fichiers envoyés, sans les sessions ouvertes. Elle se garde hors du site, en lieu sûr. La même chose depuis la console : `cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py sauvegarder --dossier ~/sauvegardes`.
 - **Envoi de courriels** : pas essayé sur le compte gratuit. Sans serveur d'envoi, les administrateurs donnent les codes de mot de passe de vive voix, depuis « Membres et accès ».

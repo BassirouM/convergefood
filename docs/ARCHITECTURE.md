@@ -9,11 +9,11 @@
 Le schéma et le dossier Word pour la direction (`docs/ARCHITECTURE.docx`) se refont avec `outils/documenter_architecture.py`.
 
 - **Une application web Django** (Python). Une seule base de données : SQLite en démonstration, PostgreSQL en production (réglage `DATABASE_URL`). Le serveur waitress sert les pages, WhiteNoise sert les fichiers statiques.
-- **Kobo au centre.** Le Kobo ou le MoDa du PAM reste la base de référence. La plateforme lit les soumissions et ne garde que les champs utiles. Les validations du sous-bureau repartent dans Kobo, et les saisies faites dans la plateforme partent d'abord dans Kobo.
-- **Une seule installation pour tous les profils** : le PAM (chef de file et super administrateur), le sous-bureau de Maroua, les agences (UNEP, ONUDI, UNCDF, FAO), avec ou sans compte administrateur, les partenaires et les coopératives (administrateur et membres). Chacun ne voit que son périmètre.
+- **Kobo au centre.** Le serveur Kobo du programme (KoboToolbox, ou MoDa du PAM) reste la base de référence. La plateforme lit les soumissions et ne garde que les champs utiles. Les validations du sous-bureau repartent dans Kobo, et les saisies faites dans la plateforme partent d'abord dans Kobo.
+- **Une seule installation pour tous les profils** : la coordination du programme (super administrateur), les sous-bureaux, les agences et les institutions (FAO, MINADER, ONUDI, PAM, UNCDF, UNEP), avec ou sans compte administrateur, les partenaires et les coopératives (administrateur et membres). Chacun ne voit que son périmètre.
 - **Installable sur téléphone** (application web progressive). Les pages déjà ouvertes restent consultables sans réseau.
 - **Modulaire.** Les plans d'engagement sont un module parmi d'autres : stocks, prix, nutrition et SBCC (avec les photos, sons et vidéos proposés par les agences), registre des coopératives, alertes, convergence des agences.
-- **Le PAM valide tout** : fiches des coopératives, déclarations d'avancement, visites reçues de Kobo et contenus proposés par les agences.
+- **La coordination du programme valide tout** : fiches des coopératives, déclarations d'avancement, visites reçues de Kobo et contenus proposés par les agences.
 - **Code ouvert** sous licence MIT, téléchargeable depuis la page « À propos et code source ».
 
 ## Technologies
@@ -39,10 +39,10 @@ Dépendances : `requirements.txt` (neuf paquets, tous sur PyPI).
 | `core/` | Comptes, profils et droits (`permissions.py`), socle des modules (`modules.py`), filtres, exports Excel, application installable, démonstration, page « Partager », archive du code source. |
 | `plans/` | Plans d'engagement, engagements, visites, tableau de bord, import des plans depuis Excel. |
 | `kobo/` | Lien avec Kobo : lecture, réception en direct, écriture, journal des échanges et Kobo simulé. |
-| `registry/` | Registre des coopératives : fiche, mises à jour confirmées par le PAM, documents. |
+| `registry/` | Registre des coopératives : fiche, mises à jour confirmées par la coordination, documents. |
 | `stock/` | Stocks des magasins : mouvements, soldes, fiche de stock imprimable. |
 | `prices/` | Prix des marchés : relevés, variations, courbes sur 12 semaines. |
-| `sbcc/` | Nutrition et SBCC : séances, messages illustrés, conseils par filière ; photos, sons et vidéos proposés par les agences et publiés après validation du PAM. |
+| `sbcc/` | Nutrition et SBCC : séances, messages illustrés, conseils par filière ; photos, sons et vidéos proposés par les agences et publiés après validation de la coordination. |
 | `convergence/` | Vue de direction : ce que chaque coopérative reçoit, module par module (point d'extension `coverage`), priorités et note de situation en Word. |
 | `alerts/` | Alertes calculées : retards, échéances proches, visites manquantes, stocks bas, fortes variations de prix. |
 | `digest/` | Courriel du lundi. |
@@ -100,7 +100,7 @@ Chaque échange (lecture, réception, écriture, test de connexion) est inscrit 
 
 ### Du Kobo simulé au vrai Kobo
 
-En démonstration (`KOBO_MODE=mock`), un Kobo simulé répond aux mêmes adresses que le vrai serveur, sous `/kobo-mock/`, dans les deux dialectes. Le vrai Kobo et le Kobo simulé ont la même interface dans le code. Pour passer au serveur du PAM, seuls les réglages du fichier `.env` changent :
+En démonstration (`KOBO_MODE=mock`), un Kobo simulé répond aux mêmes adresses que le vrai serveur, sous `/kobo-mock/`, dans les deux dialectes. Le vrai Kobo et le Kobo simulé ont la même interface dans le code. Pour passer au vrai serveur, seuls les réglages du fichier `.env` changent :
 
 ```
 KOBO_MODE=live
@@ -133,11 +133,11 @@ Pour MoDa : `KOBO_API=ona`, l'adresse de MoDa dans `KOBO_URL`, et le numéro de
 
 | Profil | Ce qu'il voit | Ce qu'il fait |
 |---|---|---|
-| Super administrateur (PAM, chef de file) | Tout | Tout, dont la création, la désactivation et la réactivation des comptes (« Comptes et accès »), la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, la validation des fiches, des déclarations et des contenus, et l'administration Django. |
-| Suivi (sous-bureau du PAM) | Tout | Importer les plans, synchroniser Kobo, valider les visites, confirmer les fiches et les déclarations, valider les contenus des agences, saisir stocks, prix et séances, partager le lien. |
-| Administrateur d'agence (FAO, ONUDI, UNEP, UNCDF) | Comme une agence | Proposer des messages, des conseils, des photos, des sons et des vidéos : ils sont publiés après validation du PAM. |
+| Super administrateur (coordination du programme) | Tout | Tout, dont la création, la désactivation et la réactivation des comptes (« Comptes et accès »), la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, la validation des fiches, des déclarations et des contenus, et l'administration Django. |
+| Suivi (sous-bureau) | Tout | Importer les plans, synchroniser Kobo, valider les visites, confirmer les fiches et les déclarations, valider les contenus des agences, saisir stocks, prix et séances, partager le lien. |
+| Administrateur d'agence (FAO, MINADER, ONUDI, PAM, UNCDF, UNEP) | Comme une agence | Proposer des messages, des conseils, des photos, des sons et des vidéos : ils sont publiés après validation de la coordination. |
 | Agence ou institution (UNEP, ONUDI, UNCDF, FAO, MINADER, bailleurs) | Tableaux de bord, plans, alertes, stocks, prix, SBCC | Filtrer, télécharger en Excel, recevoir le courriel du lundi. Aucune modification. |
-| Agent du partenaire | Tout, en lecture | Consulter. Les visites se saisissent dans KoboCollect, puis le PAM les valide. |
+| Agent du partenaire | Tout, en lecture | Consulter. Les visites se saisissent dans KoboCollect, puis la coordination les valide. |
 | Administrateur de la coopérative | Sa coopérative | Seul à mettre à jour la fiche, les documents et le plan d'engagement (déclarations d'avancement) ; saisir les stocks ; ajouter des membres, leur donner l'accès et leur donner un code (premier accès, mot de passe oublié). Un seul par coopérative. |
 | Membre de la coopérative | Sa coopérative, en lecture seule | Consulter. L'accès est donné, ou le compte ajouté, par l'administrateur de la coopérative ou par le super administrateur. |
 
@@ -160,7 +160,7 @@ Pour MoDa : `KOBO_API=ona`, l'adresse de MoDa dans `KOBO_URL`, et le numéro de
 - **Codes à usage unique** : six chiffres tirés au hasard ; la base n'en garde qu'une empreinte liée à la clé secrète. Un seul code vivant par compte, qui ne sert qu'une fois : 7 jours quand un administrateur le donne (page jamais gardée par le navigateur), 1 heure par courriel. Cinq essais ratés l'annulent ; un appareil qui tape 20 codes faux attend une heure ; un compte reçoit au plus 3 courriels de code par heure. La page « Recevoir un code par courriel » répond la même chose que le compte existe ou non. Par le lien public, un compte d'administration ne s'ouvre pas avec un code.
 - **Journal des accès** (`core/audit.py`) : une ligne par événement, jamais modifiée (accès demandé, donné, refusé ou retiré ; administrateur nommé ; compte créé, désactivé ou réactivé ; code donné, envoyé ou utilisé ; mot de passe changé). Les identifiants y sont recopiés, aucun code n'y est écrit. Le super administrateur lit tout, l'administrateur d'une coopérative ce qui concerne la sienne ; l'administration Django le montre en lecture seule.
 - **Durée de session selon le profil** : un mois sur le terrain (coopérative, membre, agent), pour ne pas retaper le mot de passe à chaque passage de réseau ; 8 heures au bureau. Un compte désactivé perd aussitôt sa session.
-- **Déclaration d'avancement** (`plans/declarations.py`) : l'administrateur de la coopérative déclare où en est un engagement (état, valeur, photo, mot) ; le PAM confirme ou renvoie avec une remarque. Confirmée, la déclaration part dans Kobo par `kobo.entries.send_entry` sous un numéro unique fixé d'avance, puis revient dans le plan comme une visite. Kobo reste la source des chiffres du plan.
+- **Déclaration d'avancement** (`plans/declarations.py`) : l'administrateur de la coopérative déclare où en est un engagement (état, valeur, photo, mot) ; la coordination confirme ou renvoie avec une remarque. Confirmée, la déclaration part dans Kobo par `kobo.entries.send_entry` sous un numéro unique fixé d'avance, puis revient dans le plan comme une visite. Kobo reste la source des chiffres du plan.
 - **Envoi unique** (`core/once.py`) : chaque formulaire qui enregistre porte un numéro d'envoi tiré à l'affichage ; un envoi reçu deux fois (double appui, renvoi après une coupure du réseau) n'est enregistré qu'une fois. Le navigateur bloque le second appui et réduit les photos avant l'envoi (`static/js/app.js`).
 - **Boîte d'envoi hors ligne** (`static/js/sw.js`) : un envoi qui ne passe pas faute de réseau est gardé sur le téléphone, puis part à la prochaine ouverture d'une page avec du réseau, sous le même compte seulement ; le numéro d'envoi évite tout doublon.
 - **Mises à jour silencieuses** (`static/js/sw.js`, `static/js/app.js`) : la nouvelle version s'installe seule, sans bandeau ni rechargement, dès que le réseau revient ou que l'application revient à l'écran (au plus toutes les 30 minutes). Le cache des pages gardées ne dépend pas de la version : une mise à jour ne l'efface pas. Les fichiers de la version précédente restent (deux versions au plus). `/sw.js` porte une empreinte (ETag) : réponse 304 quand rien n'a changé. Testé dans un vrai navigateur (`core/tests/test_update_browser.py`).
@@ -176,7 +176,7 @@ Pour MoDa : `KOBO_API=ona`, l'adresse de MoDa dans `KOBO_URL`, et le numéro de
 
 ## Confidentialité
 
-- Kobo reste la base de référence. La plateforme n'en garde que les champs utiles, et le PAM peut refaire ou effacer la copie locale à tout moment.
+- Kobo reste la base de référence. La plateforme n'en garde que les champs utiles, et le super administrateur peut refaire ou effacer la copie locale à tout moment.
 - Chaque profil ne voit que son périmètre. Les agences et les membres des coopératives sont en lecture seule.
 - L'application ne fait aucune requête Internet en dehors de Kobo et, une fois configuré, du serveur de courriel. Police, icônes, photos et graphiques sont servis par l'application elle-même.
 - Les données de démonstration sont fictives et ne contiennent aucun nom de personne : seulement des rôles (Présidence, Trésorerie, Agent du partenaire B).
@@ -195,7 +195,7 @@ Cette version n'a pas d'interface de programmation publique en lecture : les ag
 
 ## Tests et contrôles
 
-- `python manage.py test` : 805 tests automatiques (droits de 8 profils page par page, calculs, import, synchronisation, réception Kobo, stocks, prix, contenus, convergence, réglages de sécurité, documents).
+- `python manage.py test` : 1 105 tests automatiques (droits de 8 profils page par page, calculs, import, synchronisation, réception Kobo, stocks, prix, contenus, convergence, réglages de sécurité, documents).
 - `python manage.py verifier_demo` : compare chaque chiffre de la démonstration à `demo/attendus_demo.json`, y compris le scénario du jury, joué puis annulé.
 - `outils/verifier_mise_en_page.py` : ouvre 65 pages à 8 largeurs, de 320 à 1 440 points, et signale ce qui déborde.
 - `outils/captures.py` : capture les pages principales sur ordinateur et sur téléphone. Il signale une page qui ne répond pas, qui déborde, qui écrit une erreur ou dont un texte manque de contraste (norme WCAG AA, menus ouverts).
@@ -214,7 +214,7 @@ Cette version n'a pas d'interface de programmation publique en lecture : les ag
 
 ## Limites connues
 
-- **Base de données** : SQLite convient à la démonstration et à un essai sur un seul serveur. La production utilise PostgreSQL : essayé ici sur PostgreSQL 16 embarqué, pas encore sur le serveur du PAM.
+- **Base de données** : SQLite convient à la démonstration et à un essai sur un seul serveur. La production utilise PostgreSQL : essayé ici sur PostgreSQL 16 embarqué, pas encore sur le serveur d'une organisation.
 - **Fichiers de déploiement** (`deploy/` : Docker, Caddy, service Linux) : écrits, mais pas exécutés sur l'ordinateur de démonstration. L'équipe informatique les valide sur son serveur.
 - **Vrai Kobo ou MoDa** : la liaison parle les deux dialectes (KoboToolbox et Ona), mais elle n'a été essayée qu'avec le serveur simulé livré avec l'application. Aucun compte réel n'était autorisé pour cette version. Ce qui reste à confirmer au premier essai réel est listé dans `docs/DEPLOIEMENT.md` (« Relier Kobo ou MoDa »).
 - **Courriels** : en démonstration, ils sont écrits dans `instance/courriels/`. Les réglages SMTP sont prêts (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`).

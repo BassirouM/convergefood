@@ -9,7 +9,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 
 from core.models import UserProfile
-from plans.importer import apply_plan_workbook, check_plan_workbook
+from plans.constants import DOMAINS, REGIONS, SECTORS
+from plans.importer import apply_plan_workbook, check_plan_workbook, template_workbook
+from plans.reference import MARKETS
 from plans.models import Commitment, Cooperative, Plan
 
 DEMO_FILE = settings.DEMO_DATA_DIR / "plans_engagement_demo.xlsx"
@@ -163,3 +165,83 @@ class ImportPageTests(TestCase):
         workbook = openpyxl.load_workbook(BytesIO(response.content))
         self.assertEqual(workbook["Engagements"].cell(1, 8).value, "echeance")
         self.assertEqual(workbook["Cooperatives"].max_row, 2)
+
+
+def filled_template(**changes):
+    """Le modèle une fois rempli : la ligne d'exemple de chaque feuille remplacée par une vraie ligne."""
+    workbook = template_workbook()
+    coops, commitments = workbook["Cooperatives"], workbook["Engagements"]
+    values = {"nom": "Coopérative de Yagoua", **changes}
+    for name, value in values.items():
+        coops.cell(2, column(coops, name)).value = value
+    commitments.cell(2, column(commitments, "engagement")).value = "Livrer 8 t de riz paddy au magasin"
+    return workbook
+
+
+class RealDataGuardsTests(TestCase):
+    """Garde-fous pour de vraies données : la ligne d'exemple du modèle n'entre pas dans la base, et une région
+    s'écrit toujours comme le programme l'écrit."""
+
+    def test_the_example_rows_left_in_the_template_are_refused(self):
+        result = apply_plan_workbook(as_file(template_workbook()))
+
+        self.assertFalse(result.ok)
+        self.assertEqual(len(result.errors), 2, result.errors)
+        self.assertTrue(result.errors[0].startswith("Coopératives, ligne 2"), result.errors)
+        self.assertTrue(result.errors[1].startswith("Ligne 2"), result.errors)
+        for error in result.errors:
+            self.assertIn("ligne d'exemple du modèle", error)
+        self.assertEqual(Cooperative.objects.count(), 0)
+
+    def test_the_template_is_accepted_once_its_example_rows_are_replaced(self):
+        result = apply_plan_workbook(as_file(filled_template()))
+
+        self.assertTrue(result.ok, result.errors)
+        self.assertEqual(Cooperative.objects.get().name, "Coopérative de Yagoua")
+        self.assertEqual(Commitment.objects.get().text, "Livrer 8 t de riz paddy au magasin")
+
+    def test_a_region_is_stored_as_the_programme_writes_it(self):
+        for typed, stored in (("extreme nord", "Extrême-Nord"), ("EXTRÊME-NORD", "Extrême-Nord"),
+                              (" adamaoua ", "Adamaoua"), ("EST", "Est")):
+            with self.subTest(typed=typed):
+                result = apply_plan_workbook(as_file(filled_template(region=typed)))
+
+                self.assertTrue(result.ok, result.errors)
+                self.assertEqual(Cooperative.objects.get().region, stored)
+
+    def test_a_region_outside_the_programme_is_reported_and_nothing_is_written(self):
+        result = apply_plan_workbook(as_file(filled_template(region="Nord")))
+
+        self.assertFalse(result.ok)
+        self.assertEqual(len(result.errors), 1, result.errors)
+        self.assertIn("région inconnue", result.errors[0])
+        self.assertIn("Extrême-Nord, Adamaoua ou Est", result.errors[0])
+        self.assertEqual(Cooperative.objects.count(), 0)
+
+
+class TemplateTests(TestCase):
+    """Le modèle à remplir dit ce qu'un vrai fichier demande, et propose une liste là où le choix est fermé."""
+
+    def setUp(self):
+        self.workbook = openpyxl.load_workbook(as_file(template_workbook()))
+        self.notes = "\n".join(str(row[0].value or "") for row in self.workbook["Lisez-moi"].iter_rows())
+
+    def lists(self, sheet) -> dict:
+        return {str(rule.sqref): rule.formula1.strip('"').split(",") for rule in sheet.data_validations.dataValidation}
+
+    def test_the_notes_say_to_replace_the_example_rows(self):
+        self.assertIn("est un exemple", self.notes)
+        self.assertIn("remplacez-la", self.notes)
+
+    def test_the_notes_name_the_regions_and_the_market_codes(self):
+        for expected in (*REGIONS, *MARKETS):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, self.notes)
+
+    def test_the_notes_no_longer_name_the_partners_of_the_demonstration(self):
+        self.assertNotIn("Partenaire B", self.notes)
+        self.assertIn("code court", self.notes)
+
+    def test_closed_columns_offer_a_list(self):
+        self.assertEqual(self.lists(self.workbook["Cooperatives"]), {"C2:C501": list(REGIONS), "F2:F501": list(SECTORS)})
+        self.assertEqual(self.lists(self.workbook["Engagements"]), {"C2:C501": list(DOMAINS)})

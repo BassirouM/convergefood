@@ -47,7 +47,7 @@
 - Cliquer sur « Enregistrer le formulaire ». La page confirme : « Soumission enregistrée dans Kobo (simulé) ».
 - Cliquer sur « Synchroniser maintenant ».
 - Ouvrir « Tableau de bord » : 43 %, 5 engagements en retard dans 4 coopératives. Espoir passe à 50 %.
-- À dire : « Kobo reste la base de données du PAM. Les visites se saisissent dans KoboCollect, même sans réseau. La plateforme lit Kobo, et la validation du sous-bureau repart dans Kobo. »
+- À dire : « Kobo reste la base de référence du programme. Les visites se saisissent dans KoboCollect, même sans réseau. La plateforme lit Kobo, et la validation du sous-bureau repart dans Kobo. »
 
 ### 2:45 à 3:45 : alertes, stock, prix, sensibilisation
 
@@ -62,16 +62,16 @@
 ### 3:45 à 4:30 : le téléphone de la coopérative
 
 - Montrer le téléphone : l'application installée, ouverte avec le compte `coop.esp`.
-- L'accueil commence par « À faire » (la demande d'accès d'un membre, l'engagement en retard à déclarer, ce qui attend le PAM), puis « Saisir » : de gros boutons pour déclarer l'avancement, noter une entrée ou une sortie de stock, ajouter un document.
+- L'accueil commence par « À faire » (la demande d'accès d'un membre, l'engagement en retard à déclarer, ce qui attend la coordination), puis « Saisir » : de gros boutons pour déclarer l'avancement, noter une entrée ou une sortie de stock, ajouter un document.
 - Toucher « Mon plan » : une case par engagement, comme des parcelles côte à côte.
 - Passer le téléphone en mode avion, puis rouvrir « Mon plan ». La page s'affiche avec « Hors ligne : données du … ».
-- À dire : « Les membres consultent, seul l'administrateur de la coopérative modifie ses informations, et le PAM confirme. »
+- À dire : « Les membres consultent, seul l'administrateur de la coopérative modifie ses informations, et la coordination confirme. »
 
 ### 4:30 à 5:00 : le courriel du lundi et la conclusion
 
 - Menu du compte, « Courriels de démonstration » : le courriel du lundi 19 avril à 7 h 00, objet « Engagements en retard : 6 dans 5 coopératives ».
 - Cliquer sur « Envoyer maintenant » : le nouveau courriel dit « Engagements en retard : 5 dans 4 coopératives ».
-- À dire : « Le code est ouvert, sous licence MIT. L'équipe informatique du PAM peut l'héberger et le relier au vrai Kobo. »
+- À dire : « Le code est ouvert, sous licence MIT. L'équipe informatique d'une organisation du programme peut l'héberger et le relier au vrai Kobo. »
 
 ## Après la présentation
 

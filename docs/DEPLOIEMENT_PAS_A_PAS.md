@@ -26,8 +26,8 @@ Pour une démonstration en ligne sans rien payer, commencez par `DEPLOIEMENT_GRA
 
 | Rôle | Qui | Ce qu'il fait |
 |---|---|---|
-| Responsable du projet | le PAM, sous-bureau de Maroua | choisit et paie l'hébergement, crée les comptes, valide chaque étape |
-| Informatique | l'équipe informatique du PAM, ou la personne qui tient le serveur | prépare le serveur, installe, sauvegarde, surveille |
+| Responsable du projet | la coordination du programme | choisit et paie l'hébergement, crée les comptes, valide chaque étape |
+| Informatique | l'équipe informatique de l'organisation qui héberge, ou la personne qui tient le serveur | prépare le serveur, installe, sauvegarde, surveille |
 | Suivi | le responsable du suivi et de l'évaluation | relie Kobo ou MoDa, charge les plans d'engagement |
 | Développeur | la personne qui tient le code | prépare les réglages, corrige, publie les mises à jour |
 
@@ -39,10 +39,10 @@ Aucun mot de passe ne circule par courriel ou par message : chacun tape les sie
 |---|---|---|
 | Serveur | un serveur privé virtuel (VPS) Linux : 2 processeurs, 4 Go de mémoire, 40 Go de disque | environ 4,50 à 6 € par mois hors taxes (3 000 à 3 900 FCFA) |
 | Sauvegarde du serveur | l'option de sauvegarde automatique de l'hébergeur : une copie de tout le disque chaque jour | environ 1 à 2 € par mois |
-| Adresse du site | un sous-domaine donné par l'informatique du PAM, ou un nom de domaine acheté | 0 à 20 € par an |
+| Adresse du site | un sous-domaine donné par l'informatique de l'organisation qui héberge, ou un nom de domaine acheté | 0 à 20 € par an |
 | Certificat HTTPS | Let's Encrypt, demandé tout seul par Caddy | gratuit |
 | Kobo | KoboToolbox, plan Community, gratuit pour les agences des Nations unies (5 000 soumissions par mois, 1 Go de fichiers), ou MoDa du PAM | gratuit |
-| Courriels | le serveur d'envoi du PAM, ou l'offre gratuite d'un service d'envoi | gratuit |
+| Courriels | le serveur d'envoi de l'organisation qui héberge, ou l'offre gratuite d'un service d'envoi | gratuit |
 | Surveillance | un service gratuit qui ouvre `/sante/` toutes les 5 minutes | gratuit |
 | **Total** | | **environ 70 à 120 € par an (46 000 à 79 000 FCFA)** |
 
@@ -52,10 +52,10 @@ Le temps des personnes (installation, formation, suivi) n'est pas compté ici. I
 
 ## Étape 1. Le serveur et l'adresse du site
 
-Qui : le responsable du projet, avec l'informatique si le PAM fournit le serveur. Durée : une heure, plus le délai de paiement.
+Qui : le responsable du projet, avec l'informatique si une organisation du programme fournit le serveur. Durée : une heure, plus le délai de paiement.
 
-1. Louer le serveur : « Ubuntu 24.04 LTS », 2 processeurs, 4 Go de mémoire, 40 Go de disque, centre de données en Europe. Cocher l'option de sauvegarde automatique. Si le PAM préfère son propre serveur, de la même taille, le demander à l'informatique.
-2. Choisir l'adresse : un sous-domaine du PAM, par exemple `convergefood.<domaine du PAM>`, ou un nom de domaine acheté. Si elle n'est pas encore choisie, on commence avec une adresse provisoire et on la change plus tard (voir « Changer d'adresse » à l'étape 3). Pour une adresse provisoire gratuite, prenez un nom DuckDNS (`<nom>.duckdns.org`) : le certificat HTTPS s'obtient normalement. Évitez les adresses construites sur l'adresse IP (`<ip>.sslip.io`, `<ip>.nip.io`) : tous leurs utilisateurs partagent la même limite de certificats.
+1. Louer le serveur : « Ubuntu 24.04 LTS », 2 processeurs, 4 Go de mémoire, 40 Go de disque, centre de données en Europe. Cocher l'option de sauvegarde automatique. Si l'organisation préfère son propre serveur, de la même taille, le demander à l'informatique.
+2. Choisir l'adresse : un sous-domaine de l'organisation qui héberge, par exemple `convergefood.<son domaine>`, ou un nom de domaine acheté. Si elle n'est pas encore choisie, on commence avec une adresse provisoire et on la change plus tard (voir « Changer d'adresse » à l'étape 3). Pour une adresse provisoire gratuite, prenez un nom DuckDNS (`<nom>.duckdns.org`) : le certificat HTTPS s'obtient normalement. Évitez les adresses construites sur l'adresse IP (`<ip>.sslip.io`, `<ip>.nip.io`) : tous leurs utilisateurs partagent la même limite de certificats.
 3. Dans la zone DNS de ce nom, créer un enregistrement de type A qui pointe vers l'adresse IP du serveur.
 4. Accès au serveur : une clé SSH, créée par la personne qui se connectera. L'hébergeur la demande à la commande.
 
@@ -164,7 +164,7 @@ C'est validé quand chaque personne s'est connectée une fois et voit son propre
 
 Qui : l'informatique et le suivi, avec le développeur. Durée : une demi-journée.
 
-1. Choisir le serveur : KoboToolbox, avec le compte du PAM (plan Community gratuit), ou MoDa du PAM. Le compte de service et son jeton sont créés par le titulaire du compte.
+1. Choisir le serveur : KoboToolbox, avec le compte du programme (plan Community gratuit), ou MoDa du PAM. Le compte de service et son jeton sont créés par le titulaire du compte.
 2. Créer les quatre formulaires à partir des fichiers XLSForm fournis : voir « Créer les quatre formulaires » dans `DEPLOIEMENT.md`.
 3. Écrire dans `deploy/.env` : `KOBO_MODE=live`, `KOBO_API`, `KOBO_URL`, `KOBO_TOKEN`, les quatre `KOBO_ASSET_UID…` et `KOBO_WEBHOOK_TOKEN`. Puis relancer : `sudo docker compose -f deploy/compose.yml up -d`.
 4. Essayer la liaison : `sudo docker compose -f deploy/compose.yml exec app python manage.py tester_kobo`, puis l'essai complet `essayer_kobo` sur les formulaires encore vides.

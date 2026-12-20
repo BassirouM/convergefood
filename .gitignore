@@ -29,3 +29,5 @@ htmlcov/
 
 # Copie propre pour le depot public (outils/publier.py)
 _publication/
+# Fichiers que le responsable remplit avec de vraies données (coopératives, comptes) : jamais publiés.
+A_REMPLIR/

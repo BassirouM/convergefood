@@ -42,7 +42,7 @@ Le lien marche tant que la fenêtre reste ouverte. À la fermeture, le lien s'ar
 - le compte `admin` ne s'ouvre pas par le lien public, seulement sur l'ordinateur de démonstration ;
 - ce lien est fait pour une démonstration avec des données fictives : pas pour des données réelles.
 
-## 3. Hébergement durable (serveur du PAM)
+## 3. Hébergement durable (serveur d'une organisation du programme)
 
 Deux chemins mènent au même résultat : un serveur Linux installé à la main, ou Docker. Dans les deux cas, l'application tourne derrière un relais HTTPS (Caddy), avec PostgreSQL et le vrai Kobo.
 
@@ -51,9 +51,9 @@ Les tailles ci-dessous sont des estimations, à confirmer par l'équipe informat
 | Élément | Proposition |
 |---|---|
 | Serveur | Ubuntu Server 24.04 LTS, 2 processeurs, 4 Go de mémoire, 40 Go de disque |
-| Adresse | un nom du PAM, par exemple `suivi.exemple.org`, avec HTTPS |
+| Adresse | un nom de l'organisation qui héberge, par exemple `suivi.exemple.org`, avec HTTPS |
 | Logiciels | Python 3.12 ou plus récent, PostgreSQL 16 ou plus récent, Caddy (relais HTTPS, certificat automatique), git |
-| Comptes externes | un compte de service sur le Kobo du PAM (MoDa) ; un serveur de courriel (SMTP) |
+| Comptes externes | un compte de service sur le serveur Kobo du programme (KoboToolbox, ou MoDa du PAM) ; un serveur de courriel (SMTP) |
 
 Ce qui a été essayé sur l'ordinateur de démonstration : toute la suite de tests sur un vrai PostgreSQL 16, la sauvegarde et sa restauration sur PostgreSQL, et le contrôle de déploiement de Django avec les réglages de production. Les fichiers du dossier `deploy/` (Docker, Caddy, service Linux) n'y ont pas été exécutés : l'équipe informatique les valide sur son serveur.
 
@@ -61,7 +61,7 @@ Ce qui a été essayé sur l'ordinateur de démonstration : toute la suite de t
 
 ```bash
 sudo adduser --system --group --home /srv/convergefood convergefood
-sudo -u convergefood git clone <adresse du dépôt du PAM> /srv/convergefood/app
+sudo -u convergefood git clone <adresse du dépôt> /srv/convergefood/app
 cd /srv/convergefood/app
 sudo -u convergefood python3 -m venv .venv
 sudo -u convergefood .venv/bin/python -m pip install -r requirements.lock.txt
@@ -87,7 +87,7 @@ MODULES=tous
 FIELD_SESSION_DAYS=30
 KOBO_MODE=live
 KOBO_API=<kobotoolbox ou ona>
-KOBO_URL=<adresse du Kobo ou du MoDa du PAM>
+KOBO_URL=<adresse du serveur Kobo, ou du MoDa du PAM>
 KOBO_TOKEN=<jeton du compte de service>
 KOBO_ASSET_UID=<formulaire suivi_engagement>
 KOBO_ASSET_UID_STOCK=<formulaire mouvement_stock>
@@ -99,7 +99,7 @@ EMAIL_PORT=587
 EMAIL_HOST_USER=<compte d'envoi>
 EMAIL_HOST_PASSWORD=<mot de passe du compte d'envoi>
 EMAIL_USE_TLS=1
-DEFAULT_FROM_EMAIL=Suivi ConvergeFood <adresse d'envoi du PAM>
+DEFAULT_FROM_EMAIL=Suivi ConvergeFood <adresse d'envoi>
 ```
 
 - `SECRET_KEY` se crée seule au premier démarrage. Le fichier `.env` doit rester lisible par le seul compte `convergefood` : `chmod 600 .env`.
@@ -181,12 +181,12 @@ Pour chaque formulaire, il envoie une soumission d'essai comme depuis un télép
 Ce qui est prouvé, et ce qui reste à confirmer :
 
 - **Prouvé ici.** Les deux dialectes sont essayés par de vraies requêtes HTTP contre le serveur simulé livré avec l'application (`/kobo-mock/`) : lecture par pages, validation écrite puis relue, saisie envoyée puis relue, photo envoyée puis téléchargée, suppression, pannes expliquées. Les quatre fichiers XLSForm sont acceptés sans avertissement par pyxform, le convertisseur qu'utilisent Kobo et Ona. Les adresses et les formats de KoboToolbox suivent sa documentation et son schéma d'API publics.
-- **Pas encore essayé sur un vrai serveur.** L'essai est prêt (`essayer_kobo`) ; il attend un compte de test KoboToolbox. Sur un poste Windows, deux fichiers à double-cliquer le font sans rien taper d'autre que la clé : `ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat` (voir « Relier un vrai Kobo » dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.md)). Le dialecte Ona est écrit d'après l'API publique d'Ona.
+- **Essayé le 20 décembre 2026 sur le serveur public `kf.kobotoolbox.org`**, avec un compte gratuit : les quatre formulaires créés et déployés, puis l'envoi, la relecture, la photo, la validation et la suppression d'une soumission d'essai (`essayer_kobo`). Pas encore essayé sur un serveur Kobo d'organisation ni sur MoDa. Sur un poste Windows, deux fichiers à double-cliquer le font sans rien taper d'autre que la clé : `ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat` (voir « Relier un vrai Kobo » dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.md)). Le dialecte Ona est écrit d'après l'API publique d'Ona.
 - **À confirmer avec l'équipe MoDa, au premier essai réel :**
   - l'adresse de l'API de MoDa et le jeton d'un compte de service ;
   - le droit de ce compte d'ajouter des soumissions et de les valider ;
   - le format du statut de revue (`_review_status`) et l'adresse d'envoi des saisies, si ce n'est pas `<KOBO_URL>/api/v1/submissions`.
-- **À confirmer sur un serveur KoboToolbox du PAM :** l'adresse où il reçoit les soumissions (`…/submission`), et le fait qu'elle accepte le jeton.
+- **À confirmer sur un serveur KoboToolbox d'organisation :** l'adresse où il reçoit les soumissions (`…/submission`), et le fait qu'elle accepte le jeton.
 
 ### Première mise en service
 

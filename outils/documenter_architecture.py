@@ -32,7 +32,7 @@ PNG_FILE = DOCS / "architecture.png"
 DOCX_FILE = DOCS / "ARCHITECTURE.docx"
 ICONS = BASE_DIR / "static" / "icons"
 EDITION = "décembre 2026"
-TESTS = 805
+TESTS = "1\u00a0105"  # tests de la suite, écrits à la française
 WIDTH = 1600
 SCALE = 1.5  # image de 2 400 points de large : nette une fois imprimée
 
@@ -43,13 +43,13 @@ USERS = (
     ("visites", "Agents de terrain",
      "Consultent les plans, les stocks et les conseils. Les visites se saisissent dans KoboCollect."),
     ("tableau-de-bord", "Agences",
-     "FAO, ONUDI, UNEP, UNCDF\u00a0: tableaux de bord, alertes et exports. Elles proposent photos, sons et vidéos."),
-    ("verifie", "PAM, chef de file",
+     "FAO, ONUDI, PAM, UNCDF, UNEP\u00a0: tableaux de bord, alertes et exports. Elles proposent photos, sons et vidéos. Le MINADER consulte."),
+    ("verifie", "Coordination du programme",
      "Super administrateur et sous-bureaux\u00a0: valident les fiches, les déclarations, les visites et les contenus."),
 )
 PHONE_FEATURES = ("Pages gardées hors ligne", "Saisies gardées sans réseau", "Mise à jour sans rien demander",
                   "Bouton « Écouter »", "Pages compressées\u00a0: 3 à 8 Ko")
-CORE = ("Comptes, profils et droits", "Accueil « À faire » et menus", "Validations du PAM",
+CORE = ("Comptes, profils et droits", "Accueil « À faire » et menus", "Validations de la coordination",
         "Alertes et courriel du lundi", "Exports Excel, notes Word", "Journal des accès")
 MODULES = ("Plans d'engagement", "Registre des coopératives", "Stocks des magasins", "Prix des marchés",
            "Nutrition et SBCC", "Contenus\u00a0: photo, son, vidéo", "Alertes", "Convergence des agences")
@@ -57,7 +57,7 @@ PLANNED = "Prévus\u00a0: ventes groupées, intrants et équipements, formations
 KOBO = (
     ("Lecture", "la plateforme lit les soumissions et ne garde que les champs utiles."),
     ("Réception en direct", "Kobo prévient la plateforme à chaque soumission."),
-    ("Validation", "la décision du PAM est d'abord écrite dans Kobo, qui en garde la trace."),
+    ("Validation", "la décision de la coordination est d'abord écrite dans Kobo, qui en garde la trace."),
     ("Saisies", "ce qui est saisi dans la plateforme part dans Kobo comme une soumission."),
 )
 FORMS = ("Suivi des engagements", "Mouvements de stock", "Relevés de prix", "Séances de nutrition")
@@ -179,10 +179,10 @@ def html() -> str:
   <div class="when">Version 1<br>{EDITION}</div></header>
 <div class="grid">
   <div class="label" style="grid-area: 1 / 1">Qui l'utilise</div>
-  <div class="label" style="grid-area: 1 / 3">Les systèmes du PAM</div>
+  <div class="label" style="grid-area: 1 / 3">Les systèmes du programme</div>
   <div class="users" style="grid-area: 2 / 1">{users}</div>
   <div class="box side" style="grid-area: 2 / 3"><h3>{icon("telephone")}KoboCollect</h3>
-    <p>Les agents de terrain remplissent les formulaires du PAM, même sans réseau.</p></div>
+    <p>Les agents de terrain remplissent les formulaires du programme, même sans réseau.</p></div>
   <div style="grid-area: 3 / 1">{arrow_down("Navigateur ou application installée sur le téléphone")}</div>
   <div style="grid-area: 3 / 3">{arrow_down("Soumissions")}</div>
   <div class="box phone" style="grid-area: 4 / 1"><h3>{icon("telephone")}Application installable (PWA)</h3>
@@ -190,7 +190,7 @@ def html() -> str:
   <div style="grid-area: 5 / 1">{arrow_down("HTTPS, pages compressées")}</div>
   <div class="box server" style="grid-area: 6 / 1">
     <h3>Le serveur</h3>
-    <p>Relais HTTPS Caddy, puis Django 6 sur Python, servi par waitress. Courriels par le serveur d'envoi du PAM.</p>
+    <p>Relais HTTPS Caddy, puis Django 6 sur Python, servi par waitress. Courriels par le serveur d'envoi de l'organisation qui héberge.</p>
     <div class="inside">
       <div class="core"><h4>Le socle commun</h4><ul>{core}</ul></div>
       <div class="mods"><h4>Les modules enfichables</h4><div class="tiles">{tiles}
@@ -243,7 +243,7 @@ STACK_ROWS = (
     ("Fichiers statiques", "WhiteNoise",
      "Fichiers compressés et gardés un an par le téléphone : un seul téléchargement par version."),
     ("Données de terrain", "KoboToolbox ou MoDa (Ona), par leur API",
-     "La base de référence reste celle du PAM. Les deux dialectes sont pris en charge."),
+     "La base de référence reste le serveur Kobo du programme. Les deux dialectes sont pris en charge."),
     ("Graphiques", "SVG produits par Python",
      "Aucune bibliothèque à télécharger ; les graphiques s'impriment et restent lisibles hors ligne."),
     ("Documents", "openpyxl (Excel), python-docx (Word), Pillow (images), qrcode",
@@ -258,23 +258,23 @@ STACK_ROWS = (
 )
 MODULE_ROWS = (
     ("Plans d'engagement", "Engagements de chaque coopérative, avancement, visites et preuves",
-     "La coopérative déclare, le PAM vérifie"),
-    ("Registre des coopératives", "Fiche, membres et documents", "L'administrateur désigné ; le PAM confirme"),
-    ("Stocks des magasins", "Entrées, sorties, soldes, fiche de stock imprimable", "L'administrateur désigné, ou le PAM"),
-    ("Prix des marchés", "Relevés de la semaine, variations, courbes", "Le PAM et le formulaire Kobo des relevés"),
-    ("Nutrition et SBCC", "Séances et messages clés illustrés", "Le PAM et le formulaire Kobo des séances"),
+     "La coopérative déclare, la coordination vérifie"),
+    ("Registre des coopératives", "Fiche, membres et documents", "L'administrateur désigné ; la coordination confirme"),
+    ("Stocks des magasins", "Entrées, sorties, soldes, fiche de stock imprimable", "L'administrateur désigné, ou la coordination"),
+    ("Prix des marchés", "Relevés de la semaine, variations, courbes", "La coordination et le formulaire Kobo des relevés"),
+    ("Nutrition et SBCC", "Séances et messages clés illustrés", "La coordination et le formulaire Kobo des séances"),
     ("Contenus", "Photos, sons et vidéos des messages et des conseils agricoles",
-     "Proposés par les agences, publiés après validation du PAM"),
+     "Proposés par les agences, publiés après validation de la coordination"),
     ("Alertes", "Retards, échéances proches, stocks bas, prix en forte hausse", "Calculées par la plateforme"),
     ("Convergence", "Ce que chaque coopérative reçoit, module par module ; note de situation Word",
      "Calculée par la plateforme"),
 )
 ROLE_ROWS = (
-    ("Super administrateur (PAM, chef de file)", "Tout",
+    ("Super administrateur (coordination du programme)", "Tout",
      "Crée les comptes, nomme l'administrateur de chaque coopérative, valide fiches, déclarations, visites et contenus"),
-    ("Sous-bureau du PAM", "Tout", "Synchronise Kobo, valide les visites, confirme fiches et déclarations, valide les "
+    ("Sous-bureau", "Tout", "Synchronise Kobo, valide les visites, confirme fiches et déclarations, valide les "
      "contenus, saisit prix et séances"),
-    ("Administrateur d'agence (FAO, ONUDI, UNEP, UNCDF)", "Tableaux de bord, plans, alertes",
+    ("Administrateur d'agence (FAO, MINADER, ONUDI, PAM, UNCDF, UNEP)", "Tableaux de bord, plans, alertes",
      "Propose photos, sons, vidéos, messages et conseils"),
     ("Agence ou institution (agences des Nations unies, MINADER)", "Tableaux de bord, plans, alertes, stocks, prix",
      "Consulte et télécharge ; reçoit le courriel du lundi ; ne modifie rien"),
@@ -291,14 +291,14 @@ def write_docx() -> None:
                             f"ConvergeFood. Architecture de l'application, version 1, {EDITION}.")
     heading(document, "En bref")
     bullets(document, [
-        "Une seule application web, en français, pour le PAM, les agences partenaires, les agents de terrain et les "
+        "Une seule application web, en français, pour la coordination du programme, les agences, les agents de terrain et les "
         "coopératives. Chacun voit seulement ce qui le concerne.",
         "Kobo ou MoDa du PAM reste la base de référence des données de terrain : la plateforme lit les formulaires et "
         "y renvoie les validations et les saisies.",
         "Pensée pour la 3G : pages produites par le serveur et compressées (3 à 8 Ko), installable sur le téléphone, "
         "utilisable sans réseau.",
         "Modulaire : les plans d'engagement sont un module parmi huit. Un nouveau module s'ajoute sans toucher aux autres.",
-        "Le PAM valide tout : fiches des coopératives, déclarations d'avancement, visites et contenus des agences.",
+        "La coordination du programme valide tout : fiches des coopératives, déclarations d'avancement, visites et contenus des agences.",
         "Code ouvert sous licence MIT, sans abonnement ni licence à payer.",
     ])
     document.add_picture(str(PNG_FILE), width=Cm(17))
@@ -354,7 +354,7 @@ def write_docx() -> None:
         "Une application Android native : un second produit à publier, et rien pour les iPhone ni les ordinateurs des "
         "agences.",
         "Kobo seul avec un outil de tableaux de bord : pas d'espace pour les coopératives, pas de circuit « la "
-        "coopérative déclare, le PAM vérifie ».",
+        "coopérative déclare, la coordination vérifie ».",
     ])
     para(document, "Le détail technique est dans docs/ARCHITECTURE.md ; l'installation pas à pas, dans "
                    "docs/DEPLOIEMENT.md.")

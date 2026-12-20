@@ -4,7 +4,7 @@ Les photos des messages de sensibilisation (`static/sbcc/photos/`) illustrent la
 
 Modifications : chaque photo est recadrée au format 16/10 et réduite à 800 × 500 pixels, avec une version de 480 × 300 pixels pour les téléphones ; les photos prises en hauteur sont posées entières sur un fond flouté tiré de la même photo. Les photos adaptées d'une licence CC BY-SA restent sous la même licence.
 
-Avant un usage réel, l'équipe nutrition du PAM remplace ces photos par des images validées (bouton « Changer l'image » de la page « Messages SBCC »), en particulier pour le consentement des personnes photographiées.
+Avant un usage réel, l'équipe nutrition du programme remplace ces photos par des images validées (bouton « Changer l'image » de la page « Messages SBCC »), en particulier pour le consentement des personnes photographiées.
 
 | Message | Photo | Auteur | Licence |
 | --- | --- | --- | --- |

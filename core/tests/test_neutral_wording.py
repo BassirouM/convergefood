@@ -3,13 +3,16 @@
 L'équipe qui vérifie et valide s'écrit « la coordination ». Le nom d'une agence ne reste que là où il désigne
 l'agence elle-même : la liste des organisations, l'auteur d'un contenu, le destinataire d'une livraison."""
 import ast
+import re
 from pathlib import Path
 
+import docx
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 
 from core.models import ORGANIZATIONS
+from core.source import _kept
 
 BASE = Path(settings.BASE_DIR)
 APPS = ("core", "plans", "registry", "sbcc", "kobo", "stock", "prices", "alerts", "digest", "convergence")
@@ -53,6 +56,39 @@ class NoAgencyInFrontTests(SimpleTestCase):
 
         self.assertEqual(codes, sorted(codes))
         self.assertEqual(dict(ORGANIZATIONS)["PAM"], "PAM")
+
+
+# Dans un guide publié, le PAM est nommé parmi les autres organisations, à son rang dans l'ordre alphabétique, ou
+# comme l'organisation à qui appartient MoDa. Jamais comme celle qui valide, héberge ou dirige.
+AMONG_THE_OTHERS = re.compile(r"ONUDI, PAM, UNCDF|MoDa du PAM|MoDa \(PAM")
+
+
+def published_guides():
+    """Le fichier README, les guides de docs/ qui partent sur GitHub, et le schéma d'architecture."""
+    guides = [BASE / "README.md", *sorted((BASE / "docs").glob("*.md")), BASE / "docs" / "architecture.html"]
+    return [path for path in guides if _kept(path.relative_to(BASE).as_posix())]
+
+
+def architecture_file_lines() -> list[str]:
+    document = docx.Document(str(BASE / "docs" / "ARCHITECTURE.docx"))
+    cells = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
+    return [paragraph.text for paragraph in document.paragraphs] + cells
+
+
+class NoAgencyInFrontOfTheGuidesTests(SimpleTestCase):
+    def named(self, label: str, lines) -> list[str]:
+        return [f"{label}:{number}: {line.strip()[:70]}" for number, line in enumerate(lines, start=1)
+                if "PAM" in AMONG_THE_OTHERS.sub("", line)]
+
+    def test_published_guides_name_pam_only_among_the_others_or_as_the_owner_of_moda(self):
+        named = []
+        for path in published_guides():
+            named += self.named(path.name, path.read_text(encoding="utf-8").splitlines())
+
+        self.assertEqual(named, [])
+
+    def test_the_architecture_file_names_pam_only_among_the_others_or_as_the_owner_of_moda(self):
+        self.assertEqual(self.named("ARCHITECTURE.docx", architecture_file_lines()), [])
 
 
 class NoDemonstrationNoticeTests(TestCase):

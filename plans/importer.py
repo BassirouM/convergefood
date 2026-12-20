@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 from django.db import transaction
 
 from core import dates
-from plans.constants import DOMAINS, SECTORS
+from plans.constants import DOMAINS, REGIONS, SECTORS
 from plans.models import Commitment, Cooperative, ImportRun, Market, Partner, Plan
 from plans.reference import MARKETS, ensure_markets
 
@@ -28,6 +28,15 @@ COMMITMENT_COLUMNS = [
     "code_engagement", "code_cooperative", "domaine", "engagement", "responsable", "cible", "unite", "echeance",
 ]
 UNREADABLE = "Fichier illisible : enregistrez-le au format Excel (.xlsx)."
+# La ligne d'exemple de chaque feuille du modèle. Laissée dans un fichier, elle est refusée : elle n'entre pas dans la base.
+EXAMPLE_COOP = ["XYZ", "Coopérative exemple", "Extrême-Nord", "Mayo-Danay", "Yagoua", "riz", "Partenaire B", "YAG",
+                40, 20, date(2027, 1, 27)]
+EXAMPLE_COMMITMENT = ["XYZ-01", "XYZ", "volumes_qualite", "Livrer 5 t de riz blanc trié", "Responsable commercial",
+                      5, "t", date(2027, 6, 30)]
+EXAMPLE_LEFT = "c'est la ligne d'exemple du modèle. Remplacez-la ou supprimez-la."
+DEFAULT_REGION = REGIONS[0]  # une région laissée vide : celle de la première version du programme
+REGION_CHOICE = f"{', '.join(REGIONS[:-1])} ou {REGIONS[-1]}"
+LIST_ROWS = 500  # lignes du modèle où une liste de valeurs est proposée
 
 
 @dataclass
@@ -109,6 +118,19 @@ def _code_from_label(value: str, mapping: dict[str, str]) -> str | None:
     return None
 
 
+def _region(value: str) -> str | None:
+    """La région telle que le programme l'écrit (« extreme nord » devient « Extrême-Nord ») ; None si elle est inconnue."""
+    wanted = _plain(value).replace("-", " ")
+    for name in REGIONS:
+        if wanted == _plain(name).replace("-", " "):
+            return name
+    return None
+
+
+def _is_example(code: str, label: str, example: list, label_position: int) -> bool:
+    return code == example[0] and _plain(label) == _plain(example[label_position])
+
+
 def _partner_code(value: str) -> str | None:
     plain = _plain(value)
     match = re.fullmatch(r"(?:partenaire )?([a-z0-9]{1,10})", plain)
@@ -157,7 +179,14 @@ def _read_cooperatives(rows, errors: list[str]) -> list[dict]:
             errors.append(f"{where} : coopérative en double « {code} » (déjà ligne {seen[code]})")
             continue
         seen[code] = number
-        item = {"line": number, "code": code, "name": _text(row["nom"]), "region": _text(row["region"]) or "Extrême-Nord",
+        if _is_example(code, _text(row["nom"]), EXAMPLE_COOP, COOP_COLUMNS.index("nom")):
+            errors.append(f"{where} : {EXAMPLE_LEFT}")
+            continue
+        typed_region = _text(row["region"])
+        region = _region(typed_region) if typed_region else DEFAULT_REGION
+        if region is None:
+            errors.append(f"{where} : région inconnue « {typed_region} » (écrire {REGION_CHOICE})")
+        item = {"line": number, "code": code, "name": _text(row["nom"]), "region": region or typed_region,
                 "department": _text(row["departement"]), "commune": _text(row["commune"])}
         if not item["name"]:
             errors.append(f"{where} : nom vide")
@@ -202,6 +231,9 @@ def _read_commitments(rows, coop_codes: set[str], errors: list[str]) -> list[dic
             errors.append(f"{where} : code d'engagement en double « {code} » (déjà ligne {seen[code]})")
             continue
         seen[code] = number
+        if _is_example(code, _text(row["engagement"]), EXAMPLE_COMMITMENT, COMMITMENT_COLUMNS.index("engagement")):
+            errors.append(f"{where} : {EXAMPLE_LEFT}")
+            continue
         coop = _text(row["code_cooperative"]).upper()
         if coop not in coop_codes:
             errors.append(f"{where} : coopérative inconnue « {coop} »")
@@ -387,6 +419,9 @@ def template_workbook():
     import openpyxl
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    markets = MARKETS | {code: name for code, name in Market.objects.values_list("code", "name") if code not in MARKETS}
 
     workbook = openpyxl.Workbook()
     readme = workbook.active
@@ -395,9 +430,16 @@ def template_workbook():
         "Plans d'engagement des coopératives : modèle d'import.",
         "",
         "Feuille Cooperatives : une ligne par coopérative.",
-        "Feuille Engagements : une ligne par engagement du plan.",
-        "Domaines : pratiques, gouvernance, volumes_qualite, femmes_jeunes, nutrition.",
-        "Filières : riz, mais, sorgho, niebe, oignon, lait, oeufs. Partenaire : « Partenaire A » ou « Partenaire B ».",
+        "Feuille Engagements : une ligne par engagement du plan. Leur nombre est libre : il peut changer d'une "
+        "coopérative à l'autre.",
+        "La ligne 2 de chaque feuille est un exemple : remplacez-la par vos données, ou supprimez-la.",
+        f"Régions : {REGION_CHOICE}.",
+        f"Domaines : {', '.join(DOMAINS)}.",
+        f"Filières : {', '.join(SECTORS)}.",
+        "Partenaire : un code court, 10 lettres ou chiffres au plus, sans espace (par exemple A, affiché "
+        "« Partenaire A »).",
+        f"Marché de référence : {', '.join(f'{code} ({name})' for code, name in markets.items())}. "
+        "Laissez la case vide si le marché n'est pas dans cette liste.",
         "Dates : 31/03/2027. Cible et unité : facultatives (par exemple 10 et t).",
         "Un fichier qui contient une erreur ne modifie rien : corrigez la ligne indiquée et recommencez.",
     ):
@@ -406,11 +448,10 @@ def template_workbook():
     bold = Font(bold=True)
     fill = PatternFill("solid", fgColor="E2F2FB")
     examples = {
-        COOP_SHEET: (COOP_COLUMNS, ["XYZ", "Coopérative exemple", "Extrême-Nord", "Mayo-Danay", "Yagoua", "riz",
-                                     "Partenaire B", "YAG", 40, 20, date(2027, 1, 27)]),
-        COMMITMENT_SHEET: (COMMITMENT_COLUMNS, ["XYZ-01", "XYZ", "volumes_qualite", "Livrer 5 t de riz blanc trié",
-                                                 "Responsable commercial", 5, "t", date(2027, 6, 30)]),
+        COOP_SHEET: (COOP_COLUMNS, EXAMPLE_COOP),
+        COMMITMENT_SHEET: (COMMITMENT_COLUMNS, EXAMPLE_COMMITMENT),
     }
+    choices = {COOP_SHEET: {"region": REGIONS, "filiere": list(SECTORS)}, COMMITMENT_SHEET: {"domaine": list(DOMAINS)}}
     for title, (columns, example) in examples.items():
         sheet = workbook.create_sheet(title)
         sheet.append(columns)
@@ -423,4 +464,10 @@ def template_workbook():
         for cell in sheet[2]:
             if isinstance(cell.value, date):
                 cell.number_format = "DD/MM/YYYY"
+        for name, values in choices[title].items():
+            letter = get_column_letter(columns.index(name) + 1)
+            rule = DataValidation(type="list", formula1=f'"{",".join(values)}"', allow_blank=True)
+            rule.errorTitle, rule.error = "Valeur hors de la liste", "Choisissez une valeur dans la liste proposée."
+            sheet.add_data_validation(rule)
+            rule.add(f"{letter}2:{letter}{LIST_ROWS + 1}")
     return workbook
