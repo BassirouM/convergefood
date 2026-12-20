@@ -22,8 +22,10 @@ TARGET = BASE_DIR / "_publication"
 KEPT_IN_TARGET = ".git"  # l'historique du dépôt public : jamais touché par la copie
 TEXT_SUFFIXES = {".py", ".md", ".html", ".txt", ".bat", ".sh", ".yml", ".yaml", ".json", ".css", ".js", ".svg",
                  ".toml", ".cfg", ".ini", ".exemple", ".service", ""}
-# Adresses de démonstration admises : domaines réservés aux exemples, et adresses sans personne derrière.
-EXAMPLE_ADDRESS = re.compile(r"@(?:[\w.-]+\.)?(?:example\.(?:org|com|net)|exemple\.org)$|^noreply@|@users\.noreply\.github\.com$")
+# Adresses de démonstration admises : domaines réservés aux exemples, et adresses sans personne derrière. Les
+# majuscules ne changent rien à une adresse : « Suivi@Exemple.org » reste une adresse d'exemple.
+EXAMPLE_ADDRESS = re.compile(
+    r"@(?:[\w.-]+\.)?(?:example\.(?:org|com|net)|exemple\.org)$|^noreply@|@users\.noreply\.github\.com$", re.IGNORECASE)
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 # Textes de licence des polices et des icônes : repris tels quels, avec l'adresse de leurs auteurs.
 THIRD_PARTY_NOTICE = re.compile(r"^(?:LICENSE[\w.-]*|OFL\.txt)$")

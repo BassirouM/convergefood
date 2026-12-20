@@ -90,6 +90,14 @@ class FindingsTests(SimpleTestCase):
 
         self.assertEqual(self.check("docs/comptes.md", "\n".join(lines)), [])
 
+    def test_an_example_address_stays_one_when_typed_with_capitals(self):
+        lines = ["Coordination@Exemple.ORG", "Suivi@Example.Org", "NoReply@convergefood.test"]
+
+        self.assertEqual(self.check("core/tests/test_essai.py", "\n".join(lines)), [])
+
+    def test_a_real_address_typed_with_capitals_is_still_stopped(self):
+        self.assertEqual(self.check("docs/contact.md", REAL_ADDRESS.upper()), ["docs/contact.md:1 : adresse de courriel"])
+
     def test_licence_texts_of_fonts_and_icons_keep_their_authors(self):
         self.assertEqual(self.check("static/icons/LICENSE-icones.txt", f"Copyright {REAL_ADDRESS}"), [])
         self.assertEqual(self.check("static/fonts/OFL.txt", f"Copyright {REAL_ADDRESS}"), [])

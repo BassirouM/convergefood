@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
-from core import access
+from core import access, identifiers
 from core import permissions as perms
 from core.demo import run_demo_setup
 from core.models import AccessRequest, OneTimeCode, UserProfile
@@ -77,41 +77,44 @@ class MemberAddedByTheCooperativeTests(AccountsTestCase):
             self.assertNotContains(page, f'name="{name}"')
 
     def test_an_added_member_reads_the_cooperative_after_the_first_access_code(self):
-        response = self.add("coop.esp", display_name="Secrétariat", username="Secretariat.Esp", email="")
+        response = self.add("coop.esp", display_name="Secrétariat", username="6 77 00 11 22", email="")
 
         self.assertContains(response, "Compte créé")
         self.assertContains(response, "Membre de la coopérative Espoir, en lecture seule.")
         self.assertIn("no-store", response["Cache-Control"])
-        member = account("secretariat.esp")
+        member = account("+237677001122")
         self.assertEqual((member.profile.role, member.profile.cooperative), (perms.MEMBRE, self.esp))
         self.assertEqual(member.profile.display_name, "Secrétariat")
         self.assertFalse(member.has_usable_password())
         decision = AccessRequest.objects.get(user=member)
         self.assertEqual((decision.status, decision.decided_by), (AccessRequest.APPROVED, account("coop.esp")))
-        self.assertEqual(self.first_access(response, "secretariat.esp").status_code, 302)
-        self.assertTrue(perms.has_data_access(account("secretariat.esp")))
+        self.assertEqual(self.first_access(response, "677 00 11 22").status_code, 302)
+        self.assertTrue(perms.has_data_access(account("+237677001122")))
 
     def test_an_address_is_kept_when_given(self):
-        self.add("coop.esp", display_name="Trésorerie adjointe", username="tresorerie2.esp", email="tresor2@example.org")
+        self.add("coop.esp", display_name="Trésorerie adjointe", username="677001133", email="tresor2@example.org")
 
-        self.assertEqual(account("tresorerie2.esp").email, "tresor2@example.org")
+        self.assertEqual(account("+237677001133").email, "tresor2@example.org")
 
     def test_the_cooperative_administrator_cannot_choose_another_profile_or_cooperative(self):
-        self.add("coop.esp", display_name="Essai", username="essai.esp", role=perms.SUIVI, cooperative=self.lum.pk)
+        self.add("coop.esp", display_name="Essai", username="677001144", role=perms.SUIVI, cooperative=self.lum.pk)
 
-        created = account("essai.esp")
+        created = account("+237677001144")
         self.assertEqual((created.profile.role, created.profile.cooperative), (perms.MEMBRE, self.esp))
 
     def test_a_taken_or_bad_identifier_creates_nothing(self):
+        get_user_model().objects.create_user("+237677009900")
         before = get_user_model().objects.count()
-        cases = (("MEMBRE.ESP", "déjà pris"), ("avec espace", "sans espace"), ("ab", "au moins 3"))
+        cases = (("677 00 99 00", "a déjà un compte"), ("+237 677 00 99 00", "a déjà un compte"),
+                 ("membre2.esp", "numéro de téléphone complet"), ("6 77 00 11", "numéro de téléphone complet"),
+                 ("membre2@exemple.org", "numéro de téléphone complet"))
         for username, error in cases:
             with self.subTest(username=username):
                 response = self.add("coop.esp", display_name="Essai", username=username)
 
                 self.assertContains(response, error)
-        self.assertContains(self.add("coop.esp", display_name="", username="vide.esp"), "Écrivez le nom ou la fonction")
-        self.assertContains(self.add("coop.esp", display_name="Essai", username="adresse.esp", email="pas-une-adresse"),
+        self.assertContains(self.add("coop.esp", display_name="", username="677001155"), "Écrivez le nom ou la fonction")
+        self.assertContains(self.add("coop.esp", display_name="Essai", username="677001166", email="pas-une-adresse"),
                             "Écrivez une adresse électronique complète")
         self.assertEqual(get_user_model().objects.count(), before)
 
@@ -139,66 +142,74 @@ class AccountCreatedByTheSuperAdministratorTests(AccountsTestCase):
     def test_each_profile_gets_what_it_needs(self):
         partner = Partner.objects.get(code="B")
         cases = [
-            {"role": perms.SUIVI, "username": "suivi.ngaoundere", "display_name": "Sous-bureau de Ngaoundéré"},
-            {"role": perms.LECTEUR, "username": "bailleur.bid", "display_name": "Banque de développement"},
-            {"role": perms.LECTEUR, "username": "fao.maroua", "display_name": "FAO Maroua", "organization": "FAO"},
-            {"role": perms.LECTEUR, "username": "minader.maroua", "display_name": "Délégation du MINADER",
+            {"role": perms.SUIVI, "username": "Ngaoundere@exemple.org", "display_name": "Sous-bureau de Ngaoundéré"},
+            {"role": perms.LECTEUR, "username": "bailleur@bid.exemple.org", "display_name": "Banque de développement"},
+            {"role": perms.LECTEUR, "username": "maroua@fao.exemple.org", "display_name": "FAO Maroua",
+             "organization": "FAO"},
+            {"role": perms.LECTEUR, "username": "maroua@minader.exemple.org", "display_name": "Délégation du MINADER",
              "organization": "MINADER"},
-            {"role": perms.AGENT, "username": "agent.c", "display_name": "Agent du partenaire B", "partner": partner.pk,
-             "kobo_username": "agent_c"},
-            {"role": perms.MEMBRE, "username": "tresor.lum", "display_name": "Trésorerie", "cooperative": self.lum.pk},
+            {"role": perms.AGENT, "username": "agent.c@ong.exemple.org", "display_name": "Agent du partenaire B",
+             "partner": partner.pk, "kobo_username": "agent_c"},
+            {"role": perms.MEMBRE, "username": "6 55 00 11 33", "display_name": "Trésorerie", "cooperative": self.lum.pk},
         ]
         for data in cases:
             with self.subTest(role=data["role"], username=data["username"]):
                 response = self.add("admin", **data)
 
                 self.assertContains(response, "Compte créé")
-                created = account(data["username"])
+                created = account(identifiers.normalize(data["username"]))
                 self.assertEqual(created.profile.role, data["role"])
                 self.assertFalse(created.has_usable_password())
                 self.assertTrue(OneTimeCode.objects.filter(user=created).exists())
-        self.assertContains(self.add("admin", role=perms.AGENT, username="agent.d", display_name="Agent D",
+        self.assertContains(self.add("admin", role=perms.AGENT, username="655 00 11 22", display_name="Agent D",
                                      partner=partner.pk), "Agent de terrain du partenaire B, en consultation.")
-        self.assertEqual(account("fao.maroua").profile.organization, "FAO")
-        self.assertEqual(account("minader.maroua").profile.organization, "MINADER")
-        self.assertContains(self.add("admin", role=perms.LECTEUR, username="minader.garoua",
+        self.assertEqual(account("maroua@fao.exemple.org").profile.organization, "FAO")
+        self.assertEqual(account("maroua@fao.exemple.org").email, "maroua@fao.exemple.org")
+        self.assertEqual(account("maroua@minader.exemple.org").profile.organization, "MINADER")
+        self.assertContains(self.add("admin", role=perms.LECTEUR, username="garoua@minader.exemple.org",
                                      display_name="Délégation régionale", organization="MINADER"),
                             "Agence ou institution (MINADER), en lecture seule.")
-        self.assertEqual((account("agent.c").profile.partner, account("agent.c").profile.kobo_username),
-                         (partner, "agent_c"))
-        self.assertEqual(account("tresor.lum").profile.cooperative, self.lum)
-        self.assertIsNone(account("suivi.ngaoundere").profile.cooperative)
+        agent = account("agent.c@ong.exemple.org").profile
+        self.assertEqual((agent.partner, agent.kobo_username), (partner, "agent_c"))
+        self.assertEqual(account("+237655001133").profile.cooperative, self.lum)
+        self.assertIsNone(account("ngaoundere@exemple.org").profile.cooperative)
 
     def test_details_of_another_profile_are_not_kept(self):
-        self.add("admin", role=perms.SUIVI, username="suivi.bertoua", display_name="Sous-bureau de Bertoua",
+        self.add("admin", role=perms.SUIVI, username="bertoua@exemple.org", display_name="Sous-bureau de Bertoua",
                  cooperative=self.lum.pk, partner=Partner.objects.get(code="A").pk, organization="FAO")
 
-        profile = account("suivi.bertoua").profile
+        profile = account("bertoua@exemple.org").profile
         self.assertEqual((profile.cooperative, profile.partner, profile.organization), (None, None, ""))
 
     def test_missing_details_are_explained_and_nothing_is_created(self):
+        before = get_user_model().objects.count()
         cases = [
-            ({"role": perms.AGENT, "username": "agent.x", "display_name": "Agent"}, "Choisissez le partenaire"),
-            ({"role": perms.MEMBRE, "username": "membre.x", "display_name": "Membre"}, "Choisissez la coopérative"),
-            ({"role": perms.COOPERATIVE, "username": "coop.x", "display_name": "Présidence",
+            ({"role": perms.AGENT, "username": "agent.x@exemple.org", "display_name": "Agent"}, "Choisissez le partenaire"),
+            ({"role": perms.MEMBRE, "username": "655009901", "display_name": "Membre"}, "Choisissez la coopérative"),
+            ({"role": perms.COOPERATIVE, "username": "655009902", "display_name": "Présidence",
               "cooperative": self.esp.pk}, "a déjà un administrateur"),
-            ({"role": perms.ADMIN, "username": "admin.x", "display_name": "Administration"}, "Choisissez le profil"),
-            ({"username": "rien.x", "display_name": "Sans profil"}, "Choisissez le profil"),
+            ({"role": perms.ADMIN, "username": "admin.x@exemple.org", "display_name": "Administration"},
+             "Choisissez le profil"),
+            ({"username": "rien.x@exemple.org", "display_name": "Sans profil"}, "Choisissez le profil"),
+            ({"role": perms.MEMBRE, "username": "membre.x@exemple.org", "display_name": "Membre",
+              "cooperative": self.lum.pk}, "Une coopérative se connecte avec un numéro de téléphone"),
+            ({"role": perms.SUIVI, "username": "655009903", "display_name": "Sous-bureau"},
+             "se connecte avec une adresse de courriel"),
         ]
         for data, error in cases:
             with self.subTest(error=error):
                 self.assertContains(self.add("admin", **data), error)
-        self.assertFalse(get_user_model().objects.filter(username__endswith=".x").exists())
+        self.assertEqual(get_user_model().objects.count(), before)
 
     def test_a_cooperative_without_administrator_gets_one(self):
         UserProfile.objects.filter(user__username="coop.esp").update(role=perms.MEMBRE)
 
-        response = self.add("admin", role=perms.COOPERATIVE, username="presidence.esp", display_name="Présidence",
+        response = self.add("admin", role=perms.COOPERATIVE, username="655001144", display_name="Présidence",
                             cooperative=self.esp.pk)
 
         self.assertContains(response, "Compte créé")
-        self.assertTrue(perms.is_coop_admin(account("presidence.esp")))
-        self.assertEqual(self.first_access(response, "presidence.esp").status_code, 302)
+        self.assertTrue(perms.is_coop_admin(account("+237655001144")))
+        self.assertEqual(self.first_access(response, "6 55 00 11 44").status_code, 302)
 
 
 class AccountListTests(AccountsTestCase):

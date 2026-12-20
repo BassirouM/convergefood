@@ -4,10 +4,9 @@ import re
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
-from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import ValidationError
 
-from core import codes, network, throttle
+from core import codes, identifiers, network, throttle
 
 MAX_FAILURES = 5  # essais ratés pour un même identifiant avant l'attente
 LOCK_SECONDS = 15 * 60
@@ -17,6 +16,8 @@ ADMIN_PUBLIC = ("Les comptes d'administration ne s'ouvrent pas par le lien publi
 PASSWORD_HINT = "Au moins 8 caractères, pas uniquement des chiffres."
 SIX_DIGITS = re.compile(r"\d{6}")
 
+
+IDENTIFIER_HINT = "Votre numéro de téléphone (coopérative) ou votre adresse de courriel (agence ou institution)."
 
 # Champ « Identifiant » : le clavier du téléphone le laisse tel qu'il est tapé (ni majuscule, ni correction)
 USERNAME_ATTRS = {"autocomplete": "username", "autocapitalize": "none", "autocorrect": "off", "spellcheck": "false",
@@ -40,6 +41,10 @@ class LoginForm(AuthenticationForm):
         "too_many": "Trop d'essais pour cet identifiant : réessayez dans 15 minutes.",
         "admin_public": ADMIN_PUBLIC,
     }
+
+    def clean_username(self):
+        """Un numéro tapé avec des espaces ou l'indicatif, une adresse avec des majuscules : le même compte."""
+        return identifiers.normalize(self.cleaned_data["username"])
 
     def clean(self):
         """Au plus 5 essais ratés par identifiant en 15 minutes ; un succès remet le compte à zéro."""
@@ -87,7 +92,7 @@ class UseCodeForm(forms.Form):
     """Premier accès ou mot de passe oublié : identifiant, code reçu, puis le mot de passe choisi."""
 
     username = forms.CharField(
-        label="Identifiant", max_length=150,
+        label="Identifiant", max_length=150, help_text=IDENTIFIER_HINT,
         widget=forms.TextInput(attrs=USERNAME_ATTRS),
         error_messages={"required": "Écrivez votre identifiant."},
     )
@@ -138,22 +143,31 @@ class MailCodeForm(forms.Form):
     """« Recevoir un code par courriel » : l'identifiant seulement."""
 
     username = forms.CharField(
-        label="Identifiant", max_length=150,
+        label="Identifiant", max_length=150, help_text=IDENTIFIER_HINT,
         widget=forms.TextInput(attrs=USERNAME_ATTRS),
         error_messages={"required": "Écrivez votre identifiant."},
     )
 
 
-def clean_new_username(raw: str) -> str:
-    """Identifiant d'un nouveau compte : minuscules, lettres, chiffres et . - _ ; libre (sans tenir compte des majuscules)."""
-    username = raw.strip().lower()
-    try:
-        UnicodeUsernameValidator()(username)
-    except ValidationError:
-        raise ValidationError("Utilisez seulement des lettres, des chiffres et . - _ (sans espace).") from None
-    if get_user_model().objects.filter(username__iexact=username).exists():
-        raise ValidationError("Cet identifiant est déjà pris. Choisissez-en un autre.")
-    return username
+PHONE_NEEDED = "Écrivez le numéro de téléphone complet : 9 chiffres, par exemple 6 99 11 22 33."
+EMAIL_NEEDED = "Écrivez l'adresse de courriel complète, par exemple suivi@exemple.org."
+EITHER_NEEDED = ("Écrivez un numéro de téléphone complet (9 chiffres, par exemple 6 99 11 22 33) "
+                 "ou une adresse de courriel complète.")
+NEEDED = {(identifiers.PHONE,): PHONE_NEEDED, (identifiers.EMAIL,): EMAIL_NEEDED}
+TAKEN = {identifiers.PHONE: "Ce numéro a déjà un compte. Mot de passe oublié ? Utilisez « Entrer un code ».",
+         identifiers.EMAIL: "Cette adresse a déjà un compte. Mot de passe oublié ? Utilisez « Entrer un code »."}
+
+
+def clean_new_identifier(raw: str, kinds: tuple[str, ...] = (identifiers.PHONE, identifiers.EMAIL)) -> str:
+    """Identifiant d'un nouveau compte : un numéro de téléphone ou une adresse de courriel, sous sa forme
+    enregistrée, et qui n'a pas encore de compte."""
+    identifier = ((identifiers.phone(raw) if identifiers.PHONE in kinds else "")
+                  or (identifiers.email(raw) if identifiers.EMAIL in kinds else ""))
+    if not identifier:
+        raise ValidationError(NEEDED.get(tuple(kinds), EITHER_NEEDED))
+    if get_user_model().objects.filter(username__iexact=identifier).exists():
+        raise ValidationError(TAKEN[identifiers.kind(identifier)])
+    return identifier
 
 
 class AccessRequestForm(forms.Form):
@@ -170,11 +184,10 @@ class AccessRequestForm(forms.Form):
         error_messages={"required": "Écrivez votre nom ou votre fonction."},
     )
     username = forms.CharField(
-        label="Identifiant", min_length=3, max_length=40,
-        help_text="Lettres, chiffres et . - _ seulement. Vous le taperez pour vous connecter.",
-        widget=forms.TextInput(attrs={"autocomplete": "username", "autocapitalize": "none"}),
-        error_messages={"required": "Choisissez un identifiant.",
-                        "min_length": "L'identifiant compte au moins 3 caractères."},
+        label="Votre numéro de téléphone", max_length=40,
+        help_text="Ce sera votre identifiant pour vous connecter. Par exemple : 6 99 11 22 33.",
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+        error_messages={"required": "Écrivez votre numéro de téléphone."},
     )
     password1 = forms.CharField(
         label="Mot de passe", strip=False, help_text="Au moins 8 caractères, pas uniquement des chiffres.",
@@ -206,7 +219,7 @@ class AccessRequestForm(forms.Form):
         return " ".join(self.cleaned_data["display_name"].split())
 
     def clean_username(self):
-        return clean_new_username(self.cleaned_data["username"])
+        return clean_new_identifier(self.cleaned_data["username"], (identifiers.PHONE,))
 
     def clean(self):
         cleaned = super().clean()

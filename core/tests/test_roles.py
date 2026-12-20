@@ -106,7 +106,7 @@ class AgencyAdministratorTests(TestCase):
 
     def test_an_agency_administrator_belongs_to_an_agency_other_than_the_pam(self):
         base = {"role": perms.AGENCY_ADMIN, "display_name": "Administration des contenus ONUDI",
-                "username": "admin.onudi", "email": "admin.onudi@example.org"}
+                "username": "admin.onudi@example.org", "email": ""}
         self.assertIn("organization", AccountForm(data={**base, "organization": ""}).errors)
         self.assertIn("organization", AccountForm(data={**base, "organization": "PAM"}).errors)
         form = AccountForm(data={**base, "organization": "ONUDI"})

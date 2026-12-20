@@ -1,0 +1,146 @@
+"""`python manage.py ouvrir_production` : sur une base neuve, les listes de référence et le premier super
+administrateur, qui choisit son mot de passe avec un code de premier accès."""
+import os
+import re
+import secrets
+import tempfile
+from io import StringIO
+from pathlib import Path
+from unittest import skipUnless
+
+from django.contrib.auth import get_user_model
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
+
+from core import audit, codes, references
+from core import permissions as perms
+from core.models import AuditEntry
+
+ADDRESS = "coordination@exemple.org"
+SHOWN_CODE = re.compile(r"\b(\d{3}) (\d{3})\b")
+
+
+def open_production(*args, **options) -> str:
+    out = StringIO()
+    call_command("ouvrir_production", *args, stdout=out, **options)
+    return out.getvalue()
+
+
+def shown_code(output: str) -> str:
+    return "".join(SHOWN_CODE.search(output).groups())
+
+
+@override_settings(DEMO_MODE=False, KOBO_MODE="mock")
+class OpenProductionTests(TestCase):
+    def administrator(self):
+        return get_user_model().objects.select_related("profile").get(username=ADDRESS)
+
+    def test_a_new_base_gets_its_first_super_administrator(self):
+        open_production(identifiant="Coordination@Exemple.org")
+
+        account = self.administrator()
+        self.assertTrue(account.is_superuser and account.is_staff and account.is_active)
+        self.assertEqual(account.email, ADDRESS)
+        self.assertEqual(perms.role(account), perms.ADMIN)
+        self.assertEqual(account.profile.display_name, "Coordination du programme")
+        self.assertFalse(account.has_usable_password())
+
+    def test_the_name_shown_to_other_accounts_can_be_chosen(self):
+        open_production(identifiant=ADDRESS, nom="Suivi et évaluation")
+
+        self.assertEqual(self.administrator().profile.display_name, "Suivi et évaluation")
+
+    def test_the_reference_lists_are_loaded(self):
+        open_production(identifiant=ADDRESS)
+
+        lists = references.references()
+        self.assertTrue(lists)
+        for reference in lists:
+            with self.subTest(reference.label):
+                self.assertGreater(reference.count(), 0)
+
+    def test_the_code_shown_opens_the_first_session(self):
+        code = shown_code(open_production(identifiant=ADDRESS))
+        password = secrets.token_urlsafe(12)
+
+        response = self.client.post("/code/", {"username": "Coordination@Exemple.org", "code": code,
+                                               "password1": password, "password2": password})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.session.get("_auth_user_id"), str(self.administrator().pk))
+        self.assertTrue(self.administrator().check_password(password))
+
+    def test_the_code_can_go_to_a_file_instead_of_the_screen(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "premier-acces.txt"
+
+            output = open_production(identifiant=ADDRESS, fichier_code=target)
+
+            self.assertIsNone(SHOWN_CODE.search(output))
+            self.assertIn(str(target), output)
+            self.assertTrue(codes.check(self.administrator(), shown_code(target.read_text(encoding="utf-8"))))
+
+    @skipUnless(os.name == "posix", "droits Unix seulement")
+    def test_the_code_file_is_readable_by_its_owner_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "premier-acces.txt"
+            target.write_text("ancien contenu", encoding="utf-8")
+            target.chmod(0o644)
+
+            open_production(identifiant=ADDRESS, fichier_code=target)
+
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
+    def test_the_opening_is_written_in_the_journal(self):
+        open_production(identifiant=ADDRESS)
+
+        entry = AuditEntry.objects.get(action=AuditEntry.PRODUCTION_OPENED)
+        self.assertEqual((entry.target, entry.actor), (self.administrator(), None))
+        self.assertEqual(audit.sentence(entry), "Production ouverte depuis la console du serveur : "
+                                                f"{ADDRESS} est le premier super administrateur")
+
+    def test_the_same_address_gets_a_new_code_and_the_old_one_stops_working(self):
+        first = shown_code(open_production(identifiant=ADDRESS))
+        second = shown_code(open_production(identifiant=ADDRESS))
+
+        account = self.administrator()
+        self.assertEqual(get_user_model().objects.count(), 1)
+        self.assertTrue(codes.check(account, second))
+        if first != second:
+            self.assertFalse(codes.check(account, first))
+        entry = AuditEntry.objects.get(action=AuditEntry.CONSOLE_CODE)
+        self.assertEqual(audit.sentence(entry), f"Un code a été créé pour {ADDRESS} depuis la console du serveur")
+
+    def test_a_second_super_administrator_is_refused(self):
+        open_production(identifiant=ADDRESS)
+
+        with self.assertRaisesMessage(CommandError, "Un super administrateur existe déjà"):
+            open_production(identifiant="autre@exemple.org")
+        self.assertEqual(get_user_model().objects.filter(is_superuser=True).count(), 1)
+
+    def test_an_address_that_already_has_an_ordinary_account_is_refused(self):
+        get_user_model().objects.create_user(ADDRESS)
+
+        with self.assertRaisesMessage(CommandError, "a déjà un compte"):
+            open_production(identifiant=ADDRESS)
+        self.assertFalse(self.administrator().is_superuser)
+
+    def test_what_is_not_a_full_address_is_refused(self):
+        for typed in ("699112233", "coordination", "coordination@", ""):
+            with self.subTest(typed):
+                with self.assertRaisesMessage(CommandError, "adresse de courriel complète"):
+                    open_production(identifiant=typed)
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_a_base_with_the_demonstration_accounts_is_refused(self):
+        get_user_model().objects.create_user("coop.esp")
+
+        with self.assertRaisesMessage(CommandError, "comptes de démonstration"):
+            open_production(identifiant=ADDRESS)
+        self.assertFalse(get_user_model().objects.filter(username=ADDRESS).exists())
+
+    @override_settings(DEMO_MODE=True)
+    def test_the_demonstration_mode_is_refused(self):
+        with self.assertRaisesMessage(CommandError, "DEMO_MODE=0"):
+            open_production(identifiant=ADDRESS)
+        self.assertFalse(get_user_model().objects.exists())

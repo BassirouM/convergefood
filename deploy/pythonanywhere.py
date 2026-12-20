@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Mise en ligne gratuite de la démonstration sur PythonAnywhere (compte gratuit, sans carte bancaire).
+"""Mise en ligne gratuite sur PythonAnywhere (compte gratuit, sans carte bancaire).
 
 Dans une console Bash de PythonAnywhere :
 
     git clone https://github.com/BassirouM/convergefood.git
     python3.13 convergefood/deploy/pythonanywhere.py
 
-Relancer la seconde commande met le site à jour : les réglages, les secrets et les données sont gardés.
-Le script n'utilise que la bibliothèque standard : il tourne avant toute installation. Les secrets sont créés
-sur place, propres à ce site, et ne sont jamais affichés. Guide : docs/DEPLOIEMENT_GRATUIT.md.
+Le site s'installe en démonstration. Relancer la seconde commande le met à jour : les réglages, les secrets et les
+données sont gardés. Deux options changent de mode, sans rien effacer :
+
+    python3.13 convergefood/deploy/pythonanywhere.py --production coordination@exemple.org
+    python3.13 convergefood/deploy/pythonanywhere.py --demonstration
+
+La première met la démonstration de côté et ouvre une base neuve, avec un premier super administrateur à cette
+adresse. La seconde met la production de côté et reprend la démonstration. Le script n'utilise que la bibliothèque
+standard : il tourne avant toute installation. Les secrets sont créés sur place, propres à ce site, et ne sont
+jamais affichés. Guide : docs/DEPLOIEMENT_GRATUIT.md.
 """
 from __future__ import annotations
 
@@ -41,8 +48,25 @@ RELOAD_WARNINGS = frozenset({"slow_startup_error", "cname_error"})
 RESTARTED = "CONVERGEFOOD_CODE_A_JOUR"  # posée quand le script se relance après avoir téléchargé du nouveau code
 NETWORK_TIMEOUT = 90
 ERROR_LINES = 15
-MANAGE_STEPS = (("migrate", "--noinput"), ("charger_referentiels",), ("demo_setup", "--si-vide"),
-                ("collectstatic", "--noinput"))
+BASE_STEPS = (("migrate", "--noinput"), ("charger_referentiels",))
+DEMO_STEPS = (("demo_setup", "--si-vide"),)
+STATIC_STEPS = (("collectstatic", "--noinput"),)
+# Les deux modes du site, et la valeur de DEMO_MODE dans .env. Les données du mode quitté attendent dans
+# instance-<mode>, à côté de instance/ : rien n'est effacé, et le retour les reprend.
+DEMONSTRATION, PRODUCTION = "demonstration", "production"
+DEMO_MODE_VALUES = {DEMONSTRATION: "1", PRODUCTION: "0"}
+MODE_NAMES = {DEMONSTRATION: "démonstration", PRODUCTION: "production"}  # tels qu'on les écrit à l'écran
+DEMO_MODE_ON = frozenset({"1", "true", "oui", "yes", "on"})  # comme env_bool dans les réglages du projet
+ADDRESS = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
+CODE_FILE = "premier-acces-convergefood.txt"
+OWNER_ONLY = 0o600
+USAGE = (
+    "option inconnue. Trois façons de lancer ce script : sans option (installer ou mettre à jour) ; "
+    "--production adresse@exemple.org (ouvrir la production, ou y revenir) ; --demonstration (revenir à la "
+    "démonstration).")
+NO_ADDRESS = (
+    "pour ouvrir la production, donnez l'adresse de courriel complète du premier super administrateur, par exemple : "
+    "--production coordination@exemple.org. Rien n'a été changé.")
 NO_TOKEN = (
     "il manque le jeton de l'API de PythonAnywhere. Dans PythonAnywhere : menu « Account », onglet « API Token », "
     "bouton « Create a new API token ». Ouvrez ensuite une nouvelle console Bash et relancez cette commande.")
@@ -131,10 +155,69 @@ def ensure_env(path: Path, domain: str) -> bool:
     """Écrit les réglages à la première installation seulement, lisibles par le compte seul."""
     if path.exists():
         return False
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, OWNER_ONLY)
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(env_text(domain))
     return True
+
+
+def parse_arguments(argv) -> tuple[str, str]:
+    """Le mode demandé (vide : rester dans le mode en place) et l'adresse du premier super administrateur."""
+    if not argv:
+        return "", ""
+    if list(argv) == ["--demonstration"]:
+        return DEMONSTRATION, ""
+    if argv[0] == "--production" and len(argv) <= 2:
+        address = argv[1].strip().lower() if len(argv) == 2 else ""
+        if address and not ADDRESS.fullmatch(address):
+            raise Stop(NO_ADDRESS)
+        return PRODUCTION, address
+    raise Stop(USAGE)
+
+
+def current_mode(env_file: Path) -> str:
+    """Le mode écrit dans les réglages du site ; sans réglage, la démonstration, comme le projet."""
+    lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
+    values = dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+    value = values.get("DEMO_MODE", "").strip().lower()
+    return DEMONSTRATION if not value or value in DEMO_MODE_ON else PRODUCTION
+
+
+def set_setting(env_file: Path, key: str, value: str) -> None:
+    """Change une ligne des réglages sans toucher aux autres ; le fichier reste lisible par le compte seul."""
+    lines = env_file.read_text(encoding="utf-8").splitlines()
+    rank = next((index for index, line in enumerate(lines) if line.startswith(f"{key}=")), len(lines))
+    changed = [*lines[:rank], f"{key}={value}", *lines[rank + 1:]]
+    temporary = env_file.with_name(env_file.name + ".nouveau")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, OWNER_ONLY)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(changed) + "\n")
+    os.replace(temporary, env_file)
+
+
+def check_switch(project: Path, target: str, address: str) -> bool:
+    """Vrai s'il faut changer de mode. Arrête avant tout changement si le passage ne peut pas se faire."""
+    current = current_mode(project / ".env")
+    if not target or target == current:
+        return False
+    aside = project / f"instance-{current}"
+    if aside.exists():
+        raise Stop(f"le dossier {aside.name} existe déjà : il garde des données mises de côté, et rien n'a été "
+                   "changé. Renommez-le, puis relancez cette commande.")
+    if target == PRODUCTION and not address and not (project / f"instance-{PRODUCTION}").exists():
+        raise Stop(NO_ADDRESS)
+    return True
+
+
+def switch_mode(project: Path, target: str) -> None:
+    """Met de côté les données du mode en place et reprend celles de l'autre mode, s'il en a. Rien n'est effacé."""
+    current = current_mode(project / ".env")
+    active, back = project / "instance", project / f"instance-{target}"
+    if active.exists():
+        active.rename(project / f"instance-{current}")
+    if back.exists():
+        back.rename(active)
+    set_setting(project / ".env", "DEMO_MODE", DEMO_MODE_VALUES[target])
 
 
 def run_command(command, cwd: Path) -> str:
@@ -183,9 +266,10 @@ def fetch_page(url: str) -> tuple[int, str]:
         return 0, str(error)
 
 
-def restart_script(environ) -> int:
-    """Relance le script tel qu'il vient d'être téléchargé : c'est la nouvelle version qui installe."""
-    os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve())], {**environ, RESTARTED: "1"})
+def restart_script(environ, argv=()) -> int:
+    """Relance le script tel qu'il vient d'être téléchargé, avec les mêmes options : c'est la nouvelle version
+    qui installe."""
+    os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve()), *argv], {**environ, RESTARTED: "1"})
     return 0  # jamais atteint : execve remplace le processus
 
 
@@ -271,8 +355,32 @@ def check_health(domain: str, fetch, pause) -> None:
                "onglet « Web », ouvrez le fichier « error log » : sa dernière erreur dit ce qui manque.")
 
 
-def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Path, out, restart, pause) -> int:
+def closing_lines(mode: str, domain: str, project: Path, python: Path, code_file: Path | None) -> list[str]:
+    """Ce que le script dit à la fin : l'adresse, puis ce qu'il reste à faire dans ce mode."""
+    script = project / "deploy" / "pythonanywhere.py"
+    renew = "À retenir : une fois par mois, onglet « Web », bouton « Run until … from today » : il prolonge le site."
+    if mode == DEMONSTRATION:
+        return ["", f"C'est en ligne : https://{domain}",
+                "Comptes de démonstration : docs/COMPTES_DE_TEST.md. Leur mot de passe est propre à ce site :",
+                f"    grep DEMO_PASSWORD {project / '.env'}", renew,
+                f"Pour mettre à jour : python3.13 {script}"]
+    first_access = [] if code_file is None else [
+        "Premier accès du super administrateur : son code est dans un fichier que ce compte seul peut lire :",
+        f"    cat {code_file}",
+        "Sur le site : « Entrer un code », son adresse, le code, puis le mot de passe choisi. Supprimez ensuite le "
+        "fichier."]
+    return ["", f"C'est en ligne, en production : https://{domain}", *first_access,
+            "Contrôle avant d'ouvrir aux utilisateurs :",
+            f"    cd {project} && {python} manage.py verifier_production",
+            f"La démonstration est gardée dans {project / f'instance-{DEMONSTRATION}'}. Pour y revenir :",
+            f"    python3.13 {script} --demonstration", renew,
+            f"Pour mettre à jour : python3.13 {script}"]
+
+
+def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Path, out, restart, pause,
+            argv=()) -> int:
     check_python()
+    target, address = parse_arguments(list(argv))
     username = account_name(environ)
     domain, host = webapp_domain(username, environ), site_host(environ)
     if api is None:
@@ -283,17 +391,33 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
         raise Stop(f"le projet est introuvable dans {project}.")
     venv = home / ".virtualenvs" / VENV_NAME
 
+    switching = check_switch(project, target, address)
+
     out("[1/6] Code à jour")
     if update_code(project, run) and environ.get(RESTARTED) != "1":
         out("      Nouveau code téléchargé : le script se relance.")
-        return restart(environ)
+        return restart(environ, list(argv))
     out("[2/6] Bibliothèques Python (une à deux minutes la première fois)")
     python = install_libraries(project, venv, run)
     out("[3/6] Réglages du site")
     created = ensure_env(project / ".env", domain)
     out("      Réglages créés, avec des secrets propres à ce site." if created else "      Réglages gardés.")
-    out("[4/6] Base de données, données de démonstration, fichiers statiques")
-    for step in MANAGE_STEPS:
+    if switching:
+        left = current_mode(project / ".env")
+        switch_mode(project, target)
+        out(f"      Passage en {MODE_NAMES[target]} : les données de la {MODE_NAMES[left]} sont gardées dans "
+            f"instance-{left}, rien n'est effacé.")
+    mode = current_mode(project / ".env")
+    code_file = home / CODE_FILE if mode == PRODUCTION and address else None
+    if mode == DEMONSTRATION:
+        out("[4/6] Base de données, données de démonstration, fichiers statiques")
+    else:
+        out("[4/6] Base de données, listes de référence, fichiers statiques")
+    for step in (*BASE_STEPS, *(DEMO_STEPS if mode == DEMONSTRATION else ())):
+        run([python, "manage.py", *step], project)
+    if code_file is not None:
+        run([python, "manage.py", "ouvrir_production", "--identifiant", address, "--fichier-code", code_file], project)
+    for step in STATIC_STEPS:
         run([python, "manage.py", *step], project)
     out("[5/6] Application web")
     configure_webapp(api, domain, project, venv)
@@ -301,25 +425,20 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
     reload_webapp(api, domain, out)
     out("[6/6] Vérification (le site peut mettre jusqu'à trois minutes à redémarrer)")
     check_health(domain, fetch, pause)
-    for line in (
-            "", f"C'est en ligne : https://{domain}",
-            "Comptes de démonstration : docs/COMPTES_DE_TEST.md. Leur mot de passe est propre à ce site :",
-            f"    grep DEMO_PASSWORD {project / '.env'}",
-            "À retenir : une fois par mois, onglet « Web », bouton « Run until … from today » : il prolonge le site.",
-            f"Pour mettre à jour : python3.13 {project / 'deploy' / 'pythonanywhere.py'}"):
+    for line in closing_lines(mode, domain, project, python, code_file):
         out(line)
     return 0
 
 
 def main(environ=None, *, project: Path | None = None, home: Path | None = None, run=run_command, api=None,
          fetch=fetch_page, wsgi_dir: Path = Path("/var/www"), out=print, restart=restart_script,
-         pause=time.sleep) -> int:
+         pause=time.sleep, argv=None) -> int:
     environ = console_environ() if environ is None else environ
     project = Path(__file__).resolve().parent.parent if project is None else project
     home = Path.home() if home is None else home
     try:
         return install(environ, project=project, home=home, run=run, api=api, fetch=fetch, wsgi_dir=wsgi_dir,
-                       out=out, restart=restart, pause=pause)
+                       out=out, restart=restart, pause=pause, argv=sys.argv[1:] if argv is None else argv)
     except Stop as stop:
         out(f"ARRÊT : {stop}")
         return 1

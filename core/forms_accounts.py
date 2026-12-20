@@ -10,8 +10,9 @@ from dataclasses import dataclass, field
 
 from django import forms
 
+from core import identifiers
 from core import permissions as perms
-from core.forms import clean_new_username
+from core.forms import EMAIL_NEEDED, PHONE_NEEDED, clean_new_identifier
 from core.models import ORGANIZATIONS, ROLES, UserProfile
 
 CREATABLE_ROLES = (perms.SUIVI, perms.LECTEUR, perms.AGENCY_ADMIN, perms.AGENT, perms.COOPERATIVE, perms.MEMBRE)
@@ -25,6 +26,17 @@ DETAILS = {
     perms.MEMBRE: ("cooperative",),
 }
 EMPTY_DETAILS = {"cooperative": None, "partner": None, "organization": "", "kobo_username": ""}
+# L'identifiant de chaque profil : le téléphone pour une coopérative, le courriel pour une agence ou une institution.
+# Un agent de terrain d'un partenaire utilise l'un ou l'autre.
+IDENTIFIER_KIND = {
+    perms.COOPERATIVE: identifiers.PHONE,
+    perms.MEMBRE: identifiers.PHONE,
+    perms.SUIVI: identifiers.EMAIL,
+    perms.LECTEUR: identifiers.EMAIL,
+    perms.AGENCY_ADMIN: identifiers.EMAIL,
+}
+KIND_NEEDED = {identifiers.PHONE: "Une coopérative se connecte avec un numéro de téléphone. " + PHONE_NEEDED,
+               identifiers.EMAIL: "Une agence ou une institution se connecte avec une adresse de courriel. " + EMAIL_NEEDED}
 
 
 @dataclass
@@ -54,15 +66,16 @@ class _IdentityForm(forms.Form):
         error_messages={"required": "Écrivez le nom ou la fonction."},
     )
     username = forms.CharField(
-        label="Identifiant", min_length=3, max_length=40,
-        help_text="Lettres, chiffres et . - _ seulement, par exemple tresorerie.esp. La personne le tapera pour se connecter.",
+        label="Identifiant", max_length=identifiers.MAX_LENGTH,
+        help_text="Le numéro de téléphone pour une coopérative (6 99 11 22 33), l'adresse de courriel pour une agence "
+                  "ou une institution. La personne le tapera pour se connecter.",
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "none", "spellcheck": "false"}),
-        error_messages={"required": "Choisissez un identifiant.",
-                        "min_length": "L'identifiant compte au moins 3 caractères."},
+        error_messages={"required": "Écrivez le numéro de téléphone ou l'adresse de courriel."},
     )
     email = forms.EmailField(
         label="Adresse électronique (facultatif)", required=False, max_length=254,
-        help_text="Elle sert à recevoir un nouveau code si le mot de passe est oublié.",
+        help_text="Elle sert à recevoir un nouveau code si le mot de passe est oublié. Inutile si l'identifiant est "
+                  "déjà une adresse.",
         widget=forms.EmailInput(attrs={"autocomplete": "off"}),
         error_messages={"invalid": "Écrivez une adresse électronique complète, par exemple tresorerie@exemple.org."},
     )
@@ -71,11 +84,21 @@ class _IdentityForm(forms.Form):
         return " ".join(self.cleaned_data["display_name"].split())
 
     def clean_username(self):
-        return clean_new_username(self.cleaned_data["username"])
+        return clean_new_identifier(self.cleaned_data["username"])
 
 
 class MemberForm(_IdentityForm):
     """L'administrateur de la coopérative ajoute un membre : il consultera sa coopérative, sans rien modifier."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Numéro de téléphone"
+        self.fields["username"].help_text = "Ce sera son identifiant pour se connecter. Par exemple : 6 99 11 22 33."
+        self.fields["username"].error_messages["required"] = "Écrivez le numéro de téléphone."
+        self.fields["username"].widget.attrs.update({"inputmode": "tel"})
+
+    def clean_username(self):
+        return clean_new_identifier(self.cleaned_data["username"], (identifiers.PHONE,))
 
 
 class AccountForm(_IdentityForm):
@@ -127,6 +150,7 @@ class AccountForm(_IdentityForm):
         for name, empty in EMPTY_DETAILS.items():
             if name not in DETAILS[role]:
                 cleaned[name] = empty
+        self._check_identifier(role, cleaned)
         cooperative = cleaned.get("cooperative")
         if role == perms.AGENT and not cleaned.get("partner"):
             self.add_error("partner", "Choisissez le partenaire de cet agent.")
@@ -142,6 +166,17 @@ class AccountForm(_IdentityForm):
                     "Pour le remplacer, créez un membre, puis choisissez « Nommer administrateur »."
                 ))
         return cleaned
+
+    def _check_identifier(self, role: str, cleaned: dict) -> None:
+        """Le bon identifiant pour ce profil ; une adresse qui sert d'identifiant reçoit aussi les codes."""
+        identifier = cleaned.get("username")
+        if not identifier:
+            return
+        found, needed = identifiers.kind(identifier), IDENTIFIER_KIND.get(role)
+        if needed and found != needed:
+            self.add_error("username", KIND_NEEDED[needed])
+        elif found == identifiers.EMAIL and not cleaned.get("email"):
+            cleaned["email"] = identifier
 
     def groups(self) -> list[FieldGroup]:
         """Le formulaire en cadres : profil (sans titre, le champ a déjà le sien), identité, puis un cadre par profil

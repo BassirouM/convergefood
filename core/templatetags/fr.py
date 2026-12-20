@@ -187,3 +187,11 @@ def initiale_minuscule(value) -> str:
     """« Partenaire B » → « partenaire B » (dans une phrase), sans toucher au reste."""
     text = str(value or "")
     return text[:1].lower() + text[1:]
+
+
+@register.filter
+def identifiant(value) -> str:
+    """L'identifiant d'un compte tel qu'on le lit : « 6 99 11 22 33 » pour un numéro du Cameroun."""
+    from core import identifiers
+
+    return identifiers.display(str(value or ""))

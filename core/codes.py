@@ -21,7 +21,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from core import audit, throttle
+from core import audit, identifiers, throttle
 from core.models import AuditEntry, OneTimeCode
 
 logger = logging.getLogger(__name__)
@@ -60,8 +60,9 @@ def issue(user, *, by=None, validity: timedelta = GIVEN_VALIDITY) -> str:
 
 
 def find_account(username: str):
-    """Compte actif de cet identifiant (majuscules et minuscules confondues), sinon None."""
-    return get_user_model().objects.filter(username__iexact=username.strip(), is_active=True).first()
+    """Compte actif de cet identifiant, sinon None : un numéro quelle que soit la façon de le taper, une adresse
+    ou un nom sans tenir compte des majuscules."""
+    return get_user_model().objects.filter(username__iexact=identifiers.normalize(username), is_active=True).first()
 
 
 def check(user, code: str) -> bool:

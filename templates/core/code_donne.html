@@ -1,11 +1,11 @@
-{% extends BASE_TEMPLATE %}{% load ui %}
+{% extends BASE_TEMPLATE %}{% load ui fr %}
 {% block title %}Code à usage unique{% endblock %}
 {% block head_title %}Code à usage unique{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>Code pour {{ account.profile.display_name|default:account.username }}</h1>
-    <p class="sub">Identifiant&nbsp;: <span class="acc-id">{{ account.username }}</span></p>
+    <p class="sub">Identifiant&nbsp;: <span class="acc-id">{{ account.username|identifiant }}</span></p>
   </div>
 </div>
 <section class="card code-card" aria-labelledby="titre-code">

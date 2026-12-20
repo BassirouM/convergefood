@@ -1,6 +1,7 @@
-"""Contrôle avant d'ouvrir aux utilisateurs (`python manage.py verifier_production`).
+"""Ouverture de la production (`python manage.py ouvrir_production`) et contrôle avant d'ouvrir aux utilisateurs
+(`python manage.py verifier_production`).
 
-Chaque point donne OK, À FAIRE (bloquant) ou ATTENTION (à surveiller), avec ce qu'il faut faire."""
+Chaque point du contrôle donne OK, À FAIRE (bloquant) ou ATTENTION (à surveiller), avec ce qu'il faut faire."""
 import os
 import time
 from dataclasses import dataclass
@@ -10,11 +11,14 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from django.core import checks
-from django.db import DEFAULT_DB_ALIAS, connection, connections
+from django.db import DEFAULT_DB_ALIAS, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 
+from core import audit, codes, identifiers, references
+from core import permissions as perms
 from core.accounts import all_demo_usernames
 from core.backup import PREFIX
+from core.models import AuditEntry, UserProfile
 
 OK, TODO, WARN = "OK", "À FAIRE", "ATTENTION"
 NBSP = "\u00a0"
@@ -23,6 +27,60 @@ SECRET_MIN_LENGTH = 50
 KOBO_SETTINGS = ("KOBO_TOKEN", "KOBO_ASSET_UID", "KOBO_ASSET_UID_STOCK", "KOBO_ASSET_UID_PRIX", "KOBO_ASSET_UID_SBCC")
 LOCAL_HOSTS = ("", "localhost", "127.0.0.1")
 SAMPLE_SENDERS = ("example.org", "exemple.org")  # adresses des modèles de réglages
+FIRST_NAME = "Coordination du programme"  # nom du premier super administrateur, montré aux autres comptes
+
+
+class Refused(Exception):
+    """La production ne peut pas être ouverte ainsi : le message dit pourquoi et quoi faire."""
+
+
+@dataclass(frozen=True)
+class Opening:
+    account: object
+    code: str
+    created: bool  # faux : le super administrateur existait, il reçoit seulement un nouveau code
+
+
+def _first_administrator(identifier: str):
+    """Le compte qui porte déjà cet identifiant, après les refus : démonstration, compte ordinaire, autre chef."""
+    users = get_user_model().objects
+    if users.filter(username__in=all_demo_usernames()).exists():
+        raise Refused("Cette base contient les comptes de démonstration. La production part d'une base neuve : "
+                      "mettez la démonstration de côté avant d'ouvrir la production.")
+    existing = users.filter(username__iexact=identifier).first()
+    if existing is not None and not (existing.is_superuser and existing.is_active):
+        raise Refused(f"L'adresse {identifier} a déjà un compte, qui n'est pas un super administrateur actif. "
+                      "Choisissez une autre adresse.")
+    other = users.filter(is_superuser=True, is_active=True).exclude(username__iexact=identifier).first()
+    if other is not None:
+        raise Refused(f"Un super administrateur existe déjà ({other.get_username()}){NBSP}: il crée les autres "
+                      "comptes depuis « Membres et accès ».")
+    return existing
+
+
+def open_production(raw_identifier: str, display_name: str = FIRST_NAME) -> Opening:
+    """Sur une base neuve : les listes de référence et le premier super administrateur, sans mot de passe. Il le
+    choisit avec le code renvoyé. Relancer avec la même adresse donne un nouveau code."""
+    if settings.DEMO_MODE:
+        raise Refused("Le mode démonstration est allumé. Écrivez DEMO_MODE=0 dans .env, puis relancez.")
+    identifier = identifiers.email(raw_identifier or "")
+    if not identifier:
+        raise Refused("Donnez l'adresse de courriel complète du premier super administrateur, par exemple : "
+                      "--identifiant coordination@exemple.org")
+    existing = _first_administrator(identifier)
+    with transaction.atomic():
+        references.load_all()
+        if existing is None:
+            account = get_user_model().objects.create_user(username=identifier, email=identifier, password=None)
+            account.is_staff = account.is_superuser = True
+            account.save(update_fields=["is_staff", "is_superuser"])
+            UserProfile.objects.create(user=account, role=perms.ADMIN, display_name=display_name or FIRST_NAME)
+            audit.record(AuditEntry.PRODUCTION_OPENED, target=account)
+        else:
+            account = existing
+            audit.record(AuditEntry.CONSOLE_CODE, target=account)
+        code = codes.issue(account)
+    return Opening(account=account, code=code, created=existing is None)
 
 
 @dataclass(frozen=True)

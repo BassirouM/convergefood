@@ -156,6 +156,8 @@ class AuditEntry(models.Model):
     CODE_MAILED = "code_courriel"
     CODE_USED = "code_utilise"
     PASSWORD_CHANGED = "mot_de_passe_change"
+    PRODUCTION_OPENED = "production_ouverte"
+    CONSOLE_CODE = "code_console"
     ACTIONS = [
         (ACCESS_REQUESTED, "Accès demandé"),
         (ACCESS_GIVEN, "Accès donné"),
@@ -170,6 +172,8 @@ class AuditEntry(models.Model):
         (CODE_MAILED, "Code envoyé par courriel"),
         (CODE_USED, "Code utilisé"),
         (PASSWORD_CHANGED, "Mot de passe changé"),
+        (PRODUCTION_OPENED, "Production ouverte"),
+        (CONSOLE_CODE, "Code créé depuis le serveur"),
     ]
 
     at = models.DateTimeField("le", db_index=True)

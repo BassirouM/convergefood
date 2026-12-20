@@ -16,6 +16,7 @@ from plans.models import Cooperative
 MEDIA = tempfile.mkdtemp(prefix="cf-access-media-")
 PENDING_PAGE = "/acces-en-attente/"
 STRONG = "Riz-Paddy-2027!"
+NUMBER = "+237699112233"  # la forme enregistrée du numéro tapé « 6 99 11 22 33 »
 
 
 def user(username):
@@ -170,7 +171,7 @@ class AccessDecisionTests(AccessTestCase):
 
 class AccessRequestFormTests(AccessTestCase):
     def form(self, **changes):
-        data = {"cooperative": self.esp.pk, "display_name": "Trésorerie", "username": "tresorerie.esp",
+        data = {"cooperative": self.esp.pk, "display_name": "Trésorerie", "username": "6 99 11 22 33",
                 "password1": STRONG, "password2": STRONG, "site_web": ""}
         data.update(changes)
         return data
@@ -178,7 +179,7 @@ class AccessRequestFormTests(AccessTestCase):
     def test_anyone_can_ask_for_access_then_waits(self):
         response = self.client.post("/demander-un-acces/", self.form())
         self.assertRedirects(response, PENDING_PAGE, fetch_redirect_response=False)
-        created = user("tresorerie.esp")
+        created = user(NUMBER)
         self.assertEqual((created.profile.role, created.profile.cooperative), (perms.MEMBRE, None))
         request = AccessRequest.objects.get(user=created)
         self.assertEqual((request.cooperative, request.status), (self.esp, AccessRequest.PENDING))
@@ -190,7 +191,7 @@ class AccessRequestFormTests(AccessTestCase):
 
     def test_errors_create_nothing(self):
         cases = {
-            "identifiant pris": self.form(username="coop.esp"),
+            "un nom à la place du numéro": self.form(username="tresorerie.esp"),
             "mots de passe différents": self.form(password2=get_random_string(16)),
             "mot de passe trop simple": self.form(password1="12345678", password2="12345678"),
             "coopérative inconnue": self.form(cooperative=999999),
@@ -200,13 +201,22 @@ class AccessRequestFormTests(AccessTestCase):
             with self.subTest(label):
                 response = self.client.post("/demander-un-acces/", data)
                 self.assertEqual(response.status_code, 200)
-                self.assertFalse(get_user_model().objects.filter(username="tresorerie.esp").exists())
+                self.assertFalse(get_user_model().objects.filter(username__in=(NUMBER, "tresorerie.esp")).exists())
+
+    def test_a_number_that_already_has_an_account_is_refused(self):
+        self.client.post("/demander-un-acces/", self.form())
+        self.client.logout()
+
+        response = self.client.post("/demander-un-acces/", self.form(username="+237 699 11 22 33"))
+
+        self.assertContains(response, "Ce numéro a déjà un compte")
+        self.assertEqual(get_user_model().objects.filter(username=NUMBER).count(), 1)
 
     @override_settings(ACCESS_REQUEST_LIMIT=2)
     def test_requests_are_limited_per_address(self):
         for index in range(2):
-            self.client.post("/demander-un-acces/", self.form(username=f"membre{index}.esp"))
+            self.client.post("/demander-un-acces/", self.form(username=f"67700110{index}"))
             self.client.logout()
-        response = self.client.post("/demander-un-acces/", self.form(username="membre9.esp"))
+        response = self.client.post("/demander-un-acces/", self.form(username="677001109"))
         self.assertEqual(response.status_code, 429)
-        self.assertFalse(get_user_model().objects.filter(username="membre9.esp").exists())
+        self.assertFalse(get_user_model().objects.filter(username="+237677001109").exists())

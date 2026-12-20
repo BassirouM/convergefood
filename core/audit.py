@@ -30,6 +30,9 @@ SENTENCES = {
     AuditEntry.CODE_MAILED: "Un code est parti par courriel pour {target}",
     AuditEntry.CODE_USED: "{target} a choisi son mot de passe avec un code",
     AuditEntry.PASSWORD_CHANGED: "{target} a changé son mot de passe",
+    AuditEntry.PRODUCTION_OPENED: "Production ouverte depuis la console du serveur : {target} est le premier super "
+                                  "administrateur",
+    AuditEntry.CONSOLE_CODE: "Un code a été créé pour {target} depuis la console du serveur",
 }
 
 

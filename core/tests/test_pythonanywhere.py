@@ -93,16 +93,17 @@ class FakeSite:
             return self.health.pop(0) if len(self.health) > 1 else self.health[0]
         return self.health
 
-    def restart(self, environ):
+    def restart(self, environ, argv=()):
         self.restarts += 1
+        self.restart_arguments = list(argv)
         return 0
 
-    def install(self, environ=None, api="fausse"):
+    def install(self, environ=None, api="fausse", argv=()):
         environ = {"USER": "Compte", "API_TOKEN": "jeton-de-theatre"} if environ is None else environ
         return self.module.main(
             environ, project=self.project, home=self.home, run=self.run, api=self.api if api == "fausse" else api,
             fetch=self.fetch, wsgi_dir=self.wsgi_dir, out=self.shown.append, restart=self.restart,
-            pause=self.pauses.append)
+            pause=self.pauses.append, argv=list(argv))
 
     @property
     def commands(self) -> list[list[str]]:
