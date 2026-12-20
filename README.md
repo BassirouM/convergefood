@@ -2,7 +2,7 @@
 
 **Agir ensemble, nourrir durablement.**
 
-ConvergeFood est une application web libre pour suivre des coopératives agricoles et leurs plans d'engagement. Elle a été conçue pour le programme ConvergeFood (PAM et partenaires) dans l'Extrême-Nord, l'Adamaoua et l'Est du Cameroun. Elle sert aussi bien sur un ordinateur de bureau que sur un téléphone d'entrée de gamme, en 3G ou sans réseau.
+ConvergeFood est une application web libre pour suivre des coopératives agricoles et leurs plans d'engagement. Elle a été conçue pour le programme ConvergeFood, mis en œuvre dans l'Extrême-Nord, l'Adamaoua et l'Est du Cameroun par le gouvernement et cinq agences des Nations Unies (FAO, ONUDI, PAM, UNCDF, UNEP), avec le financement du Joint SDG Fund. Elle sert aussi bien sur un ordinateur de bureau que sur un téléphone d'entrée de gamme, en 3G ou sans réseau.
 
 Version 1.0.0. Les données et les comptes fournis sont fictifs.
 
@@ -16,10 +16,10 @@ Version 1.0.0. Les données et les comptes fournis sont fictifs.
 
 ## Ce que fait l'application
 
-- **Un tableau de bord pour tous les partenaires.** PAM, FAO, ONUDI, UNEP, UNCDF, MINADER et bailleurs voient l'avancement global, ce qu'il faut surveiller, et une case par engagement pour chaque coopérative. Filtres par région, filière, partenaire et coopérative ; téléchargement en Excel ; courriel chaque lundi.
+- **Un tableau de bord pour tous les partenaires.** MINADER, FAO, ONUDI, PAM, UNCDF, UNEP et bailleurs voient l'avancement global, ce qu'il faut surveiller, et une case par engagement pour chaque coopérative. Filtres par région, filière, partenaire et coopérative ; téléchargement en Excel ; courriel chaque lundi.
 - **Un espace sur téléphone pour chaque coopérative.** Il s'installe comme une application et reste consultable hors ligne. La personne désignée par la coopérative déclare l'avancement de ses engagements, avec une photo, ses stocks, ses documents et sa fiche. Une saisie faite sans réseau part seule au retour du réseau, une seule fois.
 - **Kobo ou MoDa au centre.** La plateforme lit le serveur KoboToolbox ou le MoDa du PAM, y renvoie les validations, et y envoie ce qui est saisi chez elle. Les quatre formulaires sont fournis au format XLSForm.
-- **Des contenus pour les producteurs.** Messages de sensibilisation et conseils agricoles par filière, avec photos, sons et vidéos. Une agence propose, le PAM valide avant la publication.
+- **Des contenus pour les producteurs.** Messages de sensibilisation et conseils agricoles par filière, avec photos, sons et vidéos. Une agence propose, la coordination du programme valide avant la publication.
 - **Des modules que l'on ajoute au fil du temps.** Chaque module apporte ses pages, ses droits, ses formulaires Kobo et ses alertes. Le socle le découvre seul.
 
 | Module | Ce qu'il apporte |
@@ -30,7 +30,7 @@ Version 1.0.0. Les données et les comptes fournis sont fictifs.
 | Stocks des magasins | Entrées et sorties, soldes, fiche de stock à imprimer. |
 | Prix des marchés | Relevés hebdomadaires, variations, courbes sur 12 semaines. |
 | Nutrition et SBCC | Séances de sensibilisation, messages illustrés, conseils par filière. |
-| Registre des coopératives | Fiche de chaque coopérative, mises à jour confirmées par le PAM, documents. |
+| Registre des coopératives | Fiche de chaque coopérative, mises à jour confirmées par la coordination, documents. |
 
 Le guide pour ajouter un module est dans [docs/MODULES.md](docs/MODULES.md).
 
@@ -38,9 +38,9 @@ Le guide pour ajouter un module est dans [docs/MODULES.md](docs/MODULES.md).
 
 | Profil | Ce qu'il peut faire |
 |---|---|
-| Super administrateur (PAM) | Tout voir, créer les comptes, valider ce que les autres proposent. |
-| Sous-bureau du PAM | Suivre les coopératives, confirmer les déclarations, relier Kobo. |
-| Administrateur d'agence | Proposer des messages et des conseils, que le PAM valide. |
+| Super administrateur (coordination du programme) | Tout voir, créer les comptes, valider ce que les autres proposent. |
+| Sous-bureau | Suivre les coopératives, confirmer les déclarations, relier Kobo. |
+| Administrateur d'agence | Proposer des messages et des conseils, que la coordination valide. |
 | Agence ou institution (lecture) | Tableau de bord, courriel du lundi, téléchargements. C'est le profil du MINADER et des agences des Nations unies. |
 | Agent d'un partenaire | Consulter les coopératives qu'il suit. |
 | Administrateur de coopérative | Mettre à jour le plan, les stocks, les documents et la fiche de sa coopérative. |

@@ -15,6 +15,8 @@ from django.test import TestCase, override_settings
 from core import audit, codes, references
 from core import permissions as perms
 from core.models import AuditEntry
+from core.testing import close_response
+from core.tests.test_permissions import MATRIX
 
 ADDRESS = "coordination@exemple.org"
 SHOWN_CODE = re.compile(r"\b(\d{3}) (\d{3})\b")
@@ -144,3 +146,42 @@ class OpenProductionTests(TestCase):
         with self.assertRaisesMessage(CommandError, "DEMO_MODE=0"):
             open_production(identifiant=ADDRESS)
         self.assertFalse(get_user_model().objects.exists())
+
+
+@override_settings(DEMO_MODE=False, KOBO_MODE="mock")
+class EmptyProductionPagesTests(TestCase):
+    """Juste après l'ouverture : aucune coopérative, aucun plan, aucune visite. Chaque page ouverte au super
+    administrateur s'affiche, ou dit « introuvable » quand elle vise une coopérative qui n'existe pas encore. Aucune
+    ne tombe en panne."""
+
+    DEMONSTRATION_ONLY = ("/demo/reinitialiser/",)
+
+    def test_what_belongs_to_the_demonstration_is_refused_in_production(self):
+        open_production(identifiant=ADDRESS)
+        self.client.force_login(get_user_model().objects.get(username=ADDRESS))
+
+        for url in self.DEMONSTRATION_ONLY:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url).status_code, 403)
+
+    def test_every_page_of_the_super_administrator_opens_on_the_new_base(self):
+        open_production(identifiant=ADDRESS)
+        self.client.force_login(get_user_model().objects.get(username=ADDRESS))
+        pages = [url for url, codes_by_profile in MATRIX.items()
+                 if codes_by_profile[0] == 200 and url not in self.DEMONSTRATION_ONLY]
+        self.assertGreater(len(pages), 40)
+
+        for url in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                close_response(response)
+                self.assertIn(response.status_code, (200, 302, 404))
+
+    def test_the_pages_that_list_things_say_that_nothing_is_there_yet(self):
+        open_production(identifiant=ADDRESS)
+        self.client.force_login(get_user_model().objects.get(username=ADDRESS))
+
+        for url in ("/", "/tableau-de-bord/", "/plans/", "/retards/", "/sauvegarde/"):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
