@@ -7,6 +7,8 @@ PythonAnywhere, et l'on contrôle : la page de santé et la page de connexion en
 le refus du mot de passe publié, puis une mise à jour qui garde les réglages et les données. Vient ensuite le
 passage en production : base neuve, premier super administrateur qui entre avec son code, contrôle de production
 sans point bloquant ; puis le retour à la démonstration, intacte ; puis le retour à la production, intacte elle aussi.
+Enfin un second compte, neuf, sur le système européen : il ouvre directement en production, sans aucune donnée de
+démonstration, puis se met à jour. C'est la façon de tenir deux sites, l'un pour la formation, l'autre pour la production.
 
     python outils/essai_pythonanywhere.py
 
@@ -54,6 +56,14 @@ print(json.dumps({
 
 
 ADDRESS = "coordination@exemple.org"
+# Le second compte de la répétition : neuf, sur le système européen de PythonAnywhere.
+PRODUCTION_ENVIRON = {"USER": "essaiproduction", "API_TOKEN": "sans-objet",
+                      "PYTHONANYWHERE_DOMAIN": "eu.pythonanywhere.com", "PYTHONANYWHERE_SITE": "eu.pythonanywhere.com"}
+# Ce qu'un site en production doit répondre une fois que son premier super administrateur a choisi son mot de passe.
+IN_PRODUCTION = {"sante": 200, "etat": "ok", "connexion": 200, "mode_demonstration": False, "connexion_rapide": 404,
+                 "comptes": 1, "super_administrateurs": 1, "cooperatives": 0, "mot_de_passe": True,
+                 "points_a_faire": []}
+FIRST_ACCESS = {"premier_acces": 302, "accueil_apres_le_code": 200}
 # Le même contrôle pour la production. Avec un fichier de code : le premier super administrateur choisit son mot de
 # passe par la page « Entrer un code ». Sans fichier : son mot de passe doit encore ouvrir sa session.
 PROBE_PRODUCTION = r"""
@@ -161,15 +171,12 @@ def rehearse_modes(install, demo_probe, production_probe, project: Path, home: P
     """Production, retour à la démonstration, retour à la production : rien ne doit se perdre en route."""
     password = secrets.token_urlsafe(12)
     code_file = home / "premier-acces-convergefood.txt"
-    expected = {"sante": 200, "etat": "ok", "connexion": 200, "mode_demonstration": False, "connexion_rapide": 404,
-                "comptes": 1, "super_administrateurs": 1, "cooperatives": 0, "mot_de_passe": True,
-                "points_a_faire": []}
 
     if install(["--production", ADDRESS]) != 0:
         return ["le passage en production s'est arrêté"]
     opened = production_probe(password, code_file)
     print("En production :", opened)
-    missed = differences(opened, {**expected, "premier_acces": 302, "accueil_apres_le_code": 200})
+    missed = differences(opened, {**IN_PRODUCTION, **FIRST_ACCESS})
     if not (project / "instance-demonstration" / "db.sqlite3").exists():
         missed.append("la base de démonstration n'a pas été gardée de côté")
 
@@ -186,7 +193,47 @@ def rehearse_modes(install, demo_probe, production_probe, project: Path, home: P
         return [*missed, "le retour à la production s'est arrêté"]
     again = production_probe(password, None)
     print("De retour en production :", again)
-    return [*missed, *differences(again, expected)]
+    return [*missed, *differences(again, IN_PRODUCTION)]
+
+
+def rehearse_new_production_site(deploy) -> list[str]:
+    """Un second compte, neuf : il ouvre directement en production, puis se met à jour sans rien changer."""
+    home, www = WORK / "home_production", WORK / "var_www_production"
+    project = home / "convergefood"
+    www.mkdir(parents=True)
+    print(f"Second site, ouvert directement en production : {copy_project(project)} fichiers.")
+    domain = deploy.webapp_domain(PRODUCTION_ENVIRON["USER"], PRODUCTION_ENVIRON)
+    python = deploy.venv_python(home / ".virtualenvs" / deploy.VENV_NAME)
+    start = www / f"{domain.replace('.', '_')}_wsgi.py"
+    api, password = FakeApi(), secrets.token_urlsafe(12)
+
+    def fetch(url: str) -> tuple[int, str]:
+        report = probe(python, start, domain, project)
+        return report.get("sante", 0), json.dumps({"etat": report.get("etat", ""), "detail": report.get("erreur", "")})
+
+    def install(argv=()) -> int:
+        return deploy.main(PRODUCTION_ENVIRON, project=project, home=home, api=api, fetch=fetch, wsgi_dir=www,
+                           pause=lambda seconds: None, argv=list(argv))
+
+    if install(["--production", ADDRESS]) != 0:
+        return ["l'installation directe en production s'est arrêtée"]
+    opened = probe_production(python, start, domain, password, home / "premier-acces-convergefood.txt")
+    print(f"Second site ({domain}), en production :", opened)
+    missed = differences(opened, {**IN_PRODUCTION, **FIRST_ACCESS})
+    if (project / "instance-demonstration").exists():
+        missed.append("le second site a mis une démonstration de côté alors qu'il n'en a jamais eu")
+    settings_before = (project / ".env").read_bytes()
+
+    if install() != 0:
+        return [*missed, "la mise à jour du second site s'est arrêtée"]
+    updated = probe_production(python, start, domain, password, None)
+    print("Second site, après la mise à jour :", updated)
+    missed += differences(updated, IN_PRODUCTION)
+    if (project / ".env").read_bytes() != settings_before:
+        missed.append("la mise à jour du second site a changé ses réglages")
+    if api.calls.count(("POST", "webapps/")) != 1:
+        missed.append("l'application web du second site n'a pas été créée une seule fois")
+    return missed
 
 
 def rehearse(deploy) -> list[str]:
@@ -248,7 +295,8 @@ def clean_up() -> None:
 def main() -> int:
     clean_up()
     try:
-        missed = rehearse(load_script())
+        deploy = load_script()
+        missed = [*rehearse(deploy), *rehearse_new_production_site(deploy)]
     finally:
         clean_up()
     for line in missed:

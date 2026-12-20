@@ -167,6 +167,61 @@ class OpeningProductionTests(ModeCase):
         self.assertFalse((site.project / "instance-demonstration").exists())
 
 
+class NewSiteInProductionTests(ModeCase):
+    """Un compte neuf ouvre directement en production : la démonstration vit alors sur un autre site."""
+
+    def test_a_new_site_opens_in_production_without_any_demonstration_data(self):
+        site = self.site()
+
+        self.assertEqual(site.install(argv=PRODUCTION), 0, site.text)
+
+        self.assertEqual(env_values(site.project / ".env")["DEMO_MODE"], "0")
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "ouvrir_production", *LAST])
+
+    def test_the_first_super_administrator_of_a_new_site_gets_a_code_in_a_file(self):
+        site = self.site()
+
+        site.install(argv=PRODUCTION)
+
+        command = next(command for command in site.commands if "ouvrir_production" in command)
+        self.assertEqual(command[command.index("--identifiant") + 1], ADDRESS)
+        self.assertEqual(command[command.index("--fichier-code") + 1],
+                         str(site.home / "premier-acces-convergefood.txt"))
+
+    def test_nothing_is_set_aside_and_the_script_does_not_say_so(self):
+        site = self.site()
+
+        site.install(argv=PRODUCTION)
+
+        self.assertFalse((site.project / "instance-demonstration").exists())
+        self.assertIn("Site ouvert directement en production : aucune donnée de démonstration n'est chargée.",
+                      site.text)
+        self.assertNotIn("instance-demonstration", site.text)
+        self.assertNotIn("--demonstration", site.text)
+        self.assertIn("verifier_production", site.text)
+        self.assertNotIn("DEMO_PASSWORD", site.text)
+
+    def test_an_update_of_such_a_site_stays_in_production_and_names_no_demonstration(self):
+        site = self.site()
+        site.install(argv=PRODUCTION)
+        site.events.clear()
+        site.shown.clear()
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", *LAST])
+        self.assertNotIn("instance-demonstration", site.text)
+        self.assertNotIn("--demonstration", site.text)
+
+    def test_a_site_that_keeps_a_demonstration_aside_still_says_how_to_come_back_to_it(self):
+        site = self.production()
+
+        self.assertEqual(site.install(), 0, site.text)
+
+        self.assertIn("instance-demonstration", site.text)
+        self.assertIn("--demonstration", site.text)
+
+
 class ProductionUpdateTests(ModeCase):
     def test_an_update_in_production_never_loads_the_demonstration(self):
         site = self.production()

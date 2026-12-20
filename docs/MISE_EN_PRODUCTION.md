@@ -8,12 +8,12 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 
 | Sujet | État |
 |---|---|
-| Site en ligne | En démonstration, sur un compte gratuit de PythonAnywhere. Les données sont fictives et la date est simulée (19 avril 2027). |
-| Passage en production | Prêt : une commande met la démonstration de côté et ouvre une base neuve. Répété sur un ordinateur avec de vraies commandes. Pas encore fait en ligne. |
-| Retour à la démonstration | Prêt : une commande, rien n'est effacé dans un sens ni dans l'autre. |
+| Site de démonstration | En ligne, sur un compte gratuit de PythonAnywhere. Les données sont fictives et la date est simulée (19 avril 2027). Il reste en ligne pour les essais et les formations. |
+| Site de production | À installer sur un second compte gratuit : une commande l'ouvre directement en production, avec une base neuve et sans aucune donnée fictive. Répété sur un ordinateur avec de vraies commandes. Pas encore fait en ligne. |
+| Un seul site, deux modes | Possible aussi : une commande passe un même site de la démonstration à la production, une autre le ramène. Rien n'est effacé dans un sens ni dans l'autre. |
 | Comptes | Numéro de téléphone pour les coopératives, adresse de courriel pour les agences et les institutions. Chaque personne choisit son mot de passe avec un code de premier accès. |
 | Plans d'engagement | La page « Import » donne un modèle Excel et charge les vrais plans. Le nombre d'engagements peut varier d'une coopérative à l'autre. |
-| Liaison Kobo | Outils prêts, essayés contre le Kobo simulé. Pas encore essayés sur un vrai compte : il reste à le créer. |
+| Liaison Kobo | Essayée le 20 décembre 2026 depuis un ordinateur, sur un compte gratuit de KoboToolbox : envoi, lecture, photo, validation et suppression. Le site de production n'y est pas encore relié. |
 | Sauvegardes | La commande existe et la restauration a été essayée. Sur le compte gratuit, rien n'est automatique : le super administrateur télécharge une sauvegarde depuis son menu, « Sauvegarde ». |
 | Courriels | En démonstration, ils sont écrits dans des fichiers. L'envoi réel n'a pas été essayé. |
 
@@ -23,7 +23,7 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 |---|---|---|
 | L'envoi du dernier code sur GitHub | Le site en ligne se met à jour à partir de GitHub. | Responsable |
 | L'adresse de courriel du premier super administrateur | Ce sera son identifiant. Il crée ensuite tous les autres comptes. | Responsable |
-| Un accord pour passer le site en production | Les visiteurs ne verront plus la démonstration. Elle est gardée de côté et peut revenir. | Responsable |
+| Un second compte gratuit chez PythonAnywhere | Le site de production s'y installe. Le site de démonstration reste en ligne pour les essais et les formations. | Responsable |
 | Un compte Kobo de test et sa clé | Essayer la liaison dans les deux sens (`ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat`). | Responsable |
 | La liste des coopératives et leurs plans d'engagement | À saisir dans le modèle Excel de la page « Import ». | Coordination et partenaires |
 | Le numéro de téléphone de l'administrateur de chaque coopérative | Ce sera son identifiant. Une seule personne désignée par coopérative. | Partenaires de terrain |
@@ -47,9 +47,9 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 
 1. Envoyer le dernier code sur GitHub, puis mettre le site à jour.
 2. Essayer la liaison avec un vrai Kobo, d'abord sur l'ordinateur. Fait le 20 décembre 2026 : l'essai a réussi sur un compte gratuit de KoboToolbox.
-3. Passer le site en production : `--production` avec l'adresse du premier super administrateur.
+3. Installer le site de production sur un second compte gratuit : `--production` avec l'adresse du premier super administrateur. Le site de démonstration reste en ligne.
 4. Lancer le contrôle de production (`python manage.py verifier_production`) : aucune ligne « À FAIRE » ne doit rester.
-5. Relier le site au vrai Kobo.
+5. Relier le site de production au vrai Kobo.
 6. Charger les vrais plans d'engagement par la page « Import ».
 7. Créer les comptes des équipes, puis celui de l'administrateur de chaque coopérative du pilote.
 8. Faire l'essai pilote, quatre semaines.
@@ -82,11 +82,11 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 | Sujet | État |
 |---|---|
 | Recette en conditions de production | Faite le 19 décembre 2026 : base PostgreSQL vide, réglages de production, parcours de chaque profil, essai de charge. Voir `docs/RECETTE.md`. |
-| Passage en production du site gratuit | Répété le 20 décembre 2026 sur un ordinateur : base neuve, premier accès du super administrateur par son code, contrôle de production sans point bloquant, retour à la démonstration, retour à la production. Pas encore fait sur le vrai compte. |
+| Site de production gratuit | Répété le 20 décembre 2026 sur un ordinateur, des deux façons : un second site ouvert directement en production, puis mis à jour ; un seul site passé en production, ramené à la démonstration, puis à la production. À chaque fois : base neuve, premier accès du super administrateur par son code, contrôle de production sans point bloquant. Pas encore fait sur un vrai compte. |
 | Tests automatiques sur PostgreSQL 16 | Essayé sur l'ordinateur de démonstration, le 16 décembre 2026. Pas relancé depuis. |
 | Sauvegarde et restauration | Essayé, sur SQLite et sur PostgreSQL. |
 | Contrôle de déploiement de Django | Essayé avec les réglages de production. |
-| Liaison Kobo ou MoDa | Essayé contre le serveur simulé livré avec l'application. Pas sur un vrai serveur. |
+| Liaison Kobo ou MoDa | Essayée le 20 décembre 2026 sur un compte gratuit de KoboToolbox, depuis un ordinateur : réussie dans les deux sens. Pas encore depuis le site en ligne, ni sur le serveur Kobo d'une organisation, ni sur MoDa. |
 | Installation avec Docker | Essayée par le contrôle automatique de GitHub. Les fichiers Caddy et le service Linux sont écrits, pas exécutés. |
 | Envoi réel de courriels | Pas essayé. |
 | Installation sur un vrai téléphone | À faire par le responsable. |

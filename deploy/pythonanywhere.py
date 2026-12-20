@@ -13,9 +13,14 @@ données sont gardés. Deux options changent de mode, sans rien effacer :
     python3.13 convergefood/deploy/pythonanywhere.py --demonstration
 
 La première met la démonstration de côté et ouvre une base neuve, avec un premier super administrateur à cette
-adresse. La seconde met la production de côté et reprend la démonstration. Le script n'utilise que la bibliothèque
-standard : il tourne avant toute installation. Les secrets sont créés sur place, propres à ce site, et ne sont
-jamais affichés. Guide : docs/DEPLOIEMENT_GRATUIT.md.
+adresse. La seconde met la production de côté et reprend la démonstration.
+
+Pour tenir deux sites, l'un pour la démonstration et la formation, l'autre pour la production, il faut deux comptes.
+Sur le compte neuf de la production, la première commande porte l'option --production : le site ouvre directement
+en production, sans aucune donnée de démonstration.
+
+Le script n'utilise que la bibliothèque standard : il tourne avant toute installation. Les secrets sont créés sur
+place, propres à ce site, et ne sont jamais affichés. Guide : docs/DEPLOIEMENT_GRATUIT.md.
 """
 from __future__ import annotations
 
@@ -222,6 +227,16 @@ def switch_mode(project: Path, target: str) -> None:
     set_setting(project / ".env", "DEMO_MODE", DEMO_MODE_VALUES[target])
 
 
+def switch_line(target: str, left: str, moved: bool) -> str:
+    """Ce que le script dit du changement de mode. Sur un compte neuf, il n'y a encore aucune donnée à garder."""
+    if moved:
+        return (f"      Passage en {MODE_NAMES[target]} : les données de la {MODE_NAMES[left]} sont gardées dans "
+                f"instance-{left}, rien n'est effacé.")
+    if target == PRODUCTION:
+        return "      Site ouvert directement en production : aucune donnée de démonstration n'est chargée."
+    return f"      Passage en {MODE_NAMES[target]}."
+
+
 def run_command(command, cwd: Path) -> str:
     """Lance une commande sans rien afficher ; si elle échoue, montre la fin de ce qu'elle a écrit."""
     result = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True, text=True,
@@ -371,11 +386,13 @@ def closing_lines(mode: str, domain: str, project: Path, python: Path, code_file
         f"    cat {code_file}",
         "Sur le site : « Entrer un code », son adresse, le code, puis le mot de passe choisi. Supprimez ensuite le "
         "fichier."]
+    aside = project / f"instance-{DEMONSTRATION}"
+    way_back = [] if not aside.exists() else [
+        f"La démonstration est gardée dans {aside}. Pour y revenir :",
+        f"    python3.13 {script} --demonstration"]
     return ["", f"C'est en ligne, en production : https://{domain}", *first_access,
             "Contrôle avant d'ouvrir aux utilisateurs :",
-            f"    cd {project} && {python} manage.py verifier_production",
-            f"La démonstration est gardée dans {project / f'instance-{DEMONSTRATION}'}. Pour y revenir :",
-            f"    python3.13 {script} --demonstration", renew,
+            f"    cd {project} && {python} manage.py verifier_production", *way_back, renew,
             f"Pour mettre à jour : python3.13 {script}"]
 
 
@@ -405,10 +422,9 @@ def install(environ, *, project: Path, home: Path, run, api, fetch, wsgi_dir: Pa
     created = ensure_env(project / ".env", domain)
     out("      Réglages créés, avec des secrets propres à ce site." if created else "      Réglages gardés.")
     if switching:
-        left = current_mode(project / ".env")
+        left, moved = current_mode(project / ".env"), (project / "instance").exists()
         switch_mode(project, target)
-        out(f"      Passage en {MODE_NAMES[target]} : les données de la {MODE_NAMES[left]} sont gardées dans "
-            f"instance-{left}, rien n'est effacé.")
+        out(switch_line(target, left, moved))
     mode = current_mode(project / ".env")
     code_file = home / CODE_FILE if mode == PRODUCTION and address else None
     if mode == DEMONSTRATION:

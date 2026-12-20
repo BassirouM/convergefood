@@ -530,6 +530,13 @@ class GuideTests(SimpleTestCase):
         self.assertIn("git clone https://github.com/BassirouM/convergefood.git", guide)
         self.assertIn("python3.13 convergefood/deploy/pythonanywhere.py", guide)
 
+    def test_the_guide_says_how_to_keep_a_site_for_training_and_another_for_production(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+
+        self.assertIn("python3.13 convergefood/deploy/pythonanywhere.py --production coordination@exemple.org", guide)
+        self.assertIn("eu.pythonanywhere.com", guide)
+        self.assertIn("Deux sites", guide)
+
     def test_the_readme_points_to_the_free_hosting_guide(self):
         self.assertIn("docs/DEPLOIEMENT_GRATUIT.md", (BASE / "README.md").read_text(encoding="utf-8"))
 

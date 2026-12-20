@@ -7,10 +7,10 @@ ConvergeFood peut se montrer et s'essayer sans rien payer. Ce guide donne les tr
 | Essayer sur un ordinateur | `DEMARRER.bat` | visible sur cet ordinateur seulement |
 | Montrer sur des téléphones, tout de suite | `METTRE_EN_LIGNE.bat` : un lien temporaire | l'ordinateur reste allumé ; l'adresse change à chaque lancement |
 | Démonstration en ligne, à une adresse qui reste | PythonAnywhere, compte gratuit | voir « Les limites du compte gratuit » |
-| Essai pilote avec de vraies données | le même site, passé en production | pas de sauvegarde automatique : à faire à la main |
+| Essai pilote avec de vraies données | un second site gratuit, ouvert directement en production | pas de sauvegarde automatique : à faire à la main |
 | Liaison avec un vrai Kobo | KoboToolbox, compte gratuit « Community » | 5 000 envois par mois, 1 Go |
 
-Les données de la démonstration sont fictives. Pour un essai pilote, voir « Passer en production sur le site gratuit ». Pour toutes les coopératives, suivez [DEPLOIEMENT_PAS_A_PAS.md](DEPLOIEMENT_PAS_A_PAS.md).
+Les données de la démonstration sont fictives. Pour un essai pilote, voir « Deux sites : la démonstration pour former, la production pour travailler ». Pour toutes les coopératives, suivez [DEPLOIEMENT_PAS_A_PAS.md](DEPLOIEMENT_PAS_A_PAS.md).
 
 ## La démonstration en ligne sur PythonAnywhere
 
@@ -61,9 +61,31 @@ python3.13 ~/convergefood/deploy/pythonanywhere.py
 
 La commande télécharge le nouveau code, met la base à jour et recharge le site. Les réglages, les secrets et les données sont gardés. Les téléphones prennent ensuite la nouvelle version seuls.
 
-### Passer en production sur le site gratuit
+### Deux sites : la démonstration pour former, la production pour travailler
 
-Le même site peut quitter la démonstration et recevoir de vraies données, pour un essai pilote. La démonstration n'est pas effacée : elle est mise de côté, et une commande la fait revenir.
+Le plus sûr est de tenir deux sites, chacun sur son compte gratuit :
+
+- le premier reste en démonstration : il sert aux essais et aux formations, avec ses données fictives ;
+- le second ne reçoit que les vraies données.
+
+Personne ne risque alors de saisir un essai au milieu des vraies données. PythonAnywhere accepte un second compte gratuit pour cet usage, avec la même adresse de courriel. On s'y connecte alors avec le nom du compte, pas avec l'adresse.
+
+1. Créer le second compte sur le site européen de PythonAnywhere, `eu.pythonanywhere.com`. C'est un système à part, avec ses serveurs en Europe : le navigateur y reste connecté en même temps qu'au premier compte. L'adresse du site sera `https://<nom du compte>.eu.pythonanywhere.com`.
+2. Créer son jeton de l'API, comme à l'étape 2 plus haut.
+3. Dans une console Bash de ce second compte :
+
+```bash
+git clone https://github.com/BassirouM/convergefood.git
+python3.13 convergefood/deploy/pythonanywhere.py --production coordination@exemple.org
+```
+
+Remplacez l'adresse par celle du premier super administrateur : ce sera son identifiant. Le site ouvre directement en production : une base neuve, les listes de référence, aucune donnée fictive, et le code de premier accès du super administrateur dans un fichier. La suite est la même que pour un seul site : voir « Ensuite », plus bas.
+
+Chaque site se met à jour dans la console de son compte, par la commande de « Mettre à jour ». Seul le site de production se relie au vrai Kobo : la démonstration garde son Kobo simulé.
+
+### Un seul site : le passer en production
+
+Avec un seul compte, le même site peut quitter la démonstration et recevoir de vraies données, pour un essai pilote. La démonstration n'est pas effacée : elle est mise de côté, et une commande la fait revenir.
 
 ```bash
 python3.13 ~/convergefood/deploy/pythonanywhere.py --production coordination@exemple.org
@@ -104,7 +126,7 @@ C'est validé quand :
 - le super administrateur ouvre sa session avec son adresse et le mot de passe qu'il a choisi ;
 - le contrôle de production ne laisse aucune ligne « À FAIRE ».
 
-Ce passage a été répété sur un ordinateur, avec de vraies commandes et une fausse API de PythonAnywhere : production, retour à la démonstration, retour à la production, sans rien perdre. Il n'a pas encore tourné sur un vrai compte.
+Les deux façons ont été répétées sur un ordinateur, avec de vraies commandes et une fausse API de PythonAnywhere : un second site ouvert directement en production, puis mis à jour ; et, sur un seul site, production, retour à la démonstration, retour à la production, sans rien perdre. Elles n'ont pas encore tourné sur un vrai compte.
 
 ### Relier un vrai Kobo
 
