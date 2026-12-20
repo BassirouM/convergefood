@@ -6,7 +6,7 @@ Trois façons de faire tourner l'application, de la plus simple à la plus durab
 
 1. **Démonstration sur un ordinateur Windows**, en local.
 2. **Lien public temporaire** pour la démonstration, sans compte ni hébergeur.
-3. **Hébergement durable** sur un serveur du PAM, avec HTTPS et le vrai Kobo.
+3. **Hébergement durable** sur un serveur loué ou sur celui d'une organisation du programme, avec HTTPS et le vrai Kobo.
 
 ## 1. Démonstration sur un ordinateur Windows
 
@@ -181,7 +181,7 @@ Pour chaque formulaire, il envoie une soumission d'essai comme depuis un télép
 Ce qui est prouvé, et ce qui reste à confirmer :
 
 - **Prouvé ici.** Les deux dialectes sont essayés par de vraies requêtes HTTP contre le serveur simulé livré avec l'application (`/kobo-mock/`) : lecture par pages, validation écrite puis relue, saisie envoyée puis relue, photo envoyée puis téléchargée, suppression, pannes expliquées. Les quatre fichiers XLSForm sont acceptés sans avertissement par pyxform, le convertisseur qu'utilisent Kobo et Ona. Les adresses et les formats de KoboToolbox suivent sa documentation et son schéma d'API publics.
-- **Pas encore essayé sur un vrai serveur.** L'essai est prêt (`essayer_kobo`) ; il attend un compte de test KoboToolbox. Le dialecte Ona est écrit d'après l'API publique d'Ona.
+- **Pas encore essayé sur un vrai serveur.** L'essai est prêt (`essayer_kobo`) ; il attend un compte de test KoboToolbox. Sur un poste Windows, deux fichiers à double-cliquer le font sans rien taper d'autre que la clé : `ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat` (voir « Relier un vrai Kobo » dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.md)). Le dialecte Ona est écrit d'après l'API publique d'Ona.
 - **À confirmer avec l'équipe MoDa, au premier essai réel :**
   - l'adresse de l'API de MoDa et le jeton d'un compte de service ;
   - le droit de ce compte d'ajouter des soumissions et de les valider ;
@@ -271,6 +271,7 @@ La commande écrit une archive datée, `convergefood-sauvegarde-AAAAMMJJ-HHMMSS.
 - Avec PostgreSQL, `pg_dump` doit être installé sur le serveur, dans la même version majeure que la base (paquet `postgresql-client`).
 - Le fichier `.env` n'est pas dans l'archive : gardez-le à part, dans un coffre de mots de passe.
 - Une sauvegarde gardée sur le même disque ne protège pas d'une panne du serveur : l'équipe informatique copie le dossier des sauvegardes ailleurs chaque nuit.
+- Sans ligne de commande : le super administrateur ouvre son menu, « Sauvegarde », puis « Télécharger une sauvegarde ». L'archive est faite à la demande, envoyée, puis effacée du serveur. Elle part sans les sessions ouvertes : après une restauration, chacun se reconnecte. Chaque téléchargement est écrit dans le journal des accès.
 
 Pour restaurer : arrêter l'application, puis remettre la base (`pg_restore --clean --if-exists --no-owner -d convergefood base.dump`, ou copier `base.sqlite3` à la place de `instance/db.sqlite3`) et le dossier `media/` à la place de `instance/media/`, et redémarrer. Faites cet essai une fois avant l'ouverture.
 

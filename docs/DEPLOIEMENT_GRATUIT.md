@@ -139,7 +139,7 @@ Ce parcours est écrit et testé avec de fausses commandes. Il n'a pas encore to
 - **Un clic par mois** : dans l'onglet « Web », le bouton « Run until … from today » prolonge le site. Sans ce clic, le site s'arrête au bout d'un mois.
 - **Pas de liaison avec MoDa** : un compte gratuit n'appelle que les sites d'une liste tenue par PythonAnywhere. `kf.kobotoolbox.org`, `eu.kobotoolbox.org` et `api.ona.io` y sont (liste lue le 20 décembre 2026) ; les serveurs du PAM n'y sont pas. PythonAnywhere accepte les demandes d'ajout pour les API publiques.
 - **Pas de tâche planifiée** : aucune sauvegarde automatique, pas de synchronisation de nuit, pas de courriel du lundi automatique. Tout se lance à la main.
-- **Sauvegarde à la main** : après chaque journée de saisie, `cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py sauvegarder --dossier ~/sauvegardes`, puis télécharger l'archive depuis l'onglet « Files ».
+- **Sauvegarde à la main** : après chaque journée de saisie, le super administrateur ouvre son menu, « Sauvegarde », puis « Télécharger une sauvegarde ». L'archive contient la base et les fichiers envoyés, sans les sessions ouvertes. Elle se garde hors du site, en lieu sûr. La même chose depuis la console : `cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py sauvegarder --dossier ~/sauvegardes`.
 - **Envoi de courriels** : pas essayé sur le compte gratuit. Sans serveur d'envoi, les administrateurs donnent les codes de mot de passe de vive voix, depuis « Membres et accès ».
 - **Un seul site, 512 Mo de disque, un seul processus** : prévu pour une démonstration, pas pour toutes les coopératives.
 - **100 secondes de calcul par jour dans les consoles** : l'installation et les mises à jour en consomment.

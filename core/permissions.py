@@ -347,6 +347,11 @@ def can_reset_demo(user) -> bool:
     return bool(settings.DEMO_MODE) and role(user) in (ADMIN, SUIVI)
 
 
+def can_download_backup(user) -> bool:
+    """La sauvegarde contient tous les comptes et toutes les données : le super administrateur seulement."""
+    return role(user) == ADMIN
+
+
 def can_open_admin(user) -> bool:
     return role(user) == ADMIN and bool(getattr(user, "is_staff", False))
 

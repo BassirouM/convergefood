@@ -153,6 +153,7 @@ def user_context(request) -> dict:
         "BASE_TEMPLATE": "base_mobile.html" if coop_account else "base.html",
         "CAN_MANAGE_ACCESS": manage_access,
         "CAN_SHARE": perms.can_share(user) and _reverse("core:share") is not None,
+        "CAN_BACKUP": perms.can_download_backup(user),
         "PENDING_ACCESS": access.pending_count(user) if manage_access else 0,
         "NAV": nav,
         "MENU_NAV": menu_nav,

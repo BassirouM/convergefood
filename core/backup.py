@@ -27,6 +27,7 @@ SQLITE_PAGES_PER_STEP = 2000
 SQLITE_BUSY_CODES = (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
 PG_DUMP_MAGIC = b"PGDMP"
 SQLITE_NAME, POSTGRES_NAME = "base.sqlite3", "base.dump"
+SESSION_TABLE = "django_session"  # les sessions ouvertes : qui les lirait pourrait les reprendre
 
 
 class BackupError(Exception):
@@ -79,6 +80,24 @@ def check_sqlite(path: Path) -> None:
         raise BackupError("la copie de la base est abîmée ou vide")
 
 
+def drop_sessions(path: Path) -> None:
+    """Retire les sessions ouvertes d'une copie SQLite. Les lignes effacées restent lisibles dans le fichier tant
+    qu'il n'est pas réécrit : VACUUM le réécrit."""
+    try:
+        copy = sqlite3.connect(path)
+        try:
+            known = copy.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                                 (SESSION_TABLE,)).fetchone()
+            if known:
+                with copy:
+                    copy.execute(f"DELETE FROM {SESSION_TABLE}")
+                copy.execute("VACUUM")
+        finally:
+            copy.close()
+    except sqlite3.Error as error:
+        raise BackupError("les sessions ouvertes n'ont pas pu être retirées de la copie") from error
+
+
 # --- PostgreSQL -----------------------------------------------------------------------------------------------
 
 def find_pg_dump() -> str:
@@ -89,10 +108,12 @@ def find_pg_dump() -> str:
     return found
 
 
-def pg_dump_command(database: dict, target: Path, pg_dump: str) -> tuple[list[str], dict]:
+def pg_dump_command(database: dict, target: Path, pg_dump: str, with_sessions: bool = True) -> tuple[list[str], dict]:
     """La commande et son environnement. Le mot de passe passe par l'environnement : la ligne de commande est
     visible des autres comptes du serveur."""
     command = [pg_dump, "--format=custom", "--no-owner", "--no-privileges", "--no-password", f"--file={target}"]
+    if not with_sessions:
+        command.append(f"--exclude-table-data={SESSION_TABLE}")
     for option, key in (("--host", "HOST"), ("--port", "PORT"), ("--username", "USER")):
         if database.get(key):
             command.append(f"{option}={database[key]}")
@@ -106,8 +127,8 @@ def pg_dump_command(database: dict, target: Path, pg_dump: str) -> tuple[list[st
     return command, environment
 
 
-def dump_postgres(database: dict, target: Path) -> None:
-    command, environment = pg_dump_command(database, target, find_pg_dump())
+def dump_postgres(database: dict, target: Path, with_sessions: bool = True) -> None:
+    command, environment = pg_dump_command(database, target, find_pg_dump(), with_sessions)
     try:
         result = subprocess.run(command, env=environment, capture_output=True, text=True, errors="replace",
                                 timeout=PG_DUMP_SECONDS, check=False)
@@ -123,16 +144,18 @@ def dump_postgres(database: dict, target: Path) -> None:
 
 # --- Archive --------------------------------------------------------------------------------------------------
 
-def copy_database(work: Path) -> Path:
+def copy_database(work: Path, with_sessions: bool = True) -> Path:
     if connection.vendor == "sqlite":
         target = work / SQLITE_NAME
         connection.ensure_connection()
         copy_sqlite(connection.connection, target)
+        if not with_sessions:
+            drop_sessions(target)
         check_sqlite(target)
         return target
     if connection.vendor == "postgresql":
         target = work / POSTGRES_NAME
-        dump_postgres(connection.settings_dict, target)
+        dump_postgres(connection.settings_dict, target, with_sessions)
         return target
     raise BackupError(f"base de données non prise en charge ({connection.vendor})")
 
@@ -146,7 +169,7 @@ def add_media(archive: zipfile.ZipFile, media_root: Path) -> int:
     return count
 
 
-def _notice(moment: datetime, database_file: str, media_files: int | None) -> str:
+def _notice(moment: datetime, database_file: str, media_files: int | None, with_sessions: bool = True) -> str:
     media_line = ("Fichiers envoyés : non compris dans cette archive." if media_files is None
                   else f"Fichiers envoyés : {media_files}, dans le dossier media/.")
     restore = ("copier base.sqlite3 à la place de instance/db.sqlite3" if database_file == SQLITE_NAME
@@ -157,6 +180,7 @@ def _notice(moment: datetime, database_file: str, media_files: int | None) -> st
         f"Version de l'application : {settings.APP_VERSION}",
         f"Base de données : {database_file}",
         media_line,
+        *([] if with_sessions else ["Sessions ouvertes : non comprises. Après une restauration, chacun se reconnecte."]),
         "",
         "Pour restaurer : arrêter l'application, " + restore + ",",
         "remettre le dossier media/ à la place de instance/media/, puis redémarrer l'application.",
@@ -177,18 +201,20 @@ def prune(folder: Path, keep: int) -> tuple[Path, ...]:
     return old
 
 
-def create(folder: Path, with_media: bool = True, keep: int = KEEP_DEFAULT, now: datetime | None = None) -> BackupResult:
+def create(folder: Path, with_media: bool = True, keep: int = KEEP_DEFAULT, now: datetime | None = None,
+           with_sessions: bool = True) -> BackupResult:
+    """`with_sessions=False` pour une archive qui quitte le serveur : elle ne doit ouvrir la session de personne."""
     moment = now or datetime.now()
     folder.mkdir(parents=True, exist_ok=True)
     final = folder / f"{PREFIX}{moment.strftime(STAMP)}.zip"
     partial = final.with_name(final.name + ".part")  # tant que l'archive n'est pas relue, elle n'a pas son nom
     try:
         with tempfile.TemporaryDirectory(prefix="en-cours-", dir=folder) as work:
-            database_copy = copy_database(Path(work))
+            database_copy = copy_database(Path(work), with_sessions)
             with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as archive:
                 archive.write(database_copy, database_copy.name)
                 media_files = add_media(archive, Path(settings.MEDIA_ROOT)) if with_media else None
-                archive.writestr("LISEZ-MOI.txt", _notice(moment, database_copy.name, media_files))
+                archive.writestr("LISEZ-MOI.txt", _notice(moment, database_copy.name, media_files, with_sessions))
             with zipfile.ZipFile(partial) as archive:
                 if archive.testzip() is not None:
                     raise BackupError("l'archive est abîmée")

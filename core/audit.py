@@ -33,6 +33,7 @@ SENTENCES = {
     AuditEntry.PRODUCTION_OPENED: "Production ouverte depuis la console du serveur : {target} est le premier super "
                                   "administrateur",
     AuditEntry.CONSOLE_CODE: "Un code a été créé pour {target} depuis la console du serveur",
+    AuditEntry.BACKUP_DOWNLOADED: "{actor} a téléchargé une sauvegarde",
 }
 
 

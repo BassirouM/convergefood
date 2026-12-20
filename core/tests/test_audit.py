@@ -89,12 +89,13 @@ class RecordedActionsTests(AuditTestCase):
     def test_a_created_account_is_recorded_with_its_profile_but_not_its_code(self):
         self.login("admin")
 
-        response = self.client.post("/acces/ajouter/", {"role": perms.AGENT, "username": "agent.c",
+        response = self.client.post("/acces/ajouter/", {"role": perms.AGENT, "username": "6 77 00 11 55",
                                                         "display_name": "Agent C", "partner": Partner.objects.get(code="B").pk})
 
         code = "".join(SHOWN_CODE.search(response.content.decode()).groups())
         created = self.only_entry()
-        self.assertEqual((created.action, created.actor_name, created.target_name), ("compte_cree", "admin", "agent.c"))
+        self.assertEqual((created.action, created.actor_name, created.target_name),
+                         ("compte_cree", "admin", "+237677001155"))
         self.assertIn("Agent de terrain", created.detail)
         self.assertNotIn(code, created.detail)
 
@@ -148,12 +149,12 @@ class RecordedActionsTests(AuditTestCase):
 
     def test_an_access_request_is_recorded(self):
         self.client.post("/demander-un-acces/", {
-            "cooperative": self.esp.pk, "display_name": "Trésorerie", "username": "tresorerie.esp",
+            "cooperative": self.esp.pk, "display_name": "Trésorerie", "username": "6 77 00 11 66",
             "password1": STRONG, "password2": STRONG, "site_web": "",
         })
 
         entry = self.only_entry()
-        self.assertEqual((entry.action, entry.actor_name, entry.cooperative), ("demande_acces", "tresorerie.esp",
+        self.assertEqual((entry.action, entry.actor_name, entry.cooperative), ("demande_acces", "+237677001166",
                                                                               self.esp))
 
     def test_a_code_whose_mail_did_not_leave_is_not_recorded(self):

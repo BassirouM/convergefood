@@ -3,6 +3,7 @@
 <a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}Changer de mot de passe</a>
 {% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}Courriels</a>{% endif %}
 {% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}Réinitialiser les données</a>{% endif %}
+{% if CAN_BACKUP %}<a href="{% url 'core:backup' %}">{% icon "telecharger" %}Sauvegarde</a>{% endif %}
 {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "reglages" %}Administration</a>{% endif %}
 <a href="{% url 'core:about' %}">{% icon "document" %}À propos et code source</a>
 {% if QUICK_LOGIN %}

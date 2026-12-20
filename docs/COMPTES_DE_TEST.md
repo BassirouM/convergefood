@@ -11,23 +11,25 @@ Mot de passe oublié ou premier accès : « Entrer un code », sur la page de
 
 Nouveaux comptes : l'administrateur d'une coopérative choisit « Ajouter un membre » dans « Membres et accès » ; le super administrateur choisit « Créer un compte » dans « Comptes et accès », pour tout profil sauf super administrateur. Le compte naît sans mot de passe : la page suivante montre un code de premier accès, à donner à la personne. Le super administrateur peut aussi désactiver un compte, puis le réactiver ; rien n'est effacé.
 
+Identifiant d'un nouveau compte : un numéro de téléphone pour une coopérative, une adresse de courriel pour une agence ou une institution, l'un ou l'autre pour un agent de terrain. Les comptes de démonstration gardent leur nom.
+
 29 comptes, générés depuis la base par `outils/generer_documents.py`.
 
-## Super administrateur (PAM, chef de file)
+## Super administrateur
 
-Ce que ces comptes peuvent faire : Le PAM, chef de file : tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.
-
-| Identifiant | Mot de passe | Nom affiché | Périmètre |
-| --- | --- | --- | --- |
-| `admin` | `Demo-2027` | PAM, super administrateur (démo) | Toutes les coopératives |
-
-## Suivi (sous-bureau du PAM)
-
-Ce que ces comptes peuvent faire : Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser la démonstration.
+Ce que ces comptes peuvent faire : Tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `suivi.maroua` | `Demo-2027` | Sous-bureau de Maroua (démo) | Toutes les coopératives |
+| `admin` | `Demo-2027` | Super administrateur | Toutes les coopératives |
+
+## Suivi (sous-bureau)
+
+Ce que ces comptes peuvent faire : Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.
+
+| Identifiant | Mot de passe | Nom affiché | Périmètre |
+| --- | --- | --- | --- |
+| `suivi.maroua` | `Demo-2027` | Sous-bureau de Maroua | Toutes les coopératives |
 
 ## Agence ou institution (lecture)
 
@@ -35,29 +37,29 @@ Ce que ces comptes peuvent faire : Agences des Nations unies (UNEP, ONUDI, UNCD
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `agence.fao` | `Demo-2027` | FAO (démo) | FAO : toutes les coopératives, lecture seule |
-| `agence.onudi` | `Demo-2027` | ONUDI (démo) | ONUDI : toutes les coopératives, lecture seule |
-| `agence.uncdf` | `Demo-2027` | UNCDF (démo) | UNCDF : toutes les coopératives, lecture seule |
-| `agence.unep` | `Demo-2027` | UNEP (démo) | UNEP : toutes les coopératives, lecture seule |
-| `lecteur` | `Demo-2027` | Lecteur (démo) | Toutes les coopératives, lecture seule |
-| `minader` | `Demo-2027` | MINADER (démo) | MINADER : toutes les coopératives, lecture seule |
+| `agence.fao` | `Demo-2027` | FAO | FAO : toutes les coopératives, lecture seule |
+| `agence.onudi` | `Demo-2027` | ONUDI | ONUDI : toutes les coopératives, lecture seule |
+| `agence.uncdf` | `Demo-2027` | UNCDF | UNCDF : toutes les coopératives, lecture seule |
+| `agence.unep` | `Demo-2027` | UNEP | UNEP : toutes les coopératives, lecture seule |
+| `lecteur` | `Demo-2027` | Lecteur | Toutes les coopératives, lecture seule |
+| `minader` | `Demo-2027` | MINADER | MINADER : toutes les coopératives, lecture seule |
 
-## Administrateur d'agence (contenus validés par le PAM)
+## Administrateur d'agence (contenus validés par la coordination)
 
-Ce que ces comptes peuvent faire : Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation du PAM ; tableaux de bord, courriel du lundi, téléchargement des données.
+Ce que ces comptes peuvent faire : Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `admin.fao` | `Demo-2027` | Administration des contenus FAO (démo) | FAO : contenus de conseil et de sensibilisation, publiés après validation du PAM |
+| `admin.fao` | `Demo-2027` | Administration des contenus FAO | FAO : contenus de conseil et de sensibilisation, publiés après validation de la coordination |
 
 ## Agent de terrain du partenaire (consultation)
 
-Ce que ces comptes peuvent faire : Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, le PAM confirme.
+Ce que ces comptes peuvent faire : Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `agent.a` | `Demo-2027` | Agent du partenaire A (démo) | 9 coopératives du partenaire A (CON, COU, EFF, ENT, LUM, PAI, SOL, UNI, VIC) |
-| `agent.b` | `Demo-2027` | Agent du partenaire B (démo) | 7 coopératives du partenaire B (AVE, ESP, HAR, PRG, REN, REU, UNT) |
+| `agent.a` | `Demo-2027` | Agent du partenaire A | 9 coopératives du partenaire A (CON, COU, EFF, ENT, LUM, PAI, SOL, UNI, VIC) |
+| `agent.b` | `Demo-2027` | Agent du partenaire B | 7 coopératives du partenaire B (AVE, ESP, HAR, PRG, REN, REU, UNT) |
 
 ## Administrateur de la coopérative
 
@@ -65,22 +67,22 @@ Ce que ces comptes peuvent faire : Le point focal de la coopérative, un seul p
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `coop.ave` | `Demo-2027` | Coopérative Avenir (démo) | Coopérative Avenir (Kousseri) |
-| `coop.con` | `Demo-2027` | Coopérative Confiance (démo) | Coopérative Confiance (Mora) |
-| `coop.cou` | `Demo-2027` | Coopérative Courage (démo) | Coopérative Courage (Mokolo) |
-| `coop.eff` | `Demo-2027` | Coopérative Effort (démo) | Coopérative Effort (Kaélé) |
-| `coop.ent` | `Demo-2027` | Coopérative Entente (démo) | Coopérative Entente (Mokolo) |
-| `coop.esp` | `Demo-2027` | Coopérative Espoir (démo) | Coopérative Espoir (Yagoua) |
-| `coop.har` | `Demo-2027` | Coopérative Harmonie (démo) | Coopérative Harmonie (Yagoua) |
-| `coop.lum` | `Demo-2027` | Coopérative Lumière (démo) | Coopérative Lumière (Mora) |
-| `coop.pai` | `Demo-2027` | Coopérative Paix (démo) | Coopérative Paix (Kaélé) |
-| `coop.prg` | `Demo-2027` | Coopérative Progrès (démo) | Coopérative Progrès (Goulfey) |
-| `coop.ren` | `Demo-2027` | Coopérative Renouveau (démo) | Coopérative Renouveau (Maga) |
-| `coop.reu` | `Demo-2027` | Coopérative Réussite (démo) | Coopérative Réussite (Kousseri) |
-| `coop.sol` | `Demo-2027` | Coopérative Solidarité (démo) | Coopérative Solidarité (Maroua 1er) |
-| `coop.uni` | `Demo-2027` | Coopérative Union (démo) | Coopérative Union (Maroua 1er) |
-| `coop.unt` | `Demo-2027` | Coopérative Unité (démo) | Coopérative Unité (Maga) |
-| `coop.vic` | `Demo-2027` | Coopérative Victoire (démo) | Coopérative Victoire (Meri) |
+| `coop.ave` | `Demo-2027` | Coopérative Avenir | Coopérative Avenir (Kousseri) |
+| `coop.con` | `Demo-2027` | Coopérative Confiance | Coopérative Confiance (Mora) |
+| `coop.cou` | `Demo-2027` | Coopérative Courage | Coopérative Courage (Mokolo) |
+| `coop.eff` | `Demo-2027` | Coopérative Effort | Coopérative Effort (Kaélé) |
+| `coop.ent` | `Demo-2027` | Coopérative Entente | Coopérative Entente (Mokolo) |
+| `coop.esp` | `Demo-2027` | Coopérative Espoir | Coopérative Espoir (Yagoua) |
+| `coop.har` | `Demo-2027` | Coopérative Harmonie | Coopérative Harmonie (Yagoua) |
+| `coop.lum` | `Demo-2027` | Coopérative Lumière | Coopérative Lumière (Mora) |
+| `coop.pai` | `Demo-2027` | Coopérative Paix | Coopérative Paix (Kaélé) |
+| `coop.prg` | `Demo-2027` | Coopérative Progrès | Coopérative Progrès (Goulfey) |
+| `coop.ren` | `Demo-2027` | Coopérative Renouveau | Coopérative Renouveau (Maga) |
+| `coop.reu` | `Demo-2027` | Coopérative Réussite | Coopérative Réussite (Kousseri) |
+| `coop.sol` | `Demo-2027` | Coopérative Solidarité | Coopérative Solidarité (Maroua 1er) |
+| `coop.uni` | `Demo-2027` | Coopérative Union | Coopérative Union (Maroua 1er) |
+| `coop.unt` | `Demo-2027` | Coopérative Unité | Coopérative Unité (Maga) |
+| `coop.vic` | `Demo-2027` | Coopérative Victoire | Coopérative Victoire (Meri) |
 
 ## Membre de la coopérative (lecture seule)
 
@@ -88,5 +90,5 @@ Ce que ces comptes peuvent faire : Voir sa coopérative en lecture seule (plan,
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
-| `demande.esp` | `Demo-2027` | Secrétariat de la coopérative Espoir (démo) | Aucune coopérative tant que l'accès n'est pas donné |
-| `membre.esp` | `Demo-2027` | Membre de la coopérative Espoir (démo) | Coopérative Espoir (Yagoua) |
+| `demande.esp` | `Demo-2027` | Secrétariat de la coopérative Espoir | Aucune coopérative tant que l'accès n'est pas donné |
+| `membre.esp` | `Demo-2027` | Membre de la coopérative Espoir | Coopérative Espoir (Yagoua) |

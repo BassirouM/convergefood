@@ -158,6 +158,7 @@ class AuditEntry(models.Model):
     PASSWORD_CHANGED = "mot_de_passe_change"
     PRODUCTION_OPENED = "production_ouverte"
     CONSOLE_CODE = "code_console"
+    BACKUP_DOWNLOADED = "sauvegarde_telechargee"
     ACTIONS = [
         (ACCESS_REQUESTED, "Accès demandé"),
         (ACCESS_GIVEN, "Accès donné"),
@@ -174,6 +175,7 @@ class AuditEntry(models.Model):
         (PASSWORD_CHANGED, "Mot de passe changé"),
         (PRODUCTION_OPENED, "Production ouverte"),
         (CONSOLE_CODE, "Code créé depuis le serveur"),
+        (BACKUP_DOWNLOADED, "Sauvegarde téléchargée"),
     ]
 
     at = models.DateTimeField("le", db_index=True)

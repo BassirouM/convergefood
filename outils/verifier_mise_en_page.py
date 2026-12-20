@@ -59,6 +59,7 @@ EXTRA = (
     Shot("compte-ajouter-admin", ADMIN, "/acces/ajouter/"),
     Shot("comptes-recherche", ADMIN, "/acces/?q=agent"),
     Shot("journal-acces-admin", ADMIN, "/acces/journal/"),
+    Shot("sauvegarde-admin", ADMIN, "/sauvegarde/"),
     Shot("journal-acces-coop", COOP, "/acces/journal/"),
     Shot("declaration-en-attente-coop", COOP, "/engagements/ESP-07/"),
     Shot("declaration-en-attente-agent", AGENT, "/engagements/ESP-07/"),

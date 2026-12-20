@@ -65,6 +65,9 @@ CODES_TEXT = ("Mot de passe oublié ou premier accès : « Entrer un code », su
               "de la coopérative donne un code à ses membres, et le super administrateur à tout compte, depuis « Membres et "
               "accès ». Un compte qui a une adresse électronique peut aussi le recevoir par courriel ; en démonstration, ce "
               "courriel est écrit dans instance/courriels/.")
+IDENTIFIERS_TEXT = ("Identifiant d'un nouveau compte : un numéro de téléphone pour une coopérative, une adresse de courriel "
+                    "pour une agence ou une institution, l'un ou l'autre pour un agent de terrain. Les comptes de "
+                    "démonstration gardent leur nom.")
 NEW_ACCOUNTS_TEXT = ("Nouveaux comptes : l'administrateur d'une coopérative choisit « Ajouter un membre » dans « Membres et "
                      "accès » ; le super administrateur choisit « Créer un compte » dans « Comptes et accès », pour tout "
                      "profil sauf super administrateur. Le compte naît sans mot de passe : la page suivante montre un code "
@@ -85,6 +88,7 @@ def accounts_markdown(groups) -> str:
         "`admin` ne s'ouvre pas : il se connecte sur l'ordinateur de démonstration.", "",
         CODES_TEXT, "",
         NEW_ACCOUNTS_TEXT, "",
+        IDENTIFIERS_TEXT, "",
         f"{total} comptes, générés depuis la base par `outils/generer_documents.py`.", "",
     ]
     for role, rows in groups:
@@ -220,6 +224,7 @@ def accounts_docx(groups) -> Document:
                    "le compte admin ne s'ouvre pas : il se connecte sur l'ordinateur de démonstration.")
     para(document, CODES_TEXT)
     para(document, NEW_ACCOUNTS_TEXT)
+    para(document, IDENTIFIERS_TEXT)
     for role, rows in groups:
         heading(document, ROLE_LABELS[role], 2)
         para(document, ROLE_RIGHTS[role], bold_start="Ce que ces comptes peuvent faire : ")

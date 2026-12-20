@@ -64,9 +64,11 @@ cp .env.exemple .env
 .venv/bin/python -m waitress --listen=127.0.0.1:8000 convergefood.wsgi:application
 ```
 
-Sur la page de connexion, un bouton par profil ouvre la démonstration sans taper de mot de passe. Les comptes de test sont décrits dans [docs/COMPTES_DE_TEST.md](docs/COMPTES_DE_TEST.md).
+Sur la page de connexion, un bouton par profil ouvre la démonstration sans taper de mot de passe. Les comptes de test sont décrits dans [docs/COMPTES_DE_TEST.md](docs/COMPTES_DE_TEST.md). Hors démonstration, une coopérative se connecte avec son numéro de téléphone, une agence ou une institution avec son adresse de courriel ; chaque personne choisit son mot de passe avec un code de premier accès.
 
 Sous Windows, `METTRE_EN_LIGNE.bat` donne un lien public temporaire et son QR code, pour montrer l'application sur des téléphones. `REINITIALISER_DEMO.bat` revient aux données de départ.
+
+`GARDER_ALLUME.bat` empêche la mise en veille de l'ordinateur pendant une présentation. Pour essayer la liaison avec un vrai Kobo : `ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat` (voir [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md)). Le super administrateur télécharge une sauvegarde depuis son menu, « Sauvegarde ».
 
 ## Mettre en ligne
 

@@ -1,9 +1,14 @@
 """deploy/pythonanywhere.py, les deux modes du site gratuit : la démonstration et la production. Passer de l'une à
 l'autre met les données de côté sans rien effacer ; une mise à jour reste dans le mode en place."""
 import os
-from unittest import skipUnless
+import tempfile
+from pathlib import Path
+from unittest import mock, skipUnless
 
-from core.tests.test_pythonanywhere import DOMAIN, FakeSite, PythonAnywhereCase, env_values
+from django.test import SimpleTestCase
+
+from convergefood import settings as project_settings
+from core.tests.test_pythonanywhere import DOMAIN, FakeSite, PythonAnywhereCase, env_values, load
 
 ADDRESS = "coordination@exemple.org"
 PRODUCTION = ("--production", ADDRESS)
@@ -243,3 +248,36 @@ class BackToTheDemonstrationTests(ModeCase):
         self.assertEqual((site.project / "instance" / "db.sqlite3").read_text(encoding="utf-8"), "base de démonstration")
         self.assertFalse((site.project / "instance-production").exists())
         self.assertEqual(self.manage_commands(site), ["migrate", "charger_referentiels", "demo_setup", "collectstatic"])
+
+
+class CurrentModeTests(SimpleTestCase):
+    """Le script lit le mode comme le projet lit DEMO_MODE. Sinon il prendrait une démonstration pour la production :
+    plus de données de démonstration à la mise à jour, et un passage en production jugé déjà fait."""
+
+    VALUES = ("1", "0", "true", "True", "oui", "OUI", "yes", "on", "false", "non", "off", " 1 ", "", None)
+
+    def script_mode(self, value) -> str:
+        with tempfile.TemporaryDirectory() as folder:
+            env_file = Path(folder) / ".env"
+            env_file.write_text("SECRET_KEY=x\n" + ("" if value is None else f"DEMO_MODE={value}\n"), encoding="utf-8")
+            return load().current_mode(env_file)
+
+    def project_mode(self, value) -> str:
+        script = load()
+        environ = {key: kept for key, kept in os.environ.items() if key != "DEMO_MODE"}
+        if value is not None:
+            environ["DEMO_MODE"] = value
+        with mock.patch.dict(os.environ, environ, clear=True):
+            return script.DEMONSTRATION if project_settings.env_bool("DEMO_MODE", True) else script.PRODUCTION
+
+    def test_the_script_and_the_project_read_the_same_mode_from_every_value(self):
+        for value in self.VALUES:
+            with self.subTest(value=value):
+                self.assertEqual(self.script_mode(value), self.project_mode(value))
+
+    def test_both_modes_are_met_among_these_values(self):
+        self.assertEqual({self.project_mode(value) for value in self.VALUES}, {"demonstration", "production"})
+
+    def test_a_site_without_a_settings_file_yet_is_a_demonstration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(load().current_mode(Path(folder) / ".env"), "demonstration")

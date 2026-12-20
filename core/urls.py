@@ -1,6 +1,6 @@
 from django.urls import path
 
-from core import (views, views_about, views_access, views_codes, views_demo, views_health, views_media, views_pwa,
+from core import (views, views_about, views_access, views_backup, views_codes, views_demo, views_health, views_media, views_pwa,
                   views_share)
 
 app_name = "core"
@@ -23,6 +23,7 @@ urlpatterns = [
     path("acces/compte/<int:user_id>/<slug:state>/", views_access.account_state, name="account_state"),
     path("acces/", views_access.access_page, name="access"),
     path("partager/", views_share.share, name="share"),
+    path("sauvegarde/", views_backup.backup_page, name="backup"),
     path("a-propos/", views_about.about, name="about"),
     path("a-propos/code-source.zip", views_about.source_download, name="source_download"),
     path("acces/<int:user_id>/<str:action>/", views_access.access_action, name="access_action"),
