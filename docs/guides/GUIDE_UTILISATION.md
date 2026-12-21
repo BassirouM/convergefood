@@ -6,7 +6,7 @@ Sommaire : 1. Avant de commencer ; 2. Se connecter ; 3. Installer l'applicati
 
 ## 1. Avant de commencer
 
-ConvergeFood suit les plans d'engagement des coopératives et des petites entreprises agricoles de l'Extrême-Nord, de l'Adamaoua et de l'Est : leurs engagements, leurs stocks, les prix des marchés, la nutrition, les conseils agricoles et leur profil. Les images viennent du site de test, celui des formations : les coopératives, les comptes et les chiffres y sont inventés. Le site de production a les mêmes écrans, avec les vraies données.
+ConvergeFood suit les plans d'engagement des coopératives et des petites entreprises agricoles de l'Extrême-Nord, de l'Adamaoua et de l'Est : leurs engagements, leurs stocks, les prix des marchés, la nutrition, les conseils agricoles et leur profil. Les images viennent du site de test, celui des formations, reconnaissable à sa couleur orange : les coopératives, les comptes et les chiffres y sont inventés. Le site de production a les mêmes écrans, en bleu, avec les vraies données.
 
 ### Ce qu'il faut
 
@@ -96,7 +96,7 @@ L'application s'installe depuis le site, sans magasin d'applications. Elle prend
 
 1. Ouvrez le site dans Chrome et connectez-vous.
 2. Une barre propose « Installer l'application sur ce téléphone » : touchez « Installer ». Si la barre n'apparaît pas, ouvrez le menu ⋮ en haut à droite et touchez « Installer l'application » ou « Ajouter à l'écran d'accueil ».
-3. Confirmez. L'icône ConvergeFood apparaît sur l'écran d'accueil du téléphone.
+3. Confirmez. L'icône ConvergeFood apparaît sur l'écran d'accueil du téléphone : bleue pour le site de production, orange et nommée « Test ConvergeFood » pour le site de test.
 4. Ouvrez désormais ConvergeFood depuis cette icône, comme une autre application.
 
 ### Sur iPhone (Safari)
@@ -571,17 +571,27 @@ Les situations les plus courantes.
 - Une page affiche « Accès refusé » : votre profil ne donne pas cette page. Demandez à la coordination.
 - Pour une plainte ou une suggestion : le numéro vert du PAM, le 8099, gratuit.
 - Une visite saisie dans Kobo n'apparaît pas : la coordination touche « Synchroniser maintenant » dans « Liaison Kobo ».
+- Sur quel site suis-je ? Orange : le site de test, pour les formations. Bleu : le site de production, pour le vrai suivi.
 - Le site de test et le site de production ne montrent pas les mêmes écrans : comparez leur version (chapitre 9) et prévenez la coordination.
 
 ## 9. Le site de test et le site de production
 
 Deux sites, le même code : ce qu'on apprend sur le site de test se fait de la même façon sur le site de production.
 
+### Les reconnaître d'un coup d'œil
+
+- Le site de test est orange : le bandeau « Site de test » en haut de chaque page, le logo, les boutons, les liens et les graphiques.
+- Le site de production est bleu, sans bandeau.
+- Sur le téléphone, l'application du site de test s'appelle « Test ConvergeFood », avec une icône orange ; celle du site de production s'appelle « ConvergeFood », avec une icône bleue.
+- Avant de saisir, regardez la couleur : sur un écran orange, rien de vrai ne se saisit.
+
+> Une application du site de test installée avant le passage à l'orange peut garder son icône bleue : supprimez-la du téléphone, puis installez-la de nouveau depuis le site de test.
+
 ### Le site de test
 
 - Pour les formations et les essais.
 - Des données de simulation : les coopératives, les comptes et les chiffres sont inventés.
-- Un bandeau « Site de test » en haut de chaque page.
+- La couleur orange et un bandeau « Site de test » en haut de chaque page.
 - Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le vrai formulaire.
 - La date est fixée au lundi 19 avril 2027, pour que les exemples gardent leur sens.
 - La coordination peut remettre les données à zéro avant une formation : « Réinitialiser les données ».
@@ -589,13 +599,14 @@ Deux sites, le même code : ce qu'on apprend sur le site de test se fait de la 
 ### Le site de production
 
 - Pour le vrai suivi : les vraies coopératives, leurs plans et leurs chiffres.
+- La couleur bleue, sans bandeau.
 - Des comptes personnels, ouverts avec un code de premier accès.
 - Le vrai Kobo, avec la réception en direct.
 - La date du jour.
 
 ### Ce qui est identique
 
-Les pages, les menus, les boutons, les droits de chaque profil et les règles de calcul. Les deux sites tournent avec le même code et sont mis à jour ensemble, le même jour.
+Les pages, les menus, les boutons, les droits de chaque profil et les règles de calcul ; seule la couleur change. Les deux sites tournent avec le même code et sont mis à jour ensemble, le même jour.
 
 ### Vérifier que les deux sites ont la même version
 
@@ -629,3 +640,5 @@ Les mots du programme, tels que le site les emploie.
 - SBCC : la communication pour le changement de comportement, en nutrition : séances, messages clés.
 - Code de premier accès : un code à usage unique pour choisir son mot de passe.
 - Réception en direct : Kobo envoie chaque nouvelle soumission au site dès qu'elle arrive.
+- Site de test : le site orange des formations et des essais, avec des données inventées.
+- Site de production : le site bleu du vrai suivi, avec les vraies données.

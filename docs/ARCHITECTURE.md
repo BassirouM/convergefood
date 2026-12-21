@@ -202,10 +202,11 @@ Cette version n'a pas d'interface de programmation publique en lecture : les ag
 ## Charte
 
 - **Couleurs** : le bleu des Nations unies (`--un` #009EDB) pour les repères, un bleu plus soutenu (`--un-strong` #006BA6) pour les en-têtes et les boutons, un bleu profond (`--un-deep` #0B4A6E) pour le survol et les titres, un bleu très clair (`--un-tint` #E2F2FB) pour les fonds d'information.
+- **Site de test en orange** : la feuille de style redéfinit ces variables sous `body.is-test` (orange #E07000 pour les repères, #AD5200 pour les boutons et les liens, #733A00 pour les titres et les chiffres), avec les icônes `-test.png` et le nom « Test ConvergeFood » pour l'application installée. Chaque teinte du bleu passe par une variable ; un test refuse un bleu écrit en dur. Le site de production garde le bleu.
 - **Couleurs d'état**, toujours accompagnées d'un mot et d'un glyphe : feuille #2E7D5B (réalisé), paddy #C8902A (en cours), latérite #B5532D (en retard, à réserver à ce qui demande une action), gris #5F6B66 (texte secondaire).
 - **Police** : Atkinson Hyperlegible, servie par l'application. Elle reste lisible sur les téléphones d'entrée de gamme et en plein soleil.
 - **Icônes** : Lucide (`static/icons/`), insérées dans les pages. Jamais d'emoji.
-- **Logo** : cinq cercles blancs qui se croisent autour d'un point, sur un carré bleu #007DBC : les partenaires qui convergent vers la coopérative. Un seul dessin (`core/brand.py`) pour l'en-tête, les pages de connexion, la fiche de stock imprimable et les icônes du téléphone (`python manage.py make_pwa_icons`) ; les fichiers à mettre dans les documents sont dans `docs/logo/`.
+- **Logo** : cinq cercles blancs qui se croisent autour d'un point, sur un carré bleu #007DBC (orange #D0600A sur le site de test) : les partenaires qui convergent vers la coopérative. Un seul dessin (`core/brand.py`) pour l'en-tête, les pages de connexion, la fiche de stock imprimable et les icônes du téléphone (`python manage.py make_pwa_icons`) ; les fichiers à mettre dans les documents sont dans `docs/logo/`.
 - **Motif** : la parcelle. Une case par engagement, comme des parcelles côte à côte : pleine et cochée quand c'est réalisé, remplie selon l'avancement, triangle en cas de retard, pointillée si rien n'a commencé.
 - **Textes** : français simple, phrases courtes, typographie française (« 1 500 », « 6,5 t », espace insécable avant « : ; ? ! % »). Des rôles plutôt que des noms.
 - **Accessibilité** : contraste AA au moins, zones tactiles de 44 px, focus visible au clavier, textes de remplacement pour les images.

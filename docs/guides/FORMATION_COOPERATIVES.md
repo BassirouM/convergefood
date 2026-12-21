@@ -32,7 +32,7 @@ Huit séances courtes. Chacune : montrer, faire faire, retenir.
 
 ### Rappeler la différence avec la production
 
-- Le site de test garde des données de simulation ; le site de production a les vraies données.
+- Le site de test est orange et garde des données de simulation ; le site de production est bleu et a les vraies données.
 - Sur le site de production, l'identifiant de la coopérative est le numéro de téléphone de son administrateur, et le premier accès se fait avec un code.
 - Rien de vrai ne se saisit sur le site de test.
 
@@ -44,7 +44,7 @@ Chaque séance part d'un écran du téléphone. Le formateur montre, puis chaque
 
 1. Ouvrir l'adresse du site de test, entrer l'identifiant et le mot de passe donnés par le formateur.
 2. Installer l'application : sur Android, « Installer » dans la barre, ou le menu ⋮ puis « Installer l'application » ; sur iPhone, Partager puis « Sur l'écran d'accueil ».
-3. Fermer le navigateur, rouvrir ConvergeFood depuis l'icône.
+3. Fermer le navigateur, rouvrir l'application depuis l'icône orange « Test ConvergeFood ».
 
 > Exercice : chaque participant installe l'application et l'ouvre depuis l'icône.
 

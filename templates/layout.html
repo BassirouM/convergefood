@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if TEST_SITE %}{{ TEST_SITE }}&nbsp;: {% endif %}{% block title %}Accueil{% endblock %} – ConvergeFood</title>
-<meta name="theme-color" content="#006BA6">
+<meta name="theme-color" content="{{ THEME_COLOR|default:"#006BA6" }}">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="{% static 'icons/favicon-48.png' %}">
-<link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+<link rel="icon" type="image/png" sizes="48x48" href="{% static 'icons/favicon-48'|add:ICON_SUFFIX|add:'.png' %}">
+<link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon'|add:ICON_SUFFIX|add:'.png' %}">
 <meta name="apple-mobile-web-app-title" content="{{ APP_SHORT_NAME|default:"ConvergeFood" }}">
 <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ STATIC_VERSION }}">

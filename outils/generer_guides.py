@@ -31,9 +31,10 @@ IMAGES = GUIDES / "images"
 PHONE_SUFFIX, COMPUTER_SUFFIX = "-telephone", "-ordinateur"
 PHONE_WIDTH_CM, COMPUTER_WIDTH_CM = 6.2, 16.0
 COMPUTER_IMAGE_WIDTH, COMPUTER_IMAGE_HEIGHT = 1100, 1250  # une capture d'ordinateur réduite, coupée sous le haut
-FOOTER = "ConvergeFood. Images du site de test : coopératives et chiffres inventés."
-TEST_SITE_NOTE = ("Les images viennent du site de test, celui des formations : les coopératives, les comptes et les "
-                  "chiffres y sont inventés. Le site de production a les mêmes écrans, avec les vraies données.")
+FOOTER = "ConvergeFood. Images du site de test (orange) : coopératives et chiffres inventés."
+TEST_SITE_NOTE = ("Les images viennent du site de test, celui des formations, reconnaissable à sa couleur orange : les "
+                  "coopératives, les comptes et les chiffres y sont inventés. Le site de production a les mêmes "
+                  "écrans, en bleu, avec les vraies données.")
 
 
 @dataclass(frozen=True)
@@ -140,7 +141,8 @@ INSTALL = Chapter("3. Installer l'application sur le téléphone", "L'applicatio
         "Une barre propose « Installer l'application sur ce téléphone » : touchez « Installer ». Si la barre "
         "n'apparaît pas, ouvrez le menu ⋮ en haut à droite et touchez « Installer l'application » ou « Ajouter à "
         "l'écran d'accueil ».",
-        "Confirmez. L'icône ConvergeFood apparaît sur l'écran d'accueil du téléphone.",
+        "Confirmez. L'icône ConvergeFood apparaît sur l'écran d'accueil du téléphone : bleue pour le site de "
+        "production, orange et nommée « Test ConvergeFood » pour le site de test.",
         "Ouvrez désormais ConvergeFood depuis cette icône, comme une autre application.",
     )),
     Task("Sur iPhone (Safari)", steps=(
@@ -417,6 +419,8 @@ HELP = Chapter("8. En cas de problème", "Les situations les plus courantes.", (
         f"Pour une plainte ou une suggestion : le numéro vert du PAM, le {FEEDBACK_LINE}, gratuit.",
         "Une visite saisie dans Kobo n'apparaît pas : la coordination touche « Synchroniser maintenant » dans "
         "« Liaison Kobo ».",
+        "Sur quel site suis-je ? Orange : le site de test, pour les formations. Bleu : le site de production, pour "
+        "le vrai suivi.",
         "Le site de test et le site de production ne montrent pas les mêmes écrans : comparez leur version (chapitre "
         "9) et prévenez la coordination.",
     )),
@@ -424,22 +428,33 @@ HELP = Chapter("8. En cas de problème", "Les situations les plus courantes.", (
 
 TWO_SITES = Chapter("9. Le site de test et le site de production", "Deux sites, le même code : ce qu'on apprend sur "
                     "le site de test se fait de la même façon sur le site de production.", (
+    Task("Les reconnaître d'un coup d'œil", numbered=False, steps=(
+        "Le site de test est orange : le bandeau « Site de test » en haut de chaque page, le logo, les boutons, "
+        "les liens et les graphiques.",
+        "Le site de production est bleu, sans bandeau.",
+        "Sur le téléphone, l'application du site de test s'appelle « Test ConvergeFood », avec une icône orange ; "
+        "celle du site de production s'appelle « ConvergeFood », avec une icône bleue.",
+        "Avant de saisir, regardez la couleur : sur un écran orange, rien de vrai ne se saisit.",
+    ), notes=("Une application du site de test installée avant le passage à l'orange peut garder son icône bleue : "
+              "supprimez-la du téléphone, puis installez-la de nouveau depuis le site de test.",)),
     Task("Le site de test", numbered=False, steps=(
         "Pour les formations et les essais.",
         "Des données de simulation : les coopératives, les comptes et les chiffres sont inventés.",
-        "Un bandeau « Site de test » en haut de chaque page.",
+        "La couleur orange et un bandeau « Site de test » en haut de chaque page.",
         "Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le vrai formulaire.",
         "La date est fixée au lundi 19 avril 2027, pour que les exemples gardent leur sens.",
         "La coordination peut remettre les données à zéro avant une formation : « Réinitialiser les données ».",
     )),
     Task("Le site de production", numbered=False, steps=(
         "Pour le vrai suivi : les vraies coopératives, leurs plans et leurs chiffres.",
+        "La couleur bleue, sans bandeau.",
         "Des comptes personnels, ouverts avec un code de premier accès.",
         "Le vrai Kobo, avec la réception en direct.",
         "La date du jour.",
     )),
     Task("Ce qui est identique", intro="Les pages, les menus, les boutons, les droits de chaque profil et les règles "
-         "de calcul. Les deux sites tournent avec le même code et sont mis à jour ensemble, le même jour."),
+         "de calcul ; seule la couleur change. Les deux sites tournent avec le même code et sont mis à jour "
+         "ensemble, le même jour."),
     Task("Vérifier que les deux sites ont la même version", steps=(
         "Sur chaque site, ouvrez « À propos et code source » : depuis le menu du compte, ou en bas de la page de "
         "connexion.",
@@ -472,6 +487,8 @@ GLOSSARY = Chapter("10. Lexique", "Les mots du programme, tels que le site les e
         "SBCC : la communication pour le changement de comportement, en nutrition : séances, messages clés.",
         "Code de premier accès : un code à usage unique pour choisir son mot de passe.",
         "Réception en direct : Kobo envoie chaque nouvelle soumission au site dès qu'elle arrive.",
+        "Site de test : le site orange des formations et des essais, avec des données inventées.",
+        "Site de production : le site bleu du vrai suivi, avec les vraies données.",
     )),
 ))
 
@@ -505,7 +522,8 @@ TRAINER = Chapter("Pour le formateur", "Ce module forme l'administrateur de chaq
     )),
     Task("Déroulé", intro="Huit séances courtes. Chacune : montrer, faire faire, retenir."),
     Task("Rappeler la différence avec la production", numbered=False, steps=(
-        "Le site de test garde des données de simulation ; le site de production a les vraies données.",
+        "Le site de test est orange et garde des données de simulation ; le site de production est bleu et a les "
+        "vraies données.",
         "Sur le site de production, l'identifiant de la coopérative est le numéro de téléphone de son "
         "administrateur, et le premier accès se fait avec un code.",
         "Rien de vrai ne se saisit sur le site de test.",
@@ -518,7 +536,7 @@ SESSIONS = Chapter("Les séances", "Chaque séance part d'un écran du télépho
         "Ouvrir l'adresse du site de test, entrer l'identifiant et le mot de passe donnés par le formateur.",
         "Installer l'application : sur Android, « Installer » dans la barre, ou le menu ⋮ puis « Installer "
         "l'application » ; sur iPhone, Partager puis « Sur l'écran d'accueil ».",
-        "Fermer le navigateur, rouvrir ConvergeFood depuis l'icône.",
+        "Fermer le navigateur, rouvrir l'application depuis l'icône orange « Test ConvergeFood ».",
     ), figures=(Figure("connexion-telephone", "La page de connexion."),),
          notes=("Exercice : chaque participant installe l'application et l'ouvre depuis l'icône.",
                 "À retenir : pour un nouveau compte, « Entrer un code » ; le mot de passe est personnel.")),

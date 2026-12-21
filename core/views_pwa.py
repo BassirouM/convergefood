@@ -17,7 +17,6 @@ from django.views.decorators.http import require_GET
 
 from core import brand, pwa
 
-THEME_COLOR = "#006BA6"  # bleu ONU des fonds à texte blanc (barre d'état du téléphone)
 BACKGROUND_COLOR = "#F2F4F0"
 
 
@@ -25,6 +24,7 @@ BACKGROUND_COLOR = "#F2F4F0"
 @require_GET
 def manifest(request):
     name, short_name = brand.app_names(settings.DEMO_MODE)
+    suffix = brand.icon_suffix(settings.DEMO_MODE)
     data = {
         "id": "/",
         "name": name,
@@ -36,11 +36,11 @@ def manifest(request):
         "scope": "/",
         "display": "standalone",
         "background_color": BACKGROUND_COLOR,
-        "theme_color": THEME_COLOR,
+        "theme_color": brand.theme_color(settings.DEMO_MODE),
         "icons": [
-            {"src": static("icons/pwa-192.png"), "sizes": "192x192", "type": "image/png"},
-            {"src": static("icons/pwa-512.png"), "sizes": "512x512", "type": "image/png"},
-            {"src": static("icons/pwa-maskable-512.png"), "sizes": "512x512", "type": "image/png",
+            {"src": static(f"icons/pwa-192{suffix}.png"), "sizes": "192x192", "type": "image/png"},
+            {"src": static(f"icons/pwa-512{suffix}.png"), "sizes": "512x512", "type": "image/png"},
+            {"src": static(f"icons/pwa-maskable-512{suffix}.png"), "sizes": "512x512", "type": "image/png",
              "purpose": "maskable"},
         ],
     }

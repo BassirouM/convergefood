@@ -88,7 +88,8 @@ class PwaTests(TestCase):
         with tempfile.TemporaryDirectory() as folder:
             call_command("make_pwa_icons", dossier=folder, verbosity=0)
             names = sorted(path.name for path in Path(folder).glob("*.png"))
-            self.assertEqual(names, ["apple-touch-icon.png", "favicon-48.png", "pwa-192.png", "pwa-512.png",
-                                     "pwa-maskable-512.png"])
+            blue = ["apple-touch-icon.png", "favicon-48.png", "pwa-192.png", "pwa-512.png", "pwa-maskable-512.png"]
+            orange = [name.replace(".png", "-test.png") for name in blue]  # le site de test
+            self.assertEqual(names, sorted(blue + orange))
             with Image.open(Path(folder) / "apple-touch-icon.png") as image:
                 self.assertEqual(image.size, (180, 180))

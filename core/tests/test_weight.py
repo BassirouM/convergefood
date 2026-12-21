@@ -12,7 +12,7 @@ from django.templatetags.static import static
 from django.test import RequestFactory, TestCase, override_settings
 from whitenoise.middleware import WhiteNoiseMiddleware
 
-from core import pwa
+from core import brand, pwa
 from core.testing import close_response
 
 
@@ -141,7 +141,9 @@ class FirstVisitTests(TestCase):
 
     def test_tab_icon_is_a_small_file(self):
         response = self.client.get("/connexion/")
+        favicon = f"icons/favicon-48{brand.icon_suffix(settings.DEMO_MODE)}.png"  # orange sur le site de test
 
         self.assertContains(response, 'rel="icon"')
-        self.assertContains(response, "icons/favicon-48.png")
-        self.assertNotContains(response, 'rel="icon" type="image/png" href="/static/icons/pwa-192.png"')
+        self.assertContains(response, favicon)
+        self.assertLessEqual(Path(finders.find(favicon)).stat().st_size / 1024, 4)
+        self.assertNotContains(response, 'rel="icon" type="image/png" href="/static/icons/pwa-192')

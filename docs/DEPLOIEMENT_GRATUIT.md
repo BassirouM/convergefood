@@ -65,8 +65,8 @@ La commande télécharge le nouveau code, met la base à jour et recharge le sit
 
 Le plus sûr est de tenir deux sites, chacun sur son compte gratuit :
 
-- le premier reste en démonstration : il sert aux essais et aux formations, avec ses données fictives. Il porte la mention « Site de test » en tête de chaque page, au début du titre de l'onglet et dans le nom de l'application installée ;
-- le second ne reçoit que les vraies données : ni donnée fictive, ni texte d'exemple, ni mention de test.
+- le premier reste en démonstration : il sert aux essais et aux formations, avec ses données fictives. Il est orange : le logo, les boutons, les liens et l'icône de l'application installée (« Test ConvergeFood ») ; il porte aussi la mention « Site de test » en tête de chaque page et au début du titre de l'onglet ;
+- le second ne reçoit que les vraies données : ni donnée fictive, ni texte d'exemple, ni mention de test. Il garde le bleu des Nations unies.
 
 Personne ne risque alors de saisir un essai au milieu des vraies données. PythonAnywhere accepte un second compte gratuit pour cet usage, avec la même adresse de courriel. On s'y connecte alors avec le nom du compte, pas avec l'adresse.
 

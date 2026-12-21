@@ -14,6 +14,8 @@ def app(request):
         "TEST_SITE": brand.TEST_SITE if settings.DEMO_MODE else "",
         "TEST_SITE_USE": brand.TEST_SITE_USE,
         "APP_SHORT_NAME": brand.app_names(settings.DEMO_MODE)[1],
+        "THEME_COLOR": brand.theme_color(settings.DEMO_MODE),
+        "ICON_SUFFIX": brand.icon_suffix(settings.DEMO_MODE),
         "QUICK_LOGIN": quick,
         "QUICK_ACCOUNTS": quick_accounts() if quick else (),
         "BASE_TEMPLATE": "base.html",

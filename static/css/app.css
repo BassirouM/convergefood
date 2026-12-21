@@ -1,6 +1,7 @@
 /* Plans d'engagement ConvergeFood : feuille de style de l'application.
    Valeurs reprises de design/style_maquettes.css. Couleur principale : bleu des Nations unies
-   (#009EDB pour les graphismes, #006BA6 pour les fonds qui portent du texte blanc, contraste AA). */
+   (#009EDB pour les graphismes, #006BA6 pour les fonds qui portent du texte blanc, contraste AA).
+   Site de test en orange : body.is-test, plus bas. */
 
 :root {
   --ink: #1E2A24;
@@ -22,6 +23,14 @@
   --todo-bg: #ECEFEC; --todo-tx: #55615B;
   --stop-bg: #ECEAEE; --stop-tx: #4F4A57;
   --info-bg: #E2F2FB; --info-tx: #0B4A6E;
+  --un-ink: #0B4A6E;
+  --brand: #007DBC;
+  --un-line: #BFE1F3;
+  --un-hover: #CDE8F6;
+  --un-on-deep: #D8EBF6;
+  --un-on-deep-soft: #A9CFE6;
+  --un-on-strong: #E6F3FB;
+  --note-bg: #E3EEF6; --note-tx: #1D4561;
   --radius: 10px;
   --radius-ctl: 6px;
   --page-max: 1280px;
@@ -45,9 +54,21 @@ img, svg { display: block; }
 /* Mention « Site de test » : en tête de chaque page du site de démonstration, jamais en production.
    Une seule ligne, de hauteur fixe : les écrans en pleine hauteur la retranchent (--test-site). */
 body.is-test { --test-site: 28px; }
+/* Site de test : l'orange remplace le bleu (contraste AA). */
+body.is-test {
+  --un: #E07000; --un-strong: #AD5200; --un-deep: #733A00; --un-tint: #FDEEDF; --un-ink: #733A00;
+  --info-bg: #FDEEDF; --info-tx: #733A00; --brand: #D0600A;
+  --un-line: #F5CBA0; --un-hover: #FADAB8; --un-on-deep: #FBE3CC; --un-on-deep-soft: #F2BE8C; --un-on-strong: #FDEFE2;
+  --note-bg: #FDEEDF; --note-tx: #733A00;
+}
+/* Bleu écrit dans les SVG */
+body.is-test [fill="#009EDB" i] { fill: var(--un); }
+body.is-test [stroke="#009EDB" i] { stroke: var(--un); }
+body.is-test [fill="#0B4A6E" i] { fill: var(--un-deep); }
+body.is-test [fill="#007DBC" i] { fill: var(--brand); }
 .test-site {
   height: var(--test-site); line-height: 27px; padding: 0 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  text-align: center; font-size: 13.5px; color: var(--prog-tx); background: var(--prog-bg); border-bottom: 1px solid #E9D5A4;
+  text-align: center; font-size: 13.5px; color: var(--un-deep); background: var(--un-tint); border-bottom: 1px solid var(--line);
 }
 svg.i { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
 svg.g { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: middle; }
@@ -263,7 +284,7 @@ a.kpi:hover .kl { color: var(--ink); text-decoration: underline; }
 }
 .fchip span.k { font-weight: 400; }
 .fchip .x { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; }
-.fchip:hover { color: var(--un-deep); background: #CDE8F6; }
+.fchip:hover { color: var(--un-deep); background: var(--un-hover); }
 .fchip .x svg.i { width: 14px; height: 14px; }
 .reset-link { font-size: 14px; font-weight: 700; }
 
@@ -468,7 +489,7 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .msg.success { background: var(--done-bg); color: var(--done-tx); border-color: #C7E2D1; }
 .msg.error { background: var(--late-bg); color: var(--late-tx); border-color: #EBC3B3; }
 .msg.warning { background: var(--prog-bg); color: var(--prog-tx); border-color: #F0D9A6; }
-.msg.info { background: var(--info-bg); color: var(--info-tx); border-color: #BFE1F3; }
+.msg.info { background: var(--info-bg); color: var(--info-tx); border-color: var(--un-line); }
 .msg .msg-actions { margin-top: 8px; }
 
 /* ---------- connexion ---------- */
@@ -481,10 +502,10 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .auth-panel { background: var(--un-deep); color: #fff; padding: 56px 56px 44px; display: flex; flex-direction: column; gap: 28px; }
 .auth-panel .auth-brand { font-size: 28px; }
 .auth-panel .brand-mark { width: 38px; height: 38px; }
-.auth-panel .auth-lead { color: #D8EBF6; font-size: 18px; line-height: 1.5; max-width: 36ch; margin: 0; }
+.auth-panel .auth-lead { color: var(--un-on-deep); font-size: 18px; line-height: 1.5; max-width: 36ch; margin: 0; }
 .auth-panel .auth-slogan { color: #fff; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; max-width: 16ch; }
 .auth-regions { margin: 0; font-size: 18px; line-height: 1.4; }
-.auth-regions span { display: block; font-size: 14px; color: #A9CFE6; margin-bottom: 2px; }
+.auth-regions span { display: block; font-size: 14px; color: var(--un-on-deep-soft); margin-bottom: 2px; }
 .parcel-field { margin-top: auto; width: 100%; max-width: 300px; height: auto; color: #fff; opacity: .4; }
 .auth-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 24px; }
 .auth-main .auth-title { margin: 0 0 18px; }
@@ -532,7 +553,7 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 @media (min-width: 520px) { .m-shell { border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
 .apphead { background: var(--un-strong); color: #fff; padding: 16px 22px 18px; }
 .apphead .coop { font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
-.apphead .coop-sub { font-size: 15px; margin-top: 2px; color: #E6F3FB; }
+.apphead .coop-sub { font-size: 15px; margin-top: 2px; color: var(--un-on-strong); }
 .apphead.slim { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .apphead.slim .head-title { font-size: 18px; font-weight: 700; flex: 1; }
 .apphead a { color: #fff; }
@@ -626,7 +647,7 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .mod-main p { color: var(--muted); font-size: 14px; margin-top: 3px; }
 .mod-figs { display: flex; gap: 26px; flex-wrap: wrap; margin: 0; }
 .mod-figs > div { display: flex; flex-direction: column-reverse; min-width: 72px; }
-.mod-figs dd { margin: 0; font-size: 24px; font-weight: 700; color: var(--un-ink, #0B4A6E); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mod-figs dd { margin: 0; font-size: 24px; font-weight: 700; color: var(--un-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .mod-figs dt { font-size: 13px; color: var(--muted); }
 .mod-figs .is-alert dd { color: var(--laterite); }
 .mod-note { color: var(--muted); font-size: 14px; }
@@ -773,7 +794,7 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .readonly-note { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin: 0 4px 10px; }
 .readonly-note svg.i { width: 16px; height: 16px; flex: none; }
 .notice-card .btn { white-space: normal; }  /* un long libellé passe à la ligne sur un petit téléphone */
-.notice-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--un-tint); border: 1px solid #BFE1F3; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; color: var(--un-deep); font-weight: 700; }
+.notice-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--un-tint); border: 1px solid var(--un-line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; color: var(--un-deep); font-weight: 700; }
 
 /* page partager */
 .share { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
@@ -1211,7 +1232,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; backgrou
 /* ---------- Envois gardés sur le téléphone faute de réseau ---------- */
 .outbox-banner {
   display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap;
-  background: #E3EEF6; color: #1D4561; font-size: 14px; padding: 8px 16px; text-align: center;
+  background: var(--note-bg); color: var(--note-tx); font-size: 14px; padding: 8px 16px; text-align: center;
 }
 .outbox-banner[hidden] { display: none; }
 .outbox-banner svg.i { width: 16px; height: 16px; flex: none; }
@@ -1319,7 +1340,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; backgrou
 .conv-regions-mini b { color: var(--ink); }
 .conv-chart h2 { font-size: 16px; margin-bottom: 10px; }
 .sw { width: 14px !important; height: 10px !important; border-radius: 2px; display: inline-block; }
-.sw-on { background: #009EDB; } .sw-watch { background: #D99A1E; } .sw-off { background: #E9EEEA; border: 1px solid #C9D2CC; }
+.sw-on { background: var(--un); } .sw-watch { background: #D99A1E; } .sw-off { background: #E9EEEA; border: 1px solid #C9D2CC; }
 .conv-gaps { list-style: none; display: grid; gap: 6px; }
 .conv-cell { display: inline-flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 1.35; }
 .conv-cell svg.i { width: 16px; height: 16px; flex: none; margin-top: 2px; }
