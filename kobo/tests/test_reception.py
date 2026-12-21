@@ -18,7 +18,7 @@ from django.test import Client, TestCase, override_settings
 
 from core import dates
 from kobo import http as kobo_http
-from kobo import provisioning, trial, xlsform
+from kobo import provisioning, sync, trial, xlsform
 from kobo.formats import NBSP, STATUS_UIDS, KoboError
 from kobo.models import KoboExchange
 from kobo.registry import get_form
@@ -280,6 +280,16 @@ class FakeKobo:
         self.rows = [row for row in self.rows if row["_id"] != kobo_id]
 
 
+class StaticSource:
+    """Un Kobo qui rend toujours les mêmes soumissions."""
+
+    def __init__(self, rows):
+        self.rows = rows
+
+    def fetch_all(self):
+        return list(self.rows)
+
+
 @override_settings(**PRODUCTION)
 class TrialReceptionTests(TestCase):
     @classmethod
@@ -309,6 +319,16 @@ class TrialReceptionTests(TestCase):
 
         self.assertEqual((answer.status_code, answer.json()["resultat"]), (201, "created"))
         self.assertTrue(StockMovement.objects.filter(kobo_id=4243).exists())
+
+    def test_a_trial_submission_left_in_kobo_is_never_imported_by_a_sync(self):
+        """Un essai interrompu peut laisser sa soumission dans Kobo : la synchronisation la laisse de côté."""
+        rows = [self.payload(TRIAL_NOTE, 4246), self.payload("Livraison du 1er décembre", 4247)]
+
+        run = sync.run_sync(source=StaticSource(rows), form="stock")
+
+        self.assertFalse(StockMovement.objects.filter(kobo_id=4246).exists())
+        self.assertTrue(StockMovement.objects.filter(kobo_id=4247).exists())
+        self.assertEqual((run.received, run.created), (1, 1))
 
     def test_the_trial_waits_until_the_site_has_received_its_submission(self):
         since = dates.now()

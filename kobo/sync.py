@@ -192,6 +192,9 @@ def run_sync(source=None, triggered_by=None, form: str = "suivi", batch: str = "
         KoboExchange.record(KoboExchange.READ, spec.key, f"Synchronisation : {spec.title}", ok=False,
                             detail=reason, user=user)
         return run
+    from kobo.trial import is_trial  # l'essai lit les formulaires que la synchronisation déclare
+
+    payloads = [payload for payload in payloads if not is_trial(payload)]  # un essai interrompu, resté dans Kobo
     counts = {CREATED: 0, UPDATED: 0, UNCHANGED: 0}
     errors: list[str] = []
     authors = dict(SentEntry.objects.filter(form=spec.key).values_list("uuid", "author"))

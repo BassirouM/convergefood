@@ -52,8 +52,10 @@ def _sqlite(path: Path) -> dict:
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": path,
         "OPTIONS": {
-            # WAL : on continue à lire pendant qu'une écriture est en cours.
-            "init_command": "PRAGMA journal_mode=WAL;",
+            # Journal à côté du fichier (pas de WAL) : le mode WAL exige que tous les accès viennent de la même
+            # machine. Chez un hébergeur, la console et le site tournent sur deux machines qui partagent un disque
+            # réseau : en WAL, une lecture pendant une écriture y finit en « disk I/O error ».
+            "init_command": "PRAGMA journal_mode=DELETE;",
             # Une écriture attend son tour (jusqu'à `timeout` secondes) au lieu d'échouer en « base verrouillée ».
             "transaction_mode": "IMMEDIATE",
             "timeout": SQLITE_WAIT_SECONDS,

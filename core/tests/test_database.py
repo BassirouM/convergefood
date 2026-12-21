@@ -17,10 +17,13 @@ class DatabaseSettingsTests(SimpleTestCase):
         self.assertEqual(config["ENGINE"], "django.db.backends.sqlite3")
         self.assertEqual(config["NAME"], SQLITE_FILE)
 
-    def test_sqlite_lets_people_read_while_someone_writes_and_writers_wait_their_turn(self):
+    def test_sqlite_keeps_its_journal_beside_the_file_and_writers_wait_their_turn(self):
+        """Pas de mode WAL : il exige que tous les accès viennent de la même machine. Chez un hébergeur, la console et
+        le site tournent sur deux machines qui partagent un disque réseau : le mode WAL y donne « disk I/O error »."""
         options = database_settings("", SQLITE_FILE)["OPTIONS"]
 
-        self.assertIn("journal_mode=WAL", options["init_command"])
+        self.assertIn("journal_mode=DELETE", options["init_command"])
+        self.assertNotIn("WAL", options["init_command"])
         self.assertEqual(options["transaction_mode"], "IMMEDIATE")
         self.assertGreaterEqual(options["timeout"], 20)
 
