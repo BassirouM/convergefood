@@ -1,10 +1,12 @@
 """Mise en ligne temporaire de la démonstration : un lien https://….trycloudflare.com, sans compte.
 
-METTRE_EN_LIGNE.bat lance ce script avec l'interpréteur de .venv. Le script :
+METTRE_EN_LIGNE.bat (Windows) ou mettre_en_ligne.sh (Linux, macOS) lance ce script avec l'interpréteur de .venv.
+Le script :
 1. prépare l'application comme DEMARRER.bat (base, fichiers statiques, démonstration si la base est vide) ;
 2. démarre waitress sur 127.0.0.1:8000 avec PUBLIC_MODE=1 ;
 3. trouve cloudflared (PATH, dossiers d'installation ou outils\\cloudflared.exe), sinon l'installe avec winget,
-   sinon le télécharge depuis la page des versions de Cloudflare ;
+   sinon le télécharge depuis la page des versions de Cloudflare ; sous Linux et macOS, il le cherche dans le PATH
+   ou dans outils/cloudflared, et dit comment l'installer s'il manque, sans rien installer lui-même ;
 4. ouvre un tunnel rapide (aucun compte), lit l'adresse publique, l'écrit dans instance\\lien_public.txt,
    l'affiche en grand et ouvre la page « Partager » avec le QR code ;
 5. tourne jusqu'à Ctrl+C ou la fermeture de la fenêtre, puis arrête les deux processus et efface le lien.
@@ -35,6 +37,11 @@ LOCAL_URL = f"http://{HOST}:{PORT}"
 CLOUDFLARED_DOWNLOAD = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 WINGET_INSTALL = ["winget", "install", "--id", "Cloudflare.cloudflared", "-e",
                   "--accept-source-agreements", "--accept-package-agreements"]
+WINDOWS = os.name == "nt"
+INSTALL_HELP = ("cloudflared est introuvable. macOS : brew install cloudflared. Linux : le paquet cloudflared "
+                "(https://pkg.cloudflare.com/) ou le fichier cloudflared-linux-amd64 de "
+                "https://github.com/cloudflare/cloudflared/releases, copié sous le nom outils/cloudflared puis "
+                "rendu exécutable (chmod +x outils/cloudflared). Ensuite, relancez.")
 SERVER_START_SECONDS = 30
 LINK_WAIT_SECONDS = 90
 
@@ -83,18 +90,28 @@ def wait_for_server(server: subprocess.Popen) -> bool:
     return False
 
 
+def local_cloudflared() -> Path:
+    """Le programme posé à la main dans le dossier outils."""
+    return TOOLS_DIR / ("cloudflared.exe" if WINDOWS else "cloudflared")
+
+
 def find_cloudflared() -> str | None:
     candidates = [shutil.which("cloudflared")]
-    for variable in ("ProgramFiles(x86)", "ProgramFiles"):
-        if os.environ.get(variable):
-            candidates.append(str(Path(os.environ[variable]) / "cloudflared" / "cloudflared.exe"))
-    if os.environ.get("LOCALAPPDATA"):
-        candidates.append(str(Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet" / "Links" / "cloudflared.exe"))
-    candidates.append(str(TOOLS_DIR / "cloudflared.exe"))
+    if WINDOWS:
+        for variable in ("ProgramFiles(x86)", "ProgramFiles"):
+            if os.environ.get(variable):
+                candidates.append(str(Path(os.environ[variable]) / "cloudflared" / "cloudflared.exe"))
+        if os.environ.get("LOCALAPPDATA"):
+            links = Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet" / "Links"
+            candidates.append(str(links / "cloudflared.exe"))
+    candidates.append(str(local_cloudflared()))
     return next((path for path in candidates if path and Path(path).is_file()), None)
 
 
 def install_cloudflared() -> str | None:
+    if not WINDOWS:  # Linux, macOS : rien n'est installé à la place de l'utilisateur
+        say(INSTALL_HELP)
+        return None
     if shutil.which("winget"):
         say("Installation de cloudflared avec winget (une seule fois)...")
         subprocess.run(WINGET_INSTALL, check=False)
@@ -102,7 +119,7 @@ def install_cloudflared() -> str | None:
         if found:
             return found
     say("Téléchargement de cloudflared (une seule fois)...")
-    target = TOOLS_DIR / "cloudflared.exe"
+    target = local_cloudflared()
     partial = target.with_suffix(".part")
     try:
         urllib.request.urlretrieve(CLOUDFLARED_DOWNLOAD, partial)
@@ -166,7 +183,8 @@ def run() -> int:
     say()
     LINK_FILE.unlink(missing_ok=True)
     if port_in_use():
-        say("Le port 8000 est déjà utilisé : fermez la fenêtre DEMARRER, puis relancez METTRE_EN_LIGNE.bat.")
+        start, link = ("DEMARRER.bat", "METTRE_EN_LIGNE.bat") if WINDOWS else ("demarrer.sh", "mettre_en_ligne.sh")
+        say(f"Le port 8000 est déjà utilisé : arrêtez l'application lancée par {start}, puis relancez {link}.")
         return 1
     say("Préparation de l'application...")
     try:
@@ -178,11 +196,11 @@ def run() -> int:
     try:
         server = start_server(python)
         if not wait_for_server(server):
-            say("Le serveur n'a pas démarré. Le journal est dans instance\\logs\\app.log.")
+            say(f"Le serveur n'a pas démarré. Le journal est dans {Path('instance', 'logs', 'app.log')}.")
             return 1
         cloudflared = find_cloudflared() or install_cloudflared()
         if cloudflared is None:
-            say("cloudflared est introuvable : copiez cloudflared.exe dans le dossier outils, puis relancez.")
+            say(f"cloudflared est introuvable : copiez {local_cloudflared().name} dans le dossier outils, puis relancez.")
             return 1
         say("Ouverture du lien public (quelques secondes)...")
         tunnel = open_tunnel(cloudflared)
@@ -191,7 +209,8 @@ def run() -> int:
         try:
             link = links.get(timeout=LINK_WAIT_SECONDS)
         except queue.Empty:
-            say("Cloudflare n'a pas donné de lien. Vérifiez Internet ; le détail est dans instance\\logs\\tunnel.log.")
+            say(f"Cloudflare n'a pas donné de lien. Vérifiez Internet ; le détail est dans "
+                f"{Path('instance', 'logs', 'tunnel.log')}.")
             return 1
         LINK_FILE.parent.mkdir(parents=True, exist_ok=True)
         LINK_FILE.write_text(link + "\n", encoding="utf-8")

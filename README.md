@@ -53,21 +53,11 @@ Il faut Python 3.12 ou plus récent.
 
 **Sous Windows :** double-cliquer sur `DEMARRER.bat`. La première fois, l'installation prend quelques minutes, puis le navigateur s'ouvre sur http://127.0.0.1:8000/.
 
-**Sous Linux ou macOS :**
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-cp .env.exemple .env
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py collectstatic --noinput
-.venv/bin/python manage.py demo_setup --si-vide
-.venv/bin/python -m waitress --listen=127.0.0.1:8000 convergefood.wsgi:application
-```
+**Sous Linux ou macOS :** dans un terminal, depuis le dossier du projet, lancer `bash demarrer.sh`. Le script fait les mêmes étapes que `DEMARRER.bat` : environnement Python, bibliothèques, base de données, démonstration, puis l'application sur http://127.0.0.1:8000/ (`PORT=8001 bash demarrer.sh` pour un autre port).
 
 Sur la page de connexion, un bouton par profil ouvre la démonstration sans taper de mot de passe. Les comptes de test sont décrits dans [docs/COMPTES_DE_TEST.md](docs/COMPTES_DE_TEST.md). Hors démonstration, une coopérative se connecte avec son numéro de téléphone, une agence ou une institution avec son adresse de courriel ; chaque personne choisit son mot de passe avec un code de premier accès.
 
-Sous Windows, `METTRE_EN_LIGNE.bat` donne un lien public temporaire et son QR code, pour montrer l'application sur des téléphones. `REINITIALISER_DEMO.bat` revient aux données de départ.
+Sous Windows, `METTRE_EN_LIGNE.bat` donne un lien public temporaire et son QR code, pour montrer l'application sur des téléphones ; sous Linux ou macOS, `bash mettre_en_ligne.sh`, avec cloudflared installé (macOS : `brew install cloudflared`). `REINITIALISER_DEMO.bat` revient aux données de départ.
 
 `GARDER_ALLUME.bat` empêche la mise en veille de l'ordinateur pendant une présentation. Pour essayer la liaison avec un vrai Kobo : `ENREGISTRER_CLE_KOBO.bat`, puis `ESSAYER_KOBO.bat` (voir [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md)). Le super administrateur télécharge une sauvegarde depuis son menu, « Sauvegarde ».
 
