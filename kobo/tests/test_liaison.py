@@ -34,6 +34,8 @@ from kobo.tests.test_kobo import load_plans, make_user
 from kobo.validation import set_followup_validation
 from plans.constants import APPROVED, REFUSED
 from plans.models import FollowUp
+from core.review import PUBLISHED
+from sbcc.models import THEMES, SbccMessage
 from stock.models import IN, IN_REASONS, StockItem, StockMovement
 
 MEDIA = tempfile.mkdtemp(prefix="cf-liaison-")
@@ -58,6 +60,11 @@ def load_espoir_visits() -> None:
 
 
 LIAISON = {"MEDIA_ROOT": MEDIA, "DEMO_MODE": True, "KOBO_MODE": "live", "KOBO_RETRY_BACKOFF": 0, "KOBO_PAGE_SIZE": PAGE}
+
+
+def without_messages(form) -> list[str]:
+    """Les questions d'un formulaire déposé sans la question « messages »."""
+    return [name for name in form.fields if name != "messages"]
 
 
 class LiveKobo:
@@ -235,6 +242,26 @@ class LiaisonCases(LiveKobo):
         self.assertFalse(steps[0].ok)
         for name in ("etat", "photo"):
             self.assertIn(name, steps[0].detail)
+
+    def test_without_a_published_message_the_sbcc_form_is_checked_without_its_messages_question(self):
+        """Sans message publié, la plateforme dépose le formulaire des séances sans la question « messages » : Kobo
+        refuse une liste sans réponse. Le test de connexion ne la réclame donc pas."""
+        SbccMessage.objects.all().delete()
+        with mock.patch("kobo.mock_api.form_questions", side_effect=without_messages):
+            steps = run_check()
+
+        self.assertEqual([step.detail for step in steps if not step.ok], [])
+
+    def test_once_a_message_is_published_the_sbcc_form_must_ask_for_it(self):
+        SbccMessage.objects.all().delete()
+        SbccMessage.objects.create(code="M01", theme=next(iter(THEMES)), title="Message publié", text="Texte.",
+                                   review_status=PUBLISHED)
+        with mock.patch("kobo.mock_api.form_questions", side_effect=without_messages):
+            steps = run_check()
+
+        sbcc = next(step for step in steps if step.label == get_form("sbcc").title)
+        self.assertFalse(sbcc.ok)
+        self.assertIn("messages", sbcc.detail)
 
     def test_the_command_prints_the_result_and_fails_when_a_form_is_wrong(self):
         import io

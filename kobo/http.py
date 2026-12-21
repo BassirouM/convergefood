@@ -302,10 +302,23 @@ class HttpClient:
         count = submissions_label(info.submissions)
         missing = [name for name in form.fields if name not in info.questions] if info.questions else []
         if missing:
+            asked = deposited_questions(form)
+            missing = [name for name in missing if name in asked]
+        if missing:
             return CheckStep(form.title, False, f"Formulaire trouvé («{NBSP}{info.title}{NBSP}», {count}), mais ces questions "
                              f"manquent ou sont dans un groupe{NBSP}: {', '.join(missing)}.")
         checked = "questions attendues présentes" if info.questions else "questions non vérifiées"
         return CheckStep(form.title, True, f"Formulaire «{NBSP}{info.title}{NBSP}»{NBSP}: {count}, {checked}.")
+
+
+def deposited_questions(form: KoboForm) -> set[str]:
+    """Les questions du formulaire tel que la plateforme le dépose aujourd'hui. Une question à choix sans aucune réponse
+    possible n'y est pas, Kobo refuserait le formulaire : les messages SBCC, tant qu'aucun n'est publié."""
+    if not form.xlsform:
+        return set(form.fields)
+    from kobo import xlsform  # lit la base : seulement quand une question manque
+
+    return {question.name for question in xlsform.definition(form).questions}
 
 
 class KoboToolboxClient(HttpClient):
