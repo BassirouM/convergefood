@@ -15,6 +15,7 @@ from django.db.models import Max, Sum
 
 from core import dates
 from core.numbers import pct
+from core.text_db import french_order
 from plans.constants import CATEGORIES, DOMAINS, NEAR_DUE_DAYS, NO_VISIT_DAYS, REFUSED
 from plans.models import Commitment, Cooperative, FollowUp
 
@@ -219,7 +220,7 @@ def monthly_points(items: list[Commitment], cooperatives, at: date) -> list[Mont
 def dashboard_data(cooperatives, at: date | None = None, domain: str | None = None) -> DashboardData:
     """Tous les chiffres du tableau de bord pour les coopératives retenues par les filtres."""
     at = at or dates.today()
-    coops = list(cooperatives.select_related("partner").order_by("name"))
+    coops = list(cooperatives.select_related("partner").order_by(*french_order("name")))
     items = list(commitments_of(coops, domain))
     statuses = statuses_for(items, at)
     by_category = count_categories(statuses.values())

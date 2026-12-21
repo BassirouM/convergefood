@@ -1,4 +1,4 @@
-{% extends "base_mobile.html" %}{% load fr ui %}
+{% extends "base_mobile.html" %}{% load fr registre ui %}
 {% block title %}Mon plan{% endblock %}
 {% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
 {% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
@@ -6,6 +6,7 @@
 {% include "core/_statut_coop.html" %}
 {% include "plans/_carte_plan.html" %}
 {% include "plans/_groupes.html" %}
+{% diagnostic_hints cooperative %}
 {% if comparison %}
 <section class="m-card compare" aria-labelledby="h-comparaison">
   <h2 class="m-card-title" id="h-comparaison">Comparaison avec la filière</h2>

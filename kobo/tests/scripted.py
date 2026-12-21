@@ -16,6 +16,7 @@ class _Scripted(BaseHTTPRequestHandler):
         self.server.bodies.append(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
         self.server.headers.append(dict(self.headers))
         self.server.seen.append(self.path)
+        self.server.methods.append(self.command)
         self.server.connections.append(self.client_address)
         status, headers, body = self.server.script.pop(0) if self.server.script else (404, {}, b"")
         self.send_response(status)
@@ -42,7 +43,7 @@ class ScriptedServer:
     def __init__(self, script):
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), _Scripted)
         self.server.script, self.server.seen, self.server.connections = list(script), [], []
-        self.server.bodies, self.server.headers = [], []
+        self.server.bodies, self.server.headers, self.server.methods = [], [], []
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
@@ -66,6 +67,11 @@ class ScriptedServer:
     @property
     def bodies(self):
         return self.server.bodies
+
+    @property
+    def methods(self):
+        """La méthode de chaque requête reçue, dans l'ordre : GET, POST, PATCH…"""
+        return self.server.methods
 
     @property
     def headers(self):

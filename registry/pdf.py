@@ -6,13 +6,15 @@ from __future__ import annotations
 
 import textwrap
 
+from core.text import windows_1252
+
 PAGE_WIDTH, PAGE_HEIGHT = 595, 842  # A4, en points
 MARGIN = 64
 CHARACTERS_PER_LINE = 88  # corps 11
 
 
 def _text(value: str) -> bytes:
-    raw = value.encode("cp1252", errors="replace")
+    raw = windows_1252(value).encode("cp1252", errors="replace")
     return raw.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 

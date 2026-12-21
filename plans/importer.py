@@ -71,7 +71,7 @@ def _text(value) -> str:
         return ""
     if isinstance(value, float) and value.is_integer():
         value = int(value)
-    return str(value).strip()
+    return unicodedata.normalize("NFC", str(value)).strip()  # accents saisis en deux caractères : recomposés
 
 
 def parse_date(value) -> date | None:

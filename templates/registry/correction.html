@@ -1,0 +1,20 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}{{ title }}&nbsp;: coopérative {{ cooperative.name }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Coopérative {{ cooperative.name }}</a>
+<div class="page-head"><div><h1>{{ title }}</h1><p class="sub">Coopérative {{ cooperative.name }}. {{ lead }}</p></div></div>
+<section class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% if form.non_field_errors %}<div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+    {% for field in form.visible_fields %}
+      {% if field.name == "region" %}<h2 class="form-part">Identification et positionnement</h2>{% elif field.name == "members" %}<h2 class="form-part">Profil institutionnel, membres et capacités de base</h2>{% elif field.name == "note" %}<h2 class="form-part">La correction</h2>{% endif %}
+      {% include "core/_champ.html" %}
+    {% endfor %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}{{ submit }}</button>
+      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

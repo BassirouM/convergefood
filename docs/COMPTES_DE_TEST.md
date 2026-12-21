@@ -25,7 +25,7 @@ Ce que ces comptes peuvent faire : Tout, dont la création, la désactivation e
 
 ## Suivi (sous-bureau)
 
-Ce que ces comptes peuvent faire : Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.
+Ce que ces comptes peuvent faire : Tout voir ; importer les plans et les fiches du diagnostic ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; tenir le profil de maturité et corriger une erreur dans une fiche ou un diagnostic ; valider les contenus et les ressources proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Ce que ces comptes peuvent faire : Tout voir ; importer les plans ; synchroni
 
 ## Agence ou institution (lecture)
 
-Ce que ces comptes peuvent faire : Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, alertes, stocks, prix, nutrition et conseils), courriel du lundi, téléchargement des données (Excel). Aucune modification.
+Ce que ces comptes peuvent faire : Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, profil et diagnostic des coopératives, alertes, stocks, prix, nutrition et conseils, ressources du projet), courriel du lundi, téléchargement des données (Excel). Aucune modification.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Ce que ces comptes peuvent faire : Agences des Nations unies (UNEP, ONUDI, UNCD
 
 ## Administrateur d'agence (contenus validés par la coordination)
 
-Ce que ces comptes peuvent faire : Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.
+Ce que ces comptes peuvent faire : Proposer, au nom de son agence, des messages de sensibilisation, des conseils agricoles (texte, photo, audio, vidéo) et des ressources du projet, publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Ce que ces comptes peuvent faire : Proposer, au nom de son agence, des messages
 
 ## Agent de terrain du partenaire (consultation)
 
-Ce que ces comptes peuvent faire : Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.
+Ce que ces comptes peuvent faire : Consulter les coopératives de son partenaire (plans, fiches, profil et diagnostic, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Ce que ces comptes peuvent faire : Consulter les coopératives de son partenair
 
 ## Administrateur de la coopérative
 
-Ce que ces comptes peuvent faire : Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (stocks, documents), à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.
+Ce que ces comptes peuvent faire : Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (fiche, confirmée par la coordination ; stocks, documents) ; lit son profil de maturité et son diagnostic ; à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ Ce que ces comptes peuvent faire : Le point focal de la coopérative, un seul p
 
 ## Membre de la coopérative (lecture seule)
 
-Ce que ces comptes peuvent faire : Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.
+Ce que ces comptes peuvent faire : Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents, profil et diagnostic), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.
 
 | Identifiant | Mot de passe | Nom affiché | Périmètre |
 | --- | --- | --- | --- |

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from django.db import models
 
+from core.text_db import Plain
 from plans.models import Market
 
 # Produits de chaque filière : une coopérative voit les prix et les alertes de ces produits.
@@ -24,7 +25,7 @@ class PriceProduct(models.Model):
     position = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
 
     class Meta:
-        ordering = ["position", "label"]
+        ordering = ["position", Plain("label"), "label"]
         verbose_name = "produit suivi"
         verbose_name_plural = "produits suivis"
 

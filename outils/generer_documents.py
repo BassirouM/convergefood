@@ -104,7 +104,7 @@ LOGO = DOCS / "logo" / "convergefood-logo.png"  # fichiers du logo : outils/expo
 LOGO_WIDTH_CM = 6
 
 
-def new_document(title: str, subtitle: str) -> Document:
+def new_document(title: str, subtitle: str, footer_text: str = "") -> Document:
     document = Document()
     section = document.sections[0]
     section.page_width, section.page_height = Cm(21), Cm(29.7)
@@ -123,7 +123,7 @@ def new_document(title: str, subtitle: str) -> Document:
     for name in ("List Bullet", "List Number"):
         document.styles[name].font.name = "Arial"
     footer = section.footer.paragraphs[0]
-    footer.text = fr(f"ConvergeFood, version 1 de démonstration. {WARNING}")
+    footer.text = fr(footer_text or f"ConvergeFood, version 1 de démonstration. {WARNING}")
     footer.runs[0].font.size, footer.runs[0].font.color.rgb = Pt(8.5), MUTED
     if LOGO.exists():
         document.add_picture(str(LOGO), width=Cm(LOGO_WIDTH_CM))
@@ -265,7 +265,7 @@ PAGES = (
 
 def guide_docx(groups) -> Document:
     document = new_document("Guide de démonstration ConvergeFood",
-                            f"{SLOGAN} Version 1 de la plateforme du PAM et de ses partenaires. " + WARNING)
+                            f"{SLOGAN} Version 1 de la plateforme commune des partenaires du programme. " + WARNING)
     heading(document, "1. Démarrer l'application")
     bullets(document, [
         "Double-cliquez sur DEMARRER.bat, dans le dossier de l'application.",
@@ -368,7 +368,7 @@ def photo_credits_markdown() -> str:
         "480 × 300 pixels pour les téléphones ; les photos prises en "
         "hauteur sont posées entières sur un fond flouté tiré de la même photo. Les photos adaptées d'une licence CC BY-SA "
         "restent sous la même licence.", "",
-        "Avant un usage réel, l'équipe nutrition du PAM remplace ces photos par des images validées (bouton « Changer "
+        "Avant un usage réel, l'équipe nutrition du programme remplace ces photos par des images validées (bouton « Changer "
         "l'image » de la page « Messages SBCC »), en particulier pour le consentement des personnes photographiées.", "",
         "| Message | Photo | Auteur | Licence |", "| --- | --- | --- | --- |",
     ]

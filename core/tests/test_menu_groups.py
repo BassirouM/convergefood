@@ -30,7 +30,8 @@ class MenuGroupTests(TestCase):
     def test_the_menu_speaks_plain_words(self):
         labels = [item.label for item in context_for(account("suivi.maroua"))["NAV"]]
 
-        self.assertEqual(labels, ["Accueil", "Tableau de bord", "Convergence", "Coopératives", "Alertes", "Stocks", "Prix",
+        self.assertEqual(labels, ["Accueil", "Tableau de bord", "Convergence", "Coopératives", "Alertes",
+                                  "Ressources du projet", "Stocks", "Prix",
                                   "Nutrition", "Contenus", "Visites à valider", "Mises à jour", "Déclarations",
                                   "Formulaire Kobo", "Liaison Kobo"])
 

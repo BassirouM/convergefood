@@ -46,6 +46,11 @@ def _sheets(users: dict) -> None:
             "storage_t": Decimal(40 + (seed % 7) * 20),
             "registration": f"EN/{DEPARTMENT_CODES.get(coop.department, 'EN')}/COOP/{2018 + seed % 5}/{index + 11:03d}",
             "last_assembly": date(2027, 1 + seed % 3, 4 + seed % 20),
+            "locality": f"Quartier {LOCALITIES[seed % len(LOCALITIES)]}",
+            "organization_type": "cooperative",
+            "bank_account": seed % 4 != 0,
+            "production_plan": ("document", "oui", "non")[seed % 3],
+            "basic_processing": seed % 3 != 1,
             "confirmed_at": _at(date(2027, 2, 1 + seed % 25), 10),
             "confirmed_by": users.get("agent.a" if coop.partner.code == "A" else "agent.b"),
         })
@@ -91,8 +96,9 @@ def finish() -> str:
         note="Trois adhésions votées à l'assemblée du 12 avril, dont deux femmes.",
     )
     count = _documents()
+    profiles = _profiles(users.get("admin"))
     return (f"Registre : 16 fiches, {count} documents ; mises à jour : 1 à confirmer (Espoir), 1 confirmée (Lumière), "
-            "1 renvoyée (Réussite).")
+            f"1 renvoyée (Réussite) ; profils de maturité : {profiles}, avec une évaluation de suivi (Espoir).")
 
 
 def _statutes(coop, day: date) -> list[str]:
@@ -162,6 +168,83 @@ def _espoir_extras(coop, statutes_day: date) -> list[tuple]:
             "Signée par la Présidence de la coopérative et la direction du partenaire.",
         ]),
     ]
+
+
+LOCALITIES = ("Nord", "Sud", "Est", "Ouest", "Centre")
+REFERENCE_DAY, FOLLOW_UP_DAY = date(2026, 9, 1), date(2027, 3, 15)
+CONSTRAINTS = ("Pluies irrégulières", "Maladies des cultures", "Attaques d'insectes",
+               "Prix qui changent d'une semaine à l'autre", "Semences et engrais difficiles à trouver", "Engrais trop chers", "Transport coûteux",
+               "Champs inondés en saison des pluies", "Pistes en mauvais état", "Magasin trop petit")
+SUPPORT = {
+    "gouvernance": "Fonctionnement des organes, réunions écrites, plan d'action et comptes rendus aux membres.",
+    "gestion": "Tenue des comptes, budget, fiche de stock et suivi des ventes.",
+    "production": "Calendrier de production, itinéraires techniques, intrants et suivi des rendements.",
+    "commercialisation": "Prix du marché, négociation, contrats de vente et marchés institutionnels.",
+    "transformation": "Procédés de transformation, hygiène, entretien du matériel et valeur ajoutée.",
+    "post_recolte": "Séchage, tri, stockage et qualité des produits.",
+    "inclusion": "Place des femmes et des jeunes dans les organes et les activités.",
+    "climat": "Pratiques qui résistent à la sécheresse et protègent les sols et l'eau.",
+    "nutrition": "Produits nutritifs, sensibilisation des ménages et repas variés.",
+    "digitalisation": "Téléphone et outils numériques pour les prix, la météo et la gestion.",
+}
+MODALITIES = ("Formation et accompagnement individuel", "Appui-conseil", "Formation ciblée et suivi")
+
+
+def _scores(seed: int) -> dict:
+    from registry.maturity import DOMAINS
+
+    return {key: 30 + (seed * (position + 3) * 7) % 66 for position, (key, _label) in enumerate(DOMAINS)}
+
+
+def _index(scores: dict) -> Decimal:
+    return (Decimal(sum(scores.values())) / len(scores) - Decimal("1.5")).quantize(Decimal("0.1"))
+
+
+def _profiles(admin) -> int:
+    """Le diagnostic de chaque coopérative du site de test : situation de référence de septembre 2026, contraintes,
+    besoins et programmation proposée ; Espoir a aussi une évaluation de suivi (mars 2027)."""
+    from plans.models import Cooperative
+    from registry.maturity import DOMAIN_LABELS
+    from registry.models import Diagnostic, MaturityAssessment
+
+    MaturityAssessment.objects.all().delete()
+    Diagnostic.objects.all().delete()
+    coops = list(Cooperative.objects.order_by("code"))
+    scored = {coop.code: _scores(sum(ord(letter) for letter in coop.code)) for coop in coops}
+    order = sorted(coops, key=lambda coop: -_index(scored[coop.code]))
+    source = "Diagnostic des coopératives, septembre 2026"
+    for coop in coops:
+        seed, scores = sum(ord(letter) for letter in coop.code), scored[coop.code]
+        ranked = sorted(scores, key=lambda key: (-scores[key], key))
+        weakest = sorted(scores, key=lambda key: (scores[key], key))[:3]
+        rank = order.index(coop) + 1
+        MaturityAssessment.objects.create(
+            cooperative=coop, assessed_on=REFERENCE_DAY, source=source, is_reference=True, index=_index(scores),
+            scores=scores, rank=rank, ranked_among=len(coops), regional_rank=rank,
+            cluster=f"{DOMAIN_LABELS[ranked[0]]} & {DOMAIN_LABELS[ranked[1]]}", recorded_by=admin,
+            recorded_at=_at(REFERENCE_DAY, 9))
+        Diagnostic.objects.create(
+            cooperative=coop, source=source, updated_by=admin, updated_at=_at(REFERENCE_DAY, 9),
+            constraints=[CONSTRAINTS[(seed + step * 3) % len(CONSTRAINTS)] for step in range(3 + seed % 3)],
+            findings=["Registre des ventes : tenu à la main" + (" et sur un tableur." if seed % 2 else "."),
+                      f"Magasin de la coopérative : {'oui' if seed % 4 else 'non'} ; téléphone pour suivre les prix et "
+                      f"la météo : {'oui' if seed % 3 else 'non'}.",
+                      f"Assemblée générale tenue chaque année : {'oui' if seed % 5 else 'non'}."],
+            priorities=[{"rank": f"P{position}", "domain": key, "support": SUPPORT[key],
+                         "modality": MODALITIES[position - 1],
+                         "indicator": f"Note {DOMAIN_LABELS[key].lower()} mesurée de nouveau dans un an ; au moins "
+                                      f"une pratique nouvelle appliquée."} for position, key in enumerate(weakest, start=1)],
+            training_needs=f"formation en {DOMAIN_LABELS[weakest[0]].lower()} et en {DOMAIN_LABELS[weakest[1]].lower()}")
+    esp = next((coop for coop in coops if coop.code == "ESP"), None)
+    if esp is not None:
+        reference = scored["ESP"]
+        weakest = sorted(reference, key=lambda key: (reference[key], key))[:3]
+        follow_up = {key: min(100, value + (8 if key in weakest else 2)) for key, value in reference.items()}
+        follow_up[sorted(reference, key=lambda key: (-reference[key], key))[0]] -= 1
+        MaturityAssessment.objects.create(
+            cooperative=esp, assessed_on=FOLLOW_UP_DAY, source="Évaluation de suivi", index=_index(follow_up),
+            scores=follow_up, recorded_by=admin, recorded_at=_at(FOLLOW_UP_DAY, 15))
+    return len(coops)
 
 
 def _documents() -> int:

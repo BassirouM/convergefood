@@ -1,0 +1,68 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Profil et diagnostic de la coopérative {{ cooperative.name }}{% endblock %}
+{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% block head_sub %}Profil et diagnostic{% endblock %}
+{% block content %}
+{% if tabs %}{% include "plans/_entete_cooperative.html" %}{% else %}<a class="backlink" href="{% url 'registry:coop_home' %}">{% icon "retour" %}Ma coopérative</a>{% endif %}
+
+<section class="{% if tabs %}card{% else %}m-card{% endif %} profile" aria-labelledby="h-maturite">
+  <div class="{% if tabs %}card-head{% else %}m-card-head{% endif %}">
+    <h2 id="h-maturite">Profil de maturité et de potentiel</h2>
+    {% if can_correct %}<a class="btn small secondary" href="{% url 'registry:maturity_add' cooperative.code %}">{% icon "ajouter" %}Ajouter une évaluation</a>{% endif %}
+  </div>
+  {% if profile %}
+  <p class="profile-index">Indice global{% if profile.reference.index is not None %}&nbsp;: <b>{{ profile.reference.index|nombre:1 }}</b> sur 100 à la situation de référence{% endif %}{% if profile.followed and profile.latest.index is not None %}, <b>{{ profile.latest.index|nombre:1 }}</b> à la dernière évaluation{% if profile.index_change is not None %} ({% if profile.index_change > 0 %}+{% endif %}{{ profile.index_change|nombre:1 }}){% endif %}{% endif %}.</p>
+  <div class="table-wrap">
+    <table class="profile-table">
+      <thead><tr><th scope="col">Domaine</th><th scope="col" class="num">Référence</th>{% if profile.followed %}<th scope="col" class="num">Suivi <span class="profile-unit">(écart en points)</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for row in profile.rows %}
+        <tr><th scope="row">{{ row.label }}</th><td class="num">{% if row.reference is not None %}{{ row.reference }}&nbsp;%{% else %}–{% endif %}</td>{% if profile.followed %}<td class="num">{% if row.latest is not None %}{{ row.latest }}&nbsp;%{% else %}–{% endif %}{% if row.change is not None %} <span class="trend trend-{{ row.trend }}">({% if row.change > 0 %}+{% endif %}{{ row.change }})</span>{% endif %}</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if profile.reference.rank or profile.reference.cluster %}
+  <p class="profile-note">{% if profile.reference.rank %}Rang {{ profile.reference.rank }}{% if profile.reference.ranked_among %} sur {{ profile.reference.ranked_among }} organisations enquêtées{% endif %}{% if profile.reference.regional_rank %}, {{ profile.reference.regional_rank }}{% if profile.reference.regional_rank == 1 %}<sup>re</sup>{% else %}<sup>e</sup>{% endif %} de sa région{% endif %}.{% endif %}{% if profile.reference.cluster %} Profil type&nbsp;: {{ profile.reference.cluster }}.{% endif %}</p>
+  {% endif %}
+  <div class="profile-pairs">
+    <div><h3>Atouts</h3><ul>{% for item in profile.strengths %}<li>{{ item.label }} ({{ item.score }}&nbsp;%)</li>{% endfor %}</ul></div>
+    <div><h3>Points à renforcer</h3><ul>{% for item in profile.weaknesses %}<li>{{ item.label }} ({{ item.score }}&nbsp;%)</li>{% endfor %}</ul></div>
+  </div>
+  <h3>Évaluations</h3>
+  <ul class="profile-history">
+    {% for item in profile.history %}
+    <li><span><b>{% if item.is_reference %}Situation de référence{% else %}{{ item.source }}{% endif %}, {{ item.assessed_on|date_fr }}</b>{% if item.is_reference %}&nbsp;: {{ item.source }}{% endif %}{% if item.index is not None %}. Indice {{ item.index|nombre:1 }}.{% endif %}</span>{% if can_correct %} <a href="{% url 'registry:maturity_correct' cooperative.code item.pk %}">Corriger<span class="visually-hidden"> {% if item.is_reference %}la situation de référence{% else %}l'évaluation du {{ item.assessed_on|date_fr }}{% endif %}</span></a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="acc-empty">Aucune évaluation pour l'instant.{% if can_correct %} Importez les fiches du diagnostic ou ajoutez la première évaluation&nbsp;: elle deviendra la situation de référence.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="{% if tabs %}card{% else %}m-card{% endif %} profile" aria-labelledby="h-diagnostic">
+  <div class="{% if tabs %}card-head{% else %}m-card-head{% endif %}">
+    <h2 id="h-diagnostic">Ce que le diagnostic a relevé</h2>
+    {% if can_correct %}<a class="btn small secondary" href="{% url 'registry:diagnostic_correct' cooperative.code %}">{% icon "modifier" %}Corriger le diagnostic</a>{% endif %}
+  </div>
+  {% if diagnostic %}
+  <p class="profile-note">{{ diagnostic.source }}.</p>
+  <h3>Contraintes déclarées</h3>
+  {% if diagnostic.constraints %}<ul class="profile-list">{% for item in diagnostic.constraints %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="profile-note">Aucune contrainte notée.</p>{% endif %}
+  <h3>Éléments diagnostiques complémentaires</h3>
+  {% if diagnostic.findings %}<ul class="profile-list">{% for item in diagnostic.findings %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="profile-note">Aucun élément noté.</p>{% endif %}
+  <h3 id="besoins">Besoins spécifiques et programmation proposée</h3>
+  {% if priorities %}
+  <ol class="profile-priorities">
+    {% for item in priorities %}
+    <li><b>{{ item.rank }}&nbsp;: {{ item.label }}</b>{% if item.support %}<span>{{ item.support }}</span>{% endif %}{% if item.modality %}<span>Modalité&nbsp;: {{ item.modality }}</span>{% endif %}{% if item.indicator %}<span>Suivi&nbsp;: {{ item.indicator }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if diagnostic.training_needs %}<p><b>Besoins de formation déclarés</b>&nbsp;: {{ diagnostic.training_needs }}</p>{% endif %}
+  <p class="profile-hint">{% icon "info" %}<span>Ces pistes aident la coopérative à élaborer son plan d'engagement. C'est la coopérative qui choisit ses engagements.</span></p>
+  {% else %}
+  <p class="acc-empty">Aucun diagnostic pour l'instant.{% if can_correct %} Importez les fiches du diagnostic, ou corrigez le diagnostic pour le saisir.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

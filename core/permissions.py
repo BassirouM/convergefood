@@ -191,8 +191,26 @@ def can_edit_sheet(user, cooperative=None) -> bool:
 
 
 def can_confirm_update(user, cooperative=None) -> bool:
-    """Le PAM confirme (ou renvoie) ce que la coopérative envoie ; il ne modifie rien lui-même."""
+    """Le PAM confirme (ou renvoie) ce que la coopérative envoie."""
     return is_pam(user)
+
+
+def can_correct_profile(user) -> bool:
+    """Corriger une erreur dans la fiche, le profil de maturité ou le diagnostic d'une coopérative : la coordination."""
+    return is_pam(user)
+
+
+def can_view_profile(user, cooperative) -> bool:
+    """Le profil d'une coopérative (fiche, maturité, diagnostic) : ses propres comptes ; la coordination, les agences,
+    le MINADER et les autres institutions, en lecture ; l'agent de son partenaire."""
+    current = role(user)
+    if current in COOP_ROLES:
+        return user_cooperative_id(user) == cooperative.pk
+    if current in (ADMIN, SUIVI, LECTEUR, AGENCY_ADMIN):
+        return True
+    if current == AGENT:
+        return getattr(_profile(user), "partner_id", None) == cooperative.partner_id
+    return False
 
 
 def can_view_documents(user, cooperative) -> bool:

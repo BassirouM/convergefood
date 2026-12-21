@@ -7,9 +7,11 @@ la plateforme lit chaque réponse par son nom. Chaque module décrit son formula
 """
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from importlib import import_module
 
 from core import dates
@@ -27,6 +29,8 @@ METADATA = ("start", "end", "today", "username")
 # Les deux formes de filtre de nos formulaires : « colonne=${question} » et « colonne = 'valeur' », reliées par « or ».
 FILTER_TEST = re.compile(r"^\s*(\w+)\s*=\s*(?:\$\{(\w+)\}|'([^']*)')\s*$")
 SAMPLE_NUMBER = "5"
+SELECTS = ("select_one", "select_multiple")
+COOPERATIVES = "cooperatives"  # la liste que presque tous les formulaires proposent
 
 
 @dataclass(frozen=True)
@@ -68,17 +72,34 @@ def choices_from(list_name: str, pairs) -> list[Choice]:
 
 
 def cooperative_question() -> Question:
-    return Question("select_one cooperatives", "cooperative", "Coopérative", appearance="minimal")
+    return Question(f"select_one {COOPERATIVES}", "cooperative", "Coopérative", appearance="minimal")
 
 
 def cooperative_choices() -> list[Choice]:
-    return choices_from("cooperatives", Cooperative.objects.values_list("code", "name"))
+    return choices_from(COOPERATIVES, Cooperative.objects.values_list("code", "name"))
 
 
 def definition(form: KoboForm) -> Definition:
     module_path, _, name = form.xlsform.rpartition(".")
     questions, choices = getattr(import_module(module_path), name)()
     return Definition(form, tuple(questions), tuple(choices))
+
+
+def empty_lists(definition: Definition) -> list[str]:
+    """Les listes qu'une question propose et qui n'ont aucune réponse : Kobo refuserait le formulaire."""
+    filled = {choice.list_name for choice in definition.choices}
+    asked = {question.type.partition(" ")[2] for question in definition.questions
+             if question.type.partition(" ")[0] in SELECTS}
+    return sorted(asked - filled)
+
+
+def fingerprint(definition: Definition) -> str:
+    """Empreinte de ce que le formulaire demande et propose. Elle change dès qu'une question, une réponse possible ou
+    le titre change : la plateforme sait ainsi que le formulaire déposé dans Kobo n'est plus à jour."""
+    form = definition.form
+    content = [form.kobo_title, form.id_string, [astuple(question) for question in definition.questions],
+               [astuple(choice) for choice in definition.choices]]
+    return hashlib.sha256(json.dumps(content, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def offered(definition: Definition, question: Question, answers: dict) -> list[Choice]:
@@ -102,7 +123,7 @@ def sample_answers(definition: Definition, day: str, note: str = "Essai") -> dic
     answers: dict[str, str] = {}
     for question in definition.questions:
         kind = question.type.partition(" ")[0]
-        if kind in ("select_one", "select_multiple"):
+        if kind in SELECTS:
             possible = offered(definition, question, answers)
             if not possible:
                 raise ValueError(f"Aucune réponse possible à la question « {question.name} » de « {definition.form.title} ».")
@@ -151,7 +172,7 @@ def workbook_bytes(definition: Definition, version: str = "") -> bytes:
         rows.append([choice.list_name, choice.name, choice.label, *(extra.get(column, "") for column in filters)])
     _fill(book.create_sheet("choices"), rows)
     form = definition.form
-    _fill(book.create_sheet("settings"), [SETTINGS_COLUMNS, [form.title, form.id_string, version or default_version()]])
+    _fill(book.create_sheet("settings"), [SETTINGS_COLUMNS, [form.kobo_title, form.id_string, version or default_version()]])
     buffer = io.BytesIO()
     book.save(buffer)
     return buffer.getvalue()

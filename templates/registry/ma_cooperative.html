@@ -11,7 +11,8 @@
     <h2 class="m-card-title" id="h-fiche">Fiche de la coopérative</h2>
     {% if can_edit and not pending %}<a class="btn small secondary" href="{% url 'registry:sheet_edit' %}">Mettre à jour</a>{% endif %}
   </div>
-  <dl class="facts">{% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
+  {% include "registry/_fiche.html" %}
+  <p class="m-more"><a href="{% url 'registry:coop_profile' %}">Profil de maturité et diagnostic</a></p>
   {% if pending %}
   <div class="sheet-state is-pending" role="status">
     <p><b>Mise à jour en attente de confirmation</b> par la coordination, proposée le {{ pending.proposed_at|date_fr:"court" }}.</p>

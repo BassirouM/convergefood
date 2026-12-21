@@ -200,6 +200,12 @@ def programme_regions():
     return f"{', '.join(names[:-1])} et {names[-1]}"
 
 
+@register.inclusion_tag("core/_numero_vert.html")
+def feedback_line():
+    """Le numéro vert pour les plaintes et les suggestions : page de connexion et page « Plus » des coopératives."""
+    return {"number": programme.FEEDBACK_LINE}
+
+
 @register.inclusion_tag("core/_partenaires.html")
 def partners_band():
     """Le bandeau des partenaires de la page de connexion (`core/programme.py`)."""

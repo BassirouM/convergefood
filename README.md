@@ -30,7 +30,8 @@ Version 1.0.0. Les données et les comptes fournis sont fictifs.
 | Stocks des magasins | Entrées et sorties, soldes, fiche de stock à imprimer. |
 | Prix des marchés | Relevés hebdomadaires, variations, courbes sur 12 semaines. |
 | Nutrition et SBCC | Séances de sensibilisation, messages illustrés, conseils par filière. |
-| Registre des coopératives | Fiche de chaque coopérative, mises à jour confirmées par la coordination, documents. |
+| Registre des coopératives | Fiche de chaque coopérative, mises à jour confirmées par la coordination, documents ; profil de maturité (situation de référence et suivi) et diagnostic, importés des fiches du diagnostic. |
+| Ressources du projet | Document de projet, évaluations, fiches d'information, rapports et articles, pour les agences, le MINADER et la coordination. |
 
 Le guide pour ajouter un module est dans [docs/MODULES.md](docs/MODULES.md).
 
@@ -38,10 +39,10 @@ Le guide pour ajouter un module est dans [docs/MODULES.md](docs/MODULES.md).
 
 | Profil | Ce qu'il peut faire |
 |---|---|
-| Super administrateur (coordination du programme) | Tout voir, créer les comptes, valider ce que les autres proposent. |
-| Sous-bureau | Suivre les coopératives, confirmer les déclarations, relier Kobo. |
-| Administrateur d'agence | Proposer des messages et des conseils, que la coordination valide. |
-| Agence ou institution (lecture) | Tableau de bord, courriel du lundi, téléchargements. C'est le profil du MINADER et des agences des Nations unies. |
+| Super administrateur (coordination du programme) | Tout voir, créer les comptes, valider ce que les autres proposent, corriger une erreur dans une fiche ou un diagnostic. |
+| Sous-bureau | Suivre les coopératives, confirmer les déclarations, tenir le profil de maturité, relier Kobo. |
+| Administrateur d'agence | Proposer des messages, des conseils et des ressources, que la coordination valide. |
+| Agence ou institution (lecture) | Tableau de bord, profil des coopératives, ressources du projet, courriel du lundi, téléchargements. C'est le profil du MINADER et des agences des Nations unies. |
 | Agent d'un partenaire | Consulter les coopératives qu'il suit. |
 | Administrateur de coopérative | Mettre à jour le plan, les stocks, les documents et la fiche de sa coopérative. |
 | Membre de coopérative | Consulter sa coopérative. |
@@ -117,6 +118,9 @@ Technologies : Python, Django, SQLite ou PostgreSQL, waitress, WhiteNoise, Cadd
 
 | Document | Contenu |
 |---|---|
+| [docs/guides/GUIDE_UTILISATION.md](docs/guides/GUIDE_UTILISATION.md) | Le guide d'utilisation pas à pas, profil par profil, sur ordinateur et sur téléphone, installation comprise (aussi en Word). |
+| [docs/guides/FORMATION_COOPERATIVES.md](docs/guides/FORMATION_COOPERATIVES.md) | Le module de formation des coopératives : huit séances, exercices et évaluation (aussi en Word). |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Faire vivre l'application : mises à jour, sauvegardes, comptes, ce qui reste à faire. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technologies, Kobo, droits, sécurité, confidentialité. |
 | [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md) | Mettre en ligne sans rien payer : lien temporaire, puis démonstration durable sur PythonAnywhere. |
 | [docs/DEPLOIEMENT_PAS_A_PAS.md](docs/DEPLOIEMENT_PAS_A_PAS.md) | Le déploiement étape par étape : qui fait quoi, et à quoi on voit qu'une étape est validée. |

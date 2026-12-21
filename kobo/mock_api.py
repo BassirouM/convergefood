@@ -190,7 +190,7 @@ def asset(request, uid: str):
     form = form_for_mock_uid(uid)
     if form is None:
         return _not_found()
-    return _json({"uid": form.mock_uid, "name": form.title, "deployment__active": True,
+    return _json({"uid": form.mock_uid, "name": form.kobo_title, "deployment__active": True,
                   "deployment__uuid": form.mock_uuid, "deployment__submission_count": _count(form),
                   "content": {"survey": _survey(form)}})
 

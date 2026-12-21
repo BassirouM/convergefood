@@ -13,6 +13,7 @@ from django.db.models import Q
 from core import dates
 from core import permissions as perms
 from core.models import AuditEntry
+from core.text import fold
 
 LIMIT = 200
 DETAIL_MAX = 200
@@ -67,8 +68,8 @@ def entries_for(user, query: str = "", limit: int = LIMIT) -> list[AuditEntry]:
     rows = AuditEntry.objects.select_related("cooperative")
     if not perms.can_grant_all_cooperatives(user):
         rows = rows.filter(cooperative__in=perms.access_cooperatives(user))
-    query = " ".join(query.split())
+    query = fold(" ".join(query.split()))  # sans tenir compte des accents ni des majuscules
     if query:
-        rows = rows.filter(Q(actor_name__icontains=query) | Q(target_name__icontains=query)
-                           | Q(cooperative__name__icontains=query))
+        rows = rows.filter(Q(actor_name__plain__contains=query) | Q(target_name__plain__contains=query)
+                           | Q(cooperative__name__plain__contains=query))
     return list(rows.order_by("-at", "-pk")[:limit])

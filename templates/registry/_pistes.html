@@ -1,0 +1,8 @@
+{% load ui %}{% if priorities %}
+<section class="m-card" aria-labelledby="h-pistes">
+  <h2 class="m-card-title" id="h-pistes">Pistes du diagnostic</h2>
+  <ol class="profile-priorities">{% for item in priorities %}<li><b>{{ item.rank }}&nbsp;: {{ item.label }}</b>{% if item.support %}<span>{{ item.support }}</span>{% endif %}</li>{% endfor %}</ol>
+  <p class="profile-hint">{% icon "info" %}<span>Ces pistes aident à élaborer votre plan d'engagement. C'est la coopérative qui choisit ses engagements.</span></p>
+  <a class="more-link" href="{% url 'registry:coop_profile' %}#besoins">Voir le profil et le diagnostic</a>
+</section>
+{% endif %}

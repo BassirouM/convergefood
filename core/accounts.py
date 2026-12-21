@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 
 ROLE_LABELS = {
@@ -73,14 +74,20 @@ def all_demo_usernames() -> tuple[str, ...]:
     """Tous les comptes de démonstration (connexion rapide, remise à zéro)."""
     return demo_usernames() + demo_member_usernames() + demo_agency_usernames() + demo_agency_admin_usernames()
 
+
+def is_shared_test_account(user) -> bool:
+    """Un compte de démonstration d'un site de test : toute une salle de formation s'en sert. Son mot de passe ne se
+    change pas, pour qu'un participant ne bloque pas l'accès des autres."""
+    return bool(settings.DEMO_MODE) and getattr(user, "username", "") in all_demo_usernames()
+
 ROLE_RIGHTS = {
     "admin": "Tout, dont la création, la désactivation et la réactivation des comptes, l'accès à toutes les coopératives, la nomination de l'administrateur de chaque coopérative, un code à usage unique pour tout compte, le journal des accès et l'administration Django.",
-    "suivi": "Tout voir ; importer les plans ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; valider les contenus proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.",
-    "lecteur": "Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, alertes, stocks, prix, nutrition et conseils), courriel du lundi, téléchargement des données (Excel). Aucune modification.",
-    "agence": "Proposer, au nom de son agence, des messages de sensibilisation et des conseils agricoles (texte, photo, audio, vidéo), publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.",
-    "agent": "Consulter les coopératives de son partenaire (plans, fiches, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.",
-    "cooperative": "Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (stocks, documents), à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.",
-    "membre": "Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.",
+    "suivi": "Tout voir ; importer les plans et les fiches du diagnostic ; synchroniser Kobo ; confirmer les mises à jour et les déclarations des coopératives ; tenir le profil de maturité et corriger une erreur dans une fiche ou un diagnostic ; valider les contenus et les ressources proposés par les agences ; formulaire Kobo ; stocks, prix et séances ; partager ; réinitialiser les données.",
+    "lecteur": "Agences des Nations unies (UNEP, ONUDI, UNCDF, FAO), MINADER et autres institutions, bailleurs : les mêmes écrans, en lecture (tableau de bord et filtres, convergence, coopératives et plans, profil et diagnostic des coopératives, alertes, stocks, prix, nutrition et conseils, ressources du projet), courriel du lundi, téléchargement des données (Excel). Aucune modification.",
+    "agence": "Proposer, au nom de son agence, des messages de sensibilisation, des conseils agricoles (texte, photo, audio, vidéo) et des ressources du projet, publiés après validation de la coordination ; tableaux de bord, courriel du lundi, téléchargement des données.",
+    "agent": "Consulter les coopératives de son partenaire (plans, fiches, profil et diagnostic, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme.",
+    "cooperative": "Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (fiche, confirmée par la coordination ; stocks, documents) ; lit son profil de maturité et son diagnostic ; à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative.",
+    "membre": "Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents, profil et diagnostic), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur.",
 }
 
 

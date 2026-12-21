@@ -19,7 +19,9 @@ from django.views.decorators.http import require_POST
 
 from core import permissions as perms
 from core.accounts import display_name
+from core.modules import counted
 from core.permissions import allowed
+from kobo import provisioning
 from kobo.check import run_check
 from kobo.forms import SimulationForm
 from kobo.http import normalize
@@ -40,6 +42,11 @@ CHECK_SESSION_KEY = "kobo_check"
 
 def simulation_enabled() -> bool:
     return settings.KOBO_MODE != "live"
+
+
+def simulated_form_open() -> bool:
+    """Le formulaire simulé sert aux essais et aux formations, sur le site de test ; jamais sur le site de production."""
+    return simulation_enabled() and settings.DEMO_MODE
 
 
 # --- Synchronisation --------------------------------------------------------------------------------
@@ -112,6 +119,7 @@ def sync_page(request):
         "can_validate": perms.can_validate(request.user),
         "mode_label": _mode_label(),
         "check_steps": request.session.pop(CHECK_SESSION_KEY, None),
+        "forms_to_update": provisioning.forms_to_update(),
     })
 
 
@@ -130,12 +138,33 @@ def check_connection(request):
     return redirect("kobo:sync")
 
 
+@require_POST
+@allowed(perms.can_sync)
+def update_forms(request):
+    """« Mettre à jour les formulaires dans Kobo » : y redépose ceux dont une liste a changé, puis les redéploie."""
+    try:
+        done = provisioning.update_forms(request.user)
+    except KoboError as error:
+        messages.error(request, f"Formulaires non mis à jour dans Kobo. {error}")
+        return redirect("kobo:sync")
+    if not done:
+        messages.info(request, "Les formulaires de Kobo sont déjà à jour.")
+        return redirect("kobo:sync")
+    messages.success(request, f"{counted(len(done), '1 formulaire mis à jour', 'formulaires mis à jour')} dans Kobo. "
+                              "Dans KoboCollect, les agents téléchargent la nouvelle version pour voir les nouvelles listes.")
+    moved = [f"{item.form.live_setting}={item.uid}" for item in done if item.uid != item.form.live_uid]
+    if moved:  # le formulaire réglé était celui d'un autre site : ce site vient de créer le sien
+        messages.warning(request, "Kobo a donné un nouvel identifiant : écrivez-le dans le fichier .env du site, puis "
+                                  f"rechargez le site. {' ; '.join(moved)}")
+    return redirect("kobo:sync")
+
+
 # --- Formulaire Kobo simulé -----------------------------------------------------------------------------
 
 
 @allowed(perms.can_simulate)
 def simulation(request):
-    if not simulation_enabled():
+    if not simulated_form_open():
         raise Http404("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect.")
     form = SimulationForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == "POST" and form.is_valid():
@@ -152,6 +181,8 @@ def simulation(request):
 
 @allowed(perms.can_simulate)
 def simulation_done(request, kobo_id: int):
+    if not simulated_form_open():
+        raise Http404("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect.")
     submission = get_object_or_404(MockSubmission, kobo_id=kobo_id, asset_uid=get_form("suivi").mock_uid)
     from plans.models import Commitment
 

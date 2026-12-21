@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Changer de mot de passe{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Changer de mot de passe</h1></div></div>
+<section class="card">
+  <div class="empty">
+    <p>Ce compte de test sert à toute la salle pendant les formations&nbsp;: son mot de passe ne se change pas. Chacun peut ainsi se connecter jusqu'à la fin de la séance.</p>
+    <p>Avec un compte personnel, le mot de passe se change ici.</p>
+    <p><a class="btn secondary" href="{% url 'core:home' %}">{% icon "retour" %}Retour à l'accueil</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}{% if reviewer %}Ajouter{% else %}Proposer{% endif %} une ressource{% endblock %}
+{% block head_title %}Ressources du projet{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'resources:library' %}">{% icon "retour" %}Ressources du projet</a>
+<div class="page-head">
+  <div>
+    <h1>{% if reviewer %}Ajouter{% else %}Proposer{% endif %} une ressource</h1>
+    <p class="sub">{% if reviewer %}Elle est publiée tout de suite&nbsp;: la coordination, les agences et le MINADER la voient.{% else %}La coordination la relit avant de la publier.{% endif %} Un fichier ou un lien suffit.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% include "core/_champs.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% if reviewer %}Ajouter{% else %}Proposer{% endif %} la ressource</button>
+      <a class="btn secondary" href="{% url 'resources:library' %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

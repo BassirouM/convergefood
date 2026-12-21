@@ -51,8 +51,9 @@ PHONE_FEATURES = ("Pages gardées hors ligne", "Saisies gardées sans réseau", 
                   "Bouton « Écouter »", "Pages compressées\u00a0: 3 à 8 Ko")
 CORE = ("Comptes, profils et droits", "Accueil « À faire » et menus", "Validations de la coordination",
         "Alertes et courriel du lundi", "Exports Excel, notes Word", "Journal des accès")
-MODULES = ("Plans d'engagement", "Registre des coopératives", "Stocks des magasins", "Prix des marchés",
-           "Nutrition et SBCC", "Contenus\u00a0: photo, son, vidéo", "Alertes", "Convergence des agences")
+MODULES = ("Plans d'engagement", "Registre et profil des coopératives", "Stocks des magasins", "Prix des marchés",
+           "Nutrition et SBCC", "Contenus\u00a0: photo, son, vidéo", "Alertes", "Convergence des agences",
+           "Ressources du projet")
 PLANNED = "Prévus\u00a0: ventes groupées, intrants et équipements, formations, finances de la coopérative, récoltes"
 KOBO = (
     ("Lecture", "la plateforme lit les soumissions et ne garde que les champs utiles."),
@@ -259,7 +260,8 @@ STACK_ROWS = (
 MODULE_ROWS = (
     ("Plans d'engagement", "Engagements de chaque coopérative, avancement, visites et preuves",
      "La coopérative déclare, la coordination vérifie"),
-    ("Registre des coopératives", "Fiche, membres et documents", "L'administrateur désigné ; la coordination confirme"),
+    ("Registre des coopératives", "Fiche, membres et documents ; profil de maturité et diagnostic",
+     "L'administrateur désigné ; la coordination confirme et tient le profil"),
     ("Stocks des magasins", "Entrées, sorties, soldes, fiche de stock imprimable", "L'administrateur désigné, ou la coordination"),
     ("Prix des marchés", "Relevés de la semaine, variations, courbes", "La coordination et le formulaire Kobo des relevés"),
     ("Nutrition et SBCC", "Séances et messages clés illustrés", "La coordination et le formulaire Kobo des séances"),
@@ -268,6 +270,8 @@ MODULE_ROWS = (
     ("Alertes", "Retards, échéances proches, stocks bas, prix en forte hausse", "Calculées par la plateforme"),
     ("Convergence", "Ce que chaque coopérative reçoit, module par module ; note de situation Word",
      "Calculée par la plateforme"),
+    ("Ressources du projet", "Document de projet, évaluations, fiches d'information, rapports, articles",
+     "Proposées par les agences, publiées par la coordination"),
 )
 ROLE_ROWS = (
     ("Super administrateur (coordination du programme)", "Tout",

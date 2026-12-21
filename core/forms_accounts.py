@@ -14,6 +14,7 @@ from core import identifiers
 from core import permissions as perms
 from core.forms import EMAIL_NEEDED, PHONE_NEEDED, clean_new_identifier
 from core.models import ORGANIZATIONS, ROLES, UserProfile
+from core.text_db import french_order
 
 CREATABLE_ROLES = (perms.SUIVI, perms.LECTEUR, perms.AGENCY_ADMIN, perms.AGENT, perms.COOPERATIVE, perms.MEMBRE)
 # Détails gardés pour chaque profil ; ceux des autres profils sont vidés.
@@ -105,7 +106,7 @@ class AccountForm(_IdentityForm):
     """Le super administrateur crée un compte : profil, identité, puis les détails de ce profil."""
 
     role = forms.ChoiceField(
-        label="Profil du compte", widget=forms.RadioSelect,
+        label="Profil du compte", widget=forms.RadioSelect(attrs={"class": "radios-long"}),
         choices=[(code, label) for code, label in ROLES if code in CREATABLE_ROLES],
         error_messages={"required": "Choisissez le profil du compte.",
                         "invalid_choice": "Choisissez le profil dans la liste."},
@@ -135,9 +136,9 @@ class AccountForm(_IdentityForm):
         from plans.models import Cooperative, Partner
 
         super().__init__(*args, **kwargs)
-        self.fields["cooperative"].queryset = Cooperative.objects.order_by("name")
+        self.fields["cooperative"].queryset = Cooperative.objects.order_by(*french_order("name"))
         self.fields["cooperative"].label_from_instance = lambda coop: f"{coop.name} ({coop.commune})"
-        self.fields["partner"].queryset = Partner.objects.order_by("name")
+        self.fields["partner"].queryset = Partner.objects.order_by(*french_order("name"))
 
     def clean_kobo_username(self):
         return self.cleaned_data["kobo_username"].strip()

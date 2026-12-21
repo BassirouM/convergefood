@@ -143,6 +143,7 @@ h1, h2, h3 { line-height: 1.25; }
 .page-head h1 { font-size: 28px; }
 .page-head .sub { color: var(--muted); font-size: 15px; margin-top: 4px; }
 .page-head .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.page-head .actions .btn { max-width: 100%; white-space: normal; text-align: center; }  /* long bouton : passe à la ligne */
 .backlink { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; text-decoration: none; margin-bottom: 8px; min-height: 32px; }
 .section-title { font-size: 18px; margin: 24px 0 10px; }
 .note-sm { font-size: 13px; color: var(--muted); margin-top: 10px; }
@@ -694,6 +695,38 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .doc-remove-toggle:hover { color: var(--late-tx); }
 .doc-remove form { display: grid; gap: 6px; margin-top: 6px; font-size: 14px; }
 .m-more { margin-top: 10px; font-size: 15px; font-weight: 700; }
+/* Profil de la coopérative : fiche en deux parties, maturité (référence et suivi), diagnostic */
+.facts-title { margin: 16px 0 2px; font-size: 15px; font-weight: 700; color: var(--un-strong); }
+.facts-title:first-of-type { margin-top: 4px; }
+.profile h3 { margin: 18px 0 6px; font-size: 16px; }
+.profile .card-head, .profile .m-card-head { margin-bottom: 10px; }
+.profile-index { margin: 4px 0 12px; font-size: 16px; }
+.profile-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.profile-table th, .profile-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.profile-table th:first-child, .profile-table td:first-child { padding-left: 0; }
+.profile-table thead th { font-size: 14px; color: var(--muted); font-weight: 700; }
+.profile-table tbody th { font-weight: 400; }
+.profile-table .num { text-align: right; white-space: nowrap; }
+.profile-unit { display: block; font-weight: 400; font-size: 13px; }
+.trend { font-size: 14px; }
+.trend-hausse { color: var(--done-tx); font-weight: 700; }
+.trend-baisse { color: var(--late-tx); font-weight: 700; }
+.profile-note { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.profile-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 24px; }
+.profile-pairs ul, .profile-list { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.profile-history { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.profile-history li { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+.profile-history li:first-child { border-top: 0; }
+.profile-priorities { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+.profile-priorities li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; }
+.profile-priorities span { color: var(--muted); font-size: 14px; }
+.profile-hint { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.profile-hint svg.i { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--un-strong); }
+.form-part { margin: 22px 0 6px; font-size: 17px; }
+.form-part:first-of-type { margin-top: 4px; }
+.score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 18px; }
+.priority-row { margin: 12px 0 0; padding: 10px 14px 4px; border: 1px solid var(--line); border-radius: var(--radius); }
+.priority-row legend { padding: 0 6px; font-weight: 700; }
 .m-actions { margin: 0 4px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .m-actions .btn { justify-content: center; }
 .sheet-layout { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 20px; align-items: start; margin-top: 16px; }
@@ -739,6 +772,7 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .wait-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .readonly-note { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin: 0 4px 10px; }
 .readonly-note svg.i { width: 16px; height: 16px; flex: none; }
+.notice-card .btn { white-space: normal; }  /* un long libellé passe à la ligne sur un petit téléphone */
 .notice-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--un-tint); border: 1px solid #BFE1F3; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; color: var(--un-deep); font-weight: 700; }
 
 /* page partager */
@@ -921,6 +955,10 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 .about-actions { margin: 14px 0 0; }
 .about-actions .btn { max-width: 100%; white-space: normal; text-align: left; }
 .auth-foot { margin: 18px 0 0; text-align: center; font-size: 14px; }
+.hotline { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 15px; line-height: 1.45; }
+.hotline svg.i { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--un-strong); }
+.hotline a { font-weight: 700; white-space: nowrap; }
+.auth-main > .hotline { width: 100%; max-width: 420px; }
 @media (max-width: 760px) {
   .share-card, .share-who { grid-template-columns: 1fr; }
   .share-link { font-size: 20px; }
@@ -1033,6 +1071,9 @@ a.row:hover { background: #FAFBFA; color: var(--ink); }
 @media (max-width: 374px) {
   .tab { font-size: 11.5px; margin: 0 1px; }
   .plan.wide .plots { gap: 5px; }
+}
+@media (max-width: 420px) {
+  .radios.radios-long { grid-template-columns: minmax(0, 1fr); }  /* longs libellés : une colonne sur un téléphone */
 }
 @media (max-width: 359px) {
   .topbar-right { gap: 10px; }
@@ -1268,7 +1309,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; backgrou
 .msg-edit-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; min-height: 40px; }
 .msg-edit-link svg.i { width: 16px; height: 16px; }
 @media print { .media-block, .msg-edit-link { display: none !important; } }
-.checks.checks-months { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.checks.checks-months { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }  /* « septembre » tient */
+.checks-months .check { padding: 9px 10px; gap: 8px; }
 /* Convergence : les interventions qui se rejoignent sur chaque coopérative */
 .conv-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 14px; margin: 14px 0 22px; }
 .conv-score .kv { font-size: 46px; }

@@ -1,0 +1,4 @@
+{% load ui %}{% for section in fact_sections %}
+<h3 class="facts-title">{{ section.title }}</h3>
+<dl class="facts">{% for fact in section.lines %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
+{% endfor %}

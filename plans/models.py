@@ -6,6 +6,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from core.text_db import Plain
 from plans.constants import DOMAINS, SECTORS, STATES, choices, VALIDATION_STATES
 
 
@@ -58,7 +59,7 @@ class Cooperative(models.Model):
     women_members = models.PositiveIntegerField("dont femmes", default=0)
 
     class Meta:
-        ordering = ["name"]
+        ordering = [Plain("name"), "name"]  # ordre alphabétique français
         verbose_name = "coopérative"
         verbose_name_plural = "coopératives"
 
@@ -79,7 +80,7 @@ class Plan(models.Model):
     validated_on = models.DateField("validé le", null=True, blank=True)
 
     class Meta:
-        ordering = ["cooperative__name", "-year"]
+        ordering = [Plain("cooperative__name"), "cooperative__name", "-year"]
         verbose_name = "plan d'engagement"
         verbose_name_plural = "plans d'engagement"
         constraints = [

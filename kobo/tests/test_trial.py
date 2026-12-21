@@ -19,7 +19,7 @@ from kobo.trial import run_trial
 from plans.models import FollowUp
 from stock.models import StockMovement
 
-STOCK_TITLE = "Mouvement de stock"
+STOCK_TITLE = "Mouvement de stock (site de test)"  # le titre que ce site de test donne au formulaire dans Kobo
 ASSETS = "/api/v2/assets/?format=json&limit=100"
 POLL = "/api/v2/imports/iImport/?format=json"
 
@@ -72,6 +72,7 @@ class ProvisioningTests(TestCase):
         self.assertEqual(json.loads(server.bodies[6]), {"active": True})
 
     def test_a_form_already_in_the_account_is_found_by_its_title_and_left_alone(self):
+        provisioning.remember(get_form("stock"), "aDeja")  # ce site l'a déposé, et aucune liste n'a changé depuis
         script = [assets({"uid": "aBloc", "name": STOCK_TITLE, "asset_type": "block"},
                          {"uid": "aDeja", "name": STOCK_TITLE, "asset_type": "survey"}),
                   json_answer({"uid": "aDeja", "has_deployment": True, "deployment__active": True})]
@@ -83,6 +84,7 @@ class ProvisioningTests(TestCase):
 
     def test_the_account_is_searched_page_after_page(self):
         further = "http://kobo.exemple/api/v2/assets/?format=json&limit=100&offset=100"
+        provisioning.remember(get_form("stock"), "aLoin")
         script = [assets({"uid": "aAutre", "name": "Autre enquête", "asset_type": "survey"}, following=further),
                   assets({"uid": "aLoin", "name": STOCK_TITLE, "asset_type": "survey"}),
                   json_answer({"uid": "aLoin", "has_deployment": True})]
@@ -94,6 +96,7 @@ class ProvisioningTests(TestCase):
 
     def test_a_form_already_set_is_not_searched_and_is_deployed_if_needed(self):
         script = [json_answer({"uid": "aRegle", "has_deployment": False}), json_answer({"active": True})]
+        provisioning.remember(get_form("stock"), "aRegle")
 
         with self.settings(KOBO_ASSET_UID_STOCK="aRegle"):
             installed, server = self.install(script)
@@ -133,8 +136,8 @@ class ProvisioningTests(TestCase):
 
         self.assertIn("KOBO_ASSET_UID_STOCK=a-stock", out.getvalue())
         self.assertIn("KOBO_ASSET_UID=a-suivi", out.getvalue())
-        self.assertIn("Mouvement de stock : créé et déployé (a-stock)", out.getvalue())
-        self.assertIn("Suivi d'un engagement : déjà dans le compte et déployé (a-suivi)", out.getvalue())
+        self.assertIn("Mouvement de stock (site de test) : créé et déployé (a-stock)", out.getvalue())
+        self.assertIn("Suivi d'un engagement (site de test) : déjà à jour, et maintenant déployé (a-suivi)", out.getvalue())
 
 
 class TrialCases(LiveKobo):

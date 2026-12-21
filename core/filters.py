@@ -14,6 +14,8 @@ from django.db.models import Q
 
 from core import dates
 from core.templatetags.fr import mois_fr
+from core.text import fold, french_sort_key
+from core.text_db import french_order
 from plans.constants import CATEGORIES, DOMAINS, SECTORS
 
 LABELS = {
@@ -74,7 +76,7 @@ class CoopFilters:
 
     def _distinct(self, field_name: str) -> list[str]:
         values = self.base.exclude(**{field_name: ""}).values_list(field_name, flat=True).distinct()
-        return sorted(set(values), key=str.casefold)
+        return sorted(set(values), key=french_sort_key)
 
     def _regions(self) -> list[str]:
         """Les trois régions du projet, même sans donnée chargée, puis toute autre région trouvée."""
@@ -107,7 +109,7 @@ class CoopFilters:
             "commune": [(value, value) for value in self._distinct("commune")],
             "filiere": [(key, label.capitalize()) for key, label in SECTORS.items() if key in sectors],
             "partenaire": [(partner.code, partner.name) for partner in partners],
-            "cooperative": [(coop.code, coop.name) for coop in self.base.order_by("name")],
+            "cooperative": [(coop.code, coop.name) for coop in self.base.order_by(*french_order("name"))],
             "domaine": list(DOMAINS.items()),
             "etat": list(CATEGORIES.items()),
             "mois": self.months(),
@@ -128,9 +130,10 @@ class CoopFilters:
         if values.get("cooperative"):
             queryset = queryset.filter(code=values["cooperative"])
         if values.get("q"):
-            text = values["q"]
+            text = fold(values["q"])  # sans tenir compte des accents ni des majuscules
             queryset = queryset.filter(
-                Q(name__icontains=text) | Q(commune__icontains=text) | Q(plans__commitments__text__icontains=text)
+                Q(name__plain__contains=text) | Q(commune__plain__contains=text)
+                | Q(plans__commitments__text__plain__contains=text)
             ).distinct()
         return queryset
 

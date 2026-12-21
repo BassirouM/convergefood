@@ -7,7 +7,20 @@ from core import permissions as perms
 from core.modules import Todo, counted
 
 
-def for_user(user) -> list[Todo]:
+def _forms_to_update(user) -> list[Todo]:
+    """Les formulaires dont une liste a changé depuis leur dépôt dans Kobo : les téléphones proposent l'ancienne."""
+    from kobo.provisioning import forms_to_update
+
+    if not perms.can_sync(user):
+        return []
+    stale = len(forms_to_update())
+    if not stale:
+        return []
+    return [Todo(counted(stale, "1 formulaire Kobo à mettre à jour", "formulaires Kobo à mettre à jour"),
+                 reverse("kobo:sync"), icon="synchroniser")]
+
+
+def _visits_to_validate(user) -> list[Todo]:
     """Les visites de suivi reçues de Kobo que le sous-bureau doit valider ou mettre en attente."""
     from kobo.module import visits_to_validate
 
@@ -18,3 +31,7 @@ def for_user(user) -> list[Todo]:
         return []
     return [Todo(counted(waiting, "1 visite de suivi à valider", "visites de suivi à valider"),
                  reverse("kobo:validation"), icon="visites")]
+
+
+def for_user(user) -> list[Todo]:
+    return [*_forms_to_update(user), *_visits_to_validate(user)]

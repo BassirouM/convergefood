@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from core import dates
 from core.templatetags.fr import date_fr
+from core.text_db import french_order
 from kobo.parsing import SubmissionError, parse_day, parse_decimal, parse_submission_time, text
 from kobo.sync import CREATED, UNCHANGED, UPDATED, submission_id
 from kobo.xlsform import Choice, Question, choices_from, past_date
@@ -87,7 +88,7 @@ def xlsform() -> tuple[list[Question], list[Choice]]:
         Question("integer", price_field(product.code), product.label,
                  hint=f"En {product.unit}. Laissez vide si le produit n'a pas été relevé.", required=False,
                  constraint=f". > 0 and . <= {MAX_PRICE}", constraint_message="Un nombre entier de FCFA plus grand que 0.")
-        for product in PriceProduct.objects.order_by("position", "label")
+        for product in PriceProduct.objects.order_by("position", *french_order("label"))
     ]
     questions = [
         Question("select_one marches", "marche", "Marché"),

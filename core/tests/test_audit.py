@@ -140,8 +140,9 @@ class RecordedActionsTests(AuditTestCase):
         self.client.login(username="membre.esp", password=settings.DEMO_PASSWORD)
         AuditEntry.objects.all().delete()
 
-        self.client.post("/mot-de-passe/", {"old_password": settings.DEMO_PASSWORD, "new_password1": STRONG,
-                                            "new_password2": STRONG})
+        with self.settings(DEMO_MODE=False):  # sur le site de test, un compte de démonstration garde son mot de passe
+            self.client.post("/mot-de-passe/", {"old_password": settings.DEMO_PASSWORD, "new_password1": STRONG,
+                                                "new_password2": STRONG})
 
         entry = self.only_entry()
         self.assertEqual((entry.action, entry.actor_name, entry.target_name), ("mot_de_passe_change", "membre.esp",

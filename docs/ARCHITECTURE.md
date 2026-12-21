@@ -39,7 +39,8 @@ Dépendances : `requirements.txt` (neuf paquets, tous sur PyPI).
 | `core/` | Comptes, profils et droits (`permissions.py`), socle des modules (`modules.py`), filtres, exports Excel, application installable, démonstration, page « Partager », archive du code source. |
 | `plans/` | Plans d'engagement, engagements, visites, tableau de bord, import des plans depuis Excel. |
 | `kobo/` | Lien avec Kobo : lecture, réception en direct, écriture, journal des échanges et Kobo simulé. |
-| `registry/` | Registre des coopératives : fiche, mises à jour confirmées par la coordination, documents. |
+| `registry/` | Registre des coopératives : fiche, mises à jour confirmées par la coordination, documents ; profil de maturité (situation de référence et suivi) et diagnostic, importés du document Word des fiches du diagnostic (`fiches.py`, `maturity.py`). |
+| `resources/` | Ressources du projet : document de projet, évaluations, fiches d'information, rapports, articles ; proposées par une agence, publiées par la coordination. |
 | `stock/` | Stocks des magasins : mouvements, soldes, fiche de stock imprimable. |
 | `prices/` | Prix des marchés : relevés, variations, courbes sur 12 semaines. |
 | `sbcc/` | Nutrition et SBCC : séances, messages illustrés, conseils par filière ; photos, sons et vidéos proposés par les agences et publiés après validation de la coordination. |
@@ -47,7 +48,7 @@ Dépendances : `requirements.txt` (neuf paquets, tous sur PyPI).
 | `alerts/` | Alertes calculées : retards, échéances proches, visites manquantes, stocks bas, fortes variations de prix. |
 | `digest/` | Courriel du lundi. |
 | `templates/`, `static/` | Pages, styles, icônes, police, photos des messages. |
-| `outils/` | Captures d'écran, documents de démonstration, fichiers du logo, mise en ligne temporaire. |
+| `outils/` | Captures d'écran, documents de démonstration, guides d'utilisation et de formation, fichiers du logo, mise en ligne temporaire. |
 | `demo/` | Données fictives et chiffres attendus de la démonstration. |
 
 ## Le socle des modules
@@ -56,7 +57,7 @@ Chaque module se déclare lui-même, dans le fichier `module.py` de son applicat
 
 | Modules actifs | Modules prévus |
 |---|---|
-| Plans d'engagement, Alertes, Stocks des magasins, Prix des marchés, Nutrition et SBCC, Registre des coopératives, Convergence | Ventes groupées et contrats d'achat, Intrants et équipements, Formations, Finances de la coopérative, Récoltes et pertes après récolte, Carte des coopératives et des magasins |
+| Plans d'engagement, Alertes, Stocks des magasins, Prix des marchés, Nutrition et SBCC, Registre des coopératives, Convergence, Ressources du projet | Ventes groupées et contrats d'achat, Intrants et équipements, Formations, Finances de la coopérative, Récoltes et pertes après récolte, Carte des coopératives et des magasins |
 
 - La page « Modules » montre le catalogue à tous les profils.
 - Le réglage `MODULES` du fichier `.env` choisit les modules actifs : `tous` par défaut, ou la liste de ceux à garder. Un module coupé disparaît des menus, des onglets, des pages, des alertes, des fichiers servis et de la réception Kobo.

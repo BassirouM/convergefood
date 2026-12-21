@@ -7,6 +7,7 @@ app_name = "kobo"
 urlpatterns = [
     path("synchronisation/", views.sync_page, name="sync"),
     path("synchronisation/tester/", views.check_connection, name="check"),
+    path("synchronisation/formulaires/", views.update_forms, name="update_forms"),
     path("kobo/simulation/", views.simulation, name="simulation"),
     path("kobo/simulation/envoyee/<int:kobo_id>/", views.simulation_done, name="simulation_done"),
     path("kobo/validation/", views.validation_list, name="validation"),

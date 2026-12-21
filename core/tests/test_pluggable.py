@@ -78,13 +78,17 @@ class MenuTests(TestCase):
         self.assertEqual([(tab["key"], tab["label"], tab["url"]) for tab in tabs], [
             ("engagements", "Engagements", "/plans/ESP/"), ("visites", "Visites", "/plans/ESP/visites/"),
             ("stock", "Stock", "/stocks/ESP/"), ("sbcc", "Nutrition", "/sbcc/ESP/"),
-            ("fiche", "Fiche et documents", "/cooperatives/ESP/")])
+            ("fiche", "Fiche et documents", "/cooperatives/ESP/"),
+            ("profil", "Profil et diagnostic", "/cooperatives/ESP/profil/")])
         self.assertEqual([tab["key"] for tab in tabs if tab["on"]], ["stock"])
 
     def test_the_documents_tab_is_only_for_those_who_may_open_the_record(self):
-        for user in (self.reader, self.coop):
+        # Les agences et le MINADER lisent le profil et le diagnostic, pas les documents ; la coopérative a sa propre page.
+        expected = {self.reader: ["engagements", "visites", "stock", "sbcc", "profil"],
+                    self.coop: ["engagements", "visites", "stock", "sbcc"]}
+        for user, keys in expected.items():
             with self.subTest(user=user.username):
-                self.assertEqual([tab["key"] for tab in self.record_tabs(user)], ["engagements", "visites", "stock", "sbcc"])
+                self.assertEqual([tab["key"] for tab in self.record_tabs(user)], keys)
 
     def test_a_module_switched_off_takes_its_record_tab_away(self):
         with self.settings(MODULES=("alertes", "prix")):
@@ -128,7 +132,7 @@ class MenuTests(TestCase):
 class DiscoveryTests(SimpleTestCase):
     def test_each_application_declares_its_module_in_its_own_file(self):
         self.assertEqual([module.key for module in modules.listed_modules()],
-                         ["plans", "convergence", "alertes", "stocks", "prix", "sbcc", "registre"])
+                         ["plans", "convergence", "alertes", "stocks", "prix", "sbcc", "registre", "ressources"])
         self.assertEqual([module.key for module in modules.planned_modules()],
                          ["ventes", "intrants", "formations", "finances", "recoltes", "carte"])
 
@@ -158,7 +162,8 @@ class DiscoveryTests(SimpleTestCase):
     def test_each_protected_folder_has_the_rule_of_its_module(self):
         self.assertEqual({folder: path for module in modules.installed_modules() for folder, path in module.media.items()},
                          {"preuves": "plans.media.photo_visible", "declarations": "plans.media.declaration_photo_visible",
-                          "documents": "registry.media.document_visible", "sbcc": "sbcc.media.content_visible"})
+                          "documents": "registry.media.document_visible", "sbcc": "sbcc.media.content_visible",
+                          "ressources": "resources.media.resource_visible"})
 
     def test_the_kobo_forms_come_from_the_modules(self):
         self.assertEqual([form.key for form in all_forms()], ["suivi", "stock", "prix", "sbcc"])
@@ -208,7 +213,8 @@ class PluggedModuleTests(TestCase):
         tabs = cooperative_tabs(Cooperative.objects.get(code="ESP"), "exemple", self.staff)
 
         self.assertEqual([tab["label"] for tab in tabs],
-                         ["Engagements", "Essai", "Visites", "Stock", "Nutrition", "Fiche et documents"])  # son rang le place
+                         ["Engagements", "Essai", "Visites", "Stock", "Nutrition", "Fiche et documents",
+                          "Profil et diagnostic"])  # son rang le place
         self.assertEqual((tabs[1]["url"], tabs[1]["on"]), ("/exemple/ESP/", True))
 
     def test_its_kobo_form_is_synchronised_by_its_own_handler(self):
@@ -402,7 +408,7 @@ class WiringCheckTests(SimpleTestCase):
 
         self.assertEqual([warning.id for warning in found], ["core.W001"])
         self.assertIn("« stoks »", found[0].msg)
-        self.assertIn("alertes, convergence, prix, registre, sbcc, stocks", found[0].hint)
+        self.assertIn("alertes, convergence, prix, registre, ressources, sbcc, stocks", found[0].hint)
 
     def test_the_word_tous_is_not_a_module_name_to_report(self):
         with self.settings(MODULES=(modules.ALL,)):

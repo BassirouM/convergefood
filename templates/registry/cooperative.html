@@ -4,8 +4,11 @@
 {% include "plans/_entete_cooperative.html" %}
 <div class="sheet-layout">
   <section class="card" aria-labelledby="h-fiche">
-    <h2 id="h-fiche">Fiche de la coopérative</h2>
-    <dl class="facts">{% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
+    <div class="card-head">
+      <h2 id="h-fiche">Fiche de la coopérative</h2>
+      {% if can_correct %}<a class="btn small secondary" href="{% url 'registry:sheet_correct' cooperative.code %}">{% icon "modifier" %}Corriger la fiche</a>{% endif %}
+    </div>
+    {% include "registry/_fiche.html" %}
     {% if pending %}
     <div class="sheet-state is-pending" role="status">
       <p><b>Mise à jour proposée le {{ pending.proposed_at|date_fr:"court" }}</b>, en attente de confirmation par la coordination.</p>

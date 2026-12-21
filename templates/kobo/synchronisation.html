@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% load fr ui %}
-{% block title %}Kobo : synchronisation et validation{% endblock %}
+{% block title %}Kobo&nbsp;: synchronisation et validation{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Kobo : synchronisation et validation</h1>
+    <h1>Kobo&nbsp;: synchronisation et validation</h1>
     <p class="sub">Kobo est la base de données du programme. La plateforme y lit les soumissions et y renvoie les validations. Source : {{ mode_label }}.</p>
   </div>
   <div class="actions">
@@ -31,6 +31,15 @@
 
 <section class="card" aria-labelledby="t-formulaires">
   <h2 id="t-formulaires">Formulaires Kobo et dernière synchronisation</h2>
+  {% if forms_to_update %}
+  <div class="notice-card" role="status">
+    <span>{{ forms_to_update|length }} formulaire{{ forms_to_update|length|pluriel }} à mettre à jour dans Kobo&nbsp;: {% for spec in forms_to_update %}{{ spec.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    <form method="post" action="{% url 'kobo:update_forms' %}">{% csrf_token %}
+      <button class="btn small" type="submit">{% icon "synchroniser" %}Mettre à jour les formulaires dans Kobo</button>
+    </form>
+  </div>
+  <p class="note-sm">Une liste a changé depuis le dernier dépôt dans Kobo (coopératives, engagements, articles, marchés ou messages). Tant que le formulaire n'est pas mis à jour, les téléphones proposent l'ancienne liste.</p>
+  {% endif %}
   <div class="table-wrap">
     <table class="table compact">
       <thead><tr><th scope="col">Formulaire</th><th scope="col">Identifiant dans Kobo</th><th scope="col" class="num">Soumissions dans Kobo</th><th scope="col">Dernière lecture</th><th scope="col">Résultat</th></tr></thead>

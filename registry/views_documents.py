@@ -68,7 +68,8 @@ def cooperative_page(request, code: str):
     return render(request, "registry/cooperative.html", {
         "cooperative": cooperative,
         "sheet": services.sheet_of(cooperative),
-        "facts": services.facts(cooperative),
+        "fact_sections": services.fact_sections(cooperative),
+        "can_correct": perms.can_correct_profile(user),
         "pending": pending,
         "pending_lines": services.change_lines(pending) if pending else [],
         "returned": decision if decision is not None and decision.status == SheetUpdate.RETURNED and not pending else None,

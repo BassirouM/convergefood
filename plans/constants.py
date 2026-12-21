@@ -41,6 +41,7 @@ SECTORS = {
     "sorgho": "sorgho",
     "niebe": "niébé",
     "oignon": "oignon",
+    "manioc": "manioc",
     "lait": "lait",
     "oeufs": "œufs",
 }

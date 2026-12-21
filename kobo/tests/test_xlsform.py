@@ -166,8 +166,8 @@ class XlsFormTests(TestCase):
         motif = dict(zip(survey[0], next(row for row in survey if row[1] == "motif")))
         self.assertEqual((motif["type"], motif["required"]), ("select_one motifs", "yes"))
         self.assertEqual(choices[0], ["list_name", "name", "label", "pour"])
-        self.assertEqual(dict(zip(*settings_rows)), {"form_title": "Mouvement de stock", "form_id": "mouvement_stock",
-                                                     "version": "2027041901"})
+        self.assertEqual(dict(zip(*settings_rows)), {"form_title": "Mouvement de stock (site de test)",
+                                                     "form_id": "mouvement_stock", "version": "2027041901"})
 
     def test_the_phone_also_records_when_and_by_whom_the_form_was_filled(self):
         """Les quatre champs automatiques que la plateforme envoie aussi quand la saisie est faite chez elle."""

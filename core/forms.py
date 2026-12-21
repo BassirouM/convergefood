@@ -7,6 +7,7 @@ from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.core.exceptions import ValidationError
 
 from core import codes, identifiers, network, throttle
+from core.text_db import french_order
 
 MAX_FAILURES = 5  # essais ratés pour un même identifiant avant l'attente
 LOCK_SECONDS = 15 * 60
@@ -207,7 +208,7 @@ class AccessRequestForm(forms.Form):
         from plans.models import Cooperative
 
         super().__init__(*args, **kwargs)
-        self.fields["cooperative"].queryset = Cooperative.objects.order_by("name")
+        self.fields["cooperative"].queryset = Cooperative.objects.order_by(*french_order("name"))
         self.fields["cooperative"].label_from_instance = lambda coop: f"{coop.name} ({coop.commune})"
 
     def clean_site_web(self):

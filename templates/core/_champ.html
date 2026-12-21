@@ -1,7 +1,7 @@
 {% load ui %}<div class="field{% if field.errors %} has-error{% endif %}">
   {% if field.widget_type == "radioselect" %}
   <span class="label" id="{{ field.auto_id }}_label">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
-  <div class="radios" role="radiogroup" aria-labelledby="{{ field.auto_id }}_label">
+  <div class="radios{% if field.field.widget.attrs.class %} {{ field.field.widget.attrs.class }}{% endif %}" role="radiogroup" aria-labelledby="{{ field.auto_id }}_label">
     {% for choice in field %}<label class="radio">{{ choice.tag }}{{ choice.choice_label }}</label>{% endfor %}
   </div>
   {% elif field.widget_type == "checkboxselectmultiple" %}

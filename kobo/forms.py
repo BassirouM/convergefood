@@ -7,6 +7,7 @@ from django.conf import settings
 from core import dates
 from core import permissions as perms
 from core.templatetags.fr import date_fr, quantity_with_unit
+from core.text_db import french_order
 from kobo.parsing import SubmissionError, parse_decimal
 from plans.constants import STATES
 from plans.models import Commitment, Cooperative
@@ -38,7 +39,7 @@ class SimulationForm(forms.Form):
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        cooperatives = perms.managed_cooperatives(user).order_by("name")
+        cooperatives = perms.managed_cooperatives(user).order_by(*french_order("name"))
         self.fields["cooperative"].queryset = cooperatives
         self.fields["engagement"].queryset = (
             Commitment.objects.filter(plan__cooperative__in=cooperatives).select_related("plan__cooperative").order_by("code")

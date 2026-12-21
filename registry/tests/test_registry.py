@@ -6,6 +6,7 @@ from django.test import TestCase
 from core.demo import run_demo_setup
 from kobo.models import KoboExchange
 from plans.models import Cooperative
+from registry import services
 from registry.models import SheetUpdate
 
 
@@ -14,14 +15,10 @@ def user(username):
 
 
 def sheet_post(cooperative, **changes):
-    """Les valeurs actuelles de la fiche, avec les changements demandés."""
-    sheet = cooperative.sheet
-    data = {
-        "members": cooperative.members, "women_members": cooperative.women_members,
-        "young_members": sheet.young_members, "area_ha": sheet.area_ha or "", "storage_t": sheet.storage_t or "",
-        "registration": sheet.registration, "last_assembly": sheet.last_assembly.isoformat() if sheet.last_assembly else "",
-        "note": "",
-    }
+    """Les valeurs actuelles de la fiche, telles que le formulaire les montre, avec les changements demandés."""
+    data = {key: "" if value is None else value.isoformat() if hasattr(value, "isoformat") else value
+            for key, value in services.form_initial(cooperative).items()}
+    data["note"] = ""
     data.update(changes)
     return data
 

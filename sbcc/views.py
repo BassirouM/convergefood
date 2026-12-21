@@ -16,6 +16,7 @@ from core.exports import xlsx_response
 from core.filters import CoopFilters, ExtraFilter
 from core.navigation import cooperative_tabs
 from core.templatetags.fr import date_fr, nombre
+from core.text_db import french_order
 from kobo.entries import SENT, record_entry
 from kobo.parsing import SubmissionError
 from kobo.formats import KoboError
@@ -131,7 +132,7 @@ def advice_page(request):
         current = next((sector["code"] for sector in sectors if sector["count"]), "riz")
     return render(request, "sbcc/conseils.html", {
         "sectors": sectors, "current": current, "advice": services.advice_for(sector=current),
-        "cooperatives": list(base.filter(sector=current).order_by("name")),
+        "cooperatives": list(base.filter(sector=current).order_by(*french_order("name"))),
         "can_propose": perms.can_propose_content(user),
     })
 

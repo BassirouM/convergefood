@@ -13,7 +13,7 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 | Un seul site, deux modes | Possible aussi : une commande passe un même site de la démonstration à la production, une autre le ramène. Rien n'est effacé dans un sens ni dans l'autre. |
 | Comptes | Numéro de téléphone pour les coopératives, adresse de courriel pour les agences et les institutions. Chaque personne choisit son mot de passe avec un code de premier accès. |
 | Plans d'engagement | La page « Import » donne un modèle Excel et charge les vrais plans. Le nombre d'engagements peut varier d'une coopérative à l'autre. |
-| Liaison Kobo | Essayée le 20 décembre 2026 depuis un ordinateur, sur un compte gratuit de KoboToolbox : envoi, lecture, photo, validation et suppression. Le site de production n'y est pas encore relié : ses formulaires donnent la liste des coopératives, ils se créent donc après l'import des vraies coopératives. |
+| Liaison Kobo | Essayée le 20 décembre 2026 depuis un ordinateur, sur un compte gratuit de KoboToolbox : envoi, lecture, photo, validation et suppression. Chaque site a ses propres formulaires dans Kobo ; quand une liste change, le bouton « Mettre à jour les formulaires dans Kobo » les redépose et les remet en service (prouvé le même jour sur ce compte). Le site de production n'y est pas encore relié : ses formulaires donnent la liste des coopératives, ils se créent donc après l'import des vraies coopératives. |
 | Sauvegardes | La commande existe et la restauration a été essayée. Sur le compte gratuit, rien n'est automatique : le super administrateur télécharge une sauvegarde depuis son menu, « Sauvegarde ». |
 | Courriels | En démonstration, ils sont écrits dans des fichiers. L'envoi réel n'a pas été essayé. |
 
@@ -35,7 +35,7 @@ Les commandes pas à pas sont dans [DEPLOIEMENT_GRATUIT.md](DEPLOIEMENT_GRATUIT.
 | | Site gratuit (PythonAnywhere) | Serveur loué, ou serveur d'une organisation |
 |---|---|---|
 | Pour quoi | Un essai pilote : deux ou trois coopératives, un partenaire. | Toutes les coopératives, des données de personnes. |
-| Coût | Rien. Un clic par mois pour prolonger le site. | Voir le coût estimatif sur un an et sur cinq ans. |
+| Coût | Rien. Un clic par mois sur chaque compte pour prolonger les sites : PythonAnywhere prévient par courriel une semaine avant l'arrêt. | Voir le coût estimatif sur un an et sur cinq ans. |
 | Base de données | SQLite, un seul processus. | PostgreSQL. |
 | Sauvegardes | À la main : un bouton dans le menu du super administrateur. | Chaque nuit, avec une copie hors du serveur. |
 | Kobo | KoboToolbox (`kf.kobotoolbox.org`) : oui. MoDa : non. | KoboToolbox, Ona ou MoDa. |
@@ -52,7 +52,7 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 5. Charger les vraies coopératives et leurs plans d'engagement par la page « Import ».
 6. Créer les comptes des équipes, puis celui de l'administrateur de chaque coopérative du pilote.
 7. Faire proposer les premiers messages de nutrition et les premiers conseils par les agences ; la coordination les valide.
-8. Relier le site de production au vrai Kobo, avec ses propres formulaires : ils donnent la liste des coopératives et des messages publiés. Jusque-là, ne rien saisir du terrain sur ce site (avancement, stocks, prix, séances).
+8. Relier le site de production au vrai Kobo, avec ses propres formulaires : ils donnent la liste des coopératives et des messages publiés. Jusque-là, ne rien saisir du terrain sur ce site (avancement, stocks, prix, séances). Ensuite, à chaque nouvelle coopérative ou à chaque nouveau message publié : page « Synchronisation », bouton « Mettre à jour les formulaires dans Kobo ».
 9. Faire l'essai pilote, quatre semaines.
 10. Corriger ce que le pilote a montré, puis choisir l'hébergement durable et ouvrir aux autres coopératives.
 
@@ -87,7 +87,7 @@ Le chemin gratuit sert à apprendre avec peu de monde. Dès que les données com
 | Tests automatiques sur PostgreSQL 16 | Essayé sur l'ordinateur de démonstration, le 16 décembre 2026. Pas relancé depuis. |
 | Sauvegarde et restauration | Essayé, sur SQLite et sur PostgreSQL. |
 | Contrôle de déploiement de Django | Essayé avec les réglages de production. |
-| Liaison Kobo ou MoDa | Essayée le 20 décembre 2026 sur un compte gratuit de KoboToolbox, depuis un ordinateur : réussie dans les deux sens. Pas encore depuis le site en ligne, ni sur le serveur Kobo d'une organisation, ni sur MoDa. |
+| Liaison Kobo ou MoDa | Essayée le 20 décembre 2026 sur un compte gratuit de KoboToolbox, depuis un ordinateur : réussie dans les deux sens. Mise à jour des formulaires prouvée le même jour sur ce compte, en quatre passages. Pas encore depuis le site en ligne, ni sur le serveur Kobo d'une organisation, ni sur MoDa. |
 | Installation avec Docker | Essayée par le contrôle automatique de GitHub. Les fichiers Caddy et le service Linux sont écrits, pas exécutés. |
 | Envoi réel de courriels | Pas essayé. |
 | Installation sur un vrai téléphone | À faire par le responsable. |

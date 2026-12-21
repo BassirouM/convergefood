@@ -31,3 +31,5 @@ htmlcov/
 _publication/
 # Fichiers que le responsable remplit avec de vraies données (coopératives, comptes) : jamais publiés.
 A_REMPLIR/
+# Courriel, vidéo et pièces à envoyer (adresses des sites) : jamais publiés.
+A_ENVOYER/

@@ -17,6 +17,8 @@ from core.source import _kept
 BASE = Path(settings.BASE_DIR)
 APPS = ("core", "plans", "registry", "sbcc", "kobo", "stock", "prices", "alerts", "digest", "convergence")
 AGENCY_ITSELF = {"PAM", "du PAM", "Livraison aux cantines scolaires (PAM)"}
+# Le numéro vert des plaintes et suggestions est celui du PAM : la page nomme l'agence elle-même.
+AGENCY_ITSELF_PAGES = {"templates/core/_numero_vert.html"}
 # Pages d'outils où le mot reste exact : contenu de l'archive, comptes de test, lien temporaire de l'ordinateur.
 TOOL_PAGES = {"templates/core/a_propos.html", "templates/core/comptes_demo.html", "templates/core/partager.html"}
 
@@ -44,7 +46,9 @@ def interface_texts():
 
 class NoAgencyInFrontTests(SimpleTestCase):
     def test_no_page_template_names_pam(self):
-        self.assertEqual([name for name, text in templates() if "PAM" in text], [])
+        self.assertEqual([name for name, text in templates() if "PAM" in text and name not in AGENCY_ITSELF_PAGES], [])
+        hotline = (BASE / "templates/core/_numero_vert.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"[^ ]* ?PAM", hotline), ["du PAM"])  # seulement le propriétaire du numéro
 
     def test_the_code_names_pam_only_as_an_agency_among_the_others(self):
         named = [f"{path}:{line}: {text[:60]}" for path, line, text in interface_texts()

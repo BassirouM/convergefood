@@ -34,6 +34,7 @@ PHONE = "telephone"
 SIZES = {"ordinateur": (1440, 900), PHONE: (390, 844)}
 START_SECONDS = 30
 PALETTE_COLORS = 256  # captures plus légères ; l'interface n'a que des aplats
+SAVE_TRIES, SAVE_PAUSE = 5, 1.0  # Windows garde parfois une image ouverte un instant (aperçu, antivirus) : on réessaie
 
 # Contraste des textes (WCAG AA : 4,5:1, ou 3:1 pour un grand texte) après ouverture de tous les <details> (menus,
 # volets) : un texte blanc sur le fond blanc d'un menu ouvert, par exemple, est signalé. Le fond retenu est le premier
@@ -194,7 +195,7 @@ LAYOUT_CHECK = r"""() => {
 }"""
 
 TEAM, AGENT, AGENCY, ADMIN = "suivi.maroua", "agent.b", "agence.fao", "admin"
-COOP, MEMBER = "coop.esp", "membre.esp"
+COOP, MEMBER, AGENCY_ADMIN = "coop.esp", "membre.esp", "admin.fao"
 
 
 @dataclass(frozen=True)
@@ -207,6 +208,9 @@ class Shot:
 SHOTS = (
     Shot("connexion", "", "/connexion/"),
     Shot("a-propos", "", "/a-propos/"),
+    Shot("code", "", "/code/"),
+    Shot("demander-un-acces", "", "/demander-un-acces/"),
+    Shot("hors-ligne", "", "/hors-ligne/"),
     Shot("accueil", TEAM, "/"),
     Shot("modules", TEAM, "/modules/"),
     Shot("tableau-de-bord", TEAM, "/tableau-de-bord/"),
@@ -215,6 +219,11 @@ SHOTS = (
     Shot("engagement-esp-07", TEAM, "/engagements/ESP-07/"),
     Shot("retards", TEAM, "/retards/"),
     Shot("cooperative-espoir", TEAM, "/cooperatives/ESP/"),
+    Shot("profil-cooperative", TEAM, "/cooperatives/ESP/profil/"),
+    Shot("maturite-ajouter", TEAM, "/cooperatives/ESP/maturite/ajouter/"),
+    Shot("fiche-corriger", TEAM, "/cooperatives/LUM/fiche/corriger/"),
+    Shot("diagnostic-corriger", TEAM, "/cooperatives/ESP/diagnostic/corriger/"),
+    Shot("ressources-coordination", TEAM, "/ressources/"),
     Shot("alertes", TEAM, "/alertes/"),
     Shot("stocks", TEAM, "/stocks/"),
     Shot("stock-avenir", TEAM, "/stocks/AVE/"),
@@ -228,13 +237,28 @@ SHOTS = (
     Shot("synchronisation", TEAM, "/synchronisation/"),
     Shot("validation-kobo", TEAM, "/kobo/validation/"),
     Shot("import", TEAM, "/import/"),
+    Shot("import-fiches", TEAM, "/import/fiches/"),
     Shot("courriels", TEAM, "/demo/courriels/"),
     Shot("partager", TEAM, "/partager/"),
     Shot("acces", ADMIN, "/acces/"),
+    Shot("compte-ajouter-admin", ADMIN, "/acces/ajouter/"),
+    Shot("journal-acces-admin", ADMIN, "/acces/journal/"),
+    Shot("sauvegarde-admin", ADMIN, "/sauvegarde/"),
+    Shot("declarations-pam", TEAM, "/declarations/"),
+    Shot("contenus", TEAM, "/sbcc/contenus/"),
+    Shot("seance-ajouter-equipe", TEAM, "/sbcc/ajouter/"),
+    Shot("prix-saisir", TEAM, "/prix/saisir/"),
+    Shot("reinitialiser", TEAM, "/demo/reinitialiser/"),
+    Shot("agence-accueil", AGENCY, "/"),
+    Shot("agence-message-ajouter", AGENCY_ADMIN, "/sbcc/messages/ajouter/"),
+    Shot("agence-conseil-ajouter", AGENCY_ADMIN, "/sbcc/conseils/ajouter/"),
     Shot("simulation-kobo", TEAM, "/kobo/simulation/"),
     Shot("agent-accueil", AGENT, "/"),
     Shot("declarations", AGENT, "/declarations/"),
     Shot("agence-tableau-de-bord", AGENCY, "/tableau-de-bord/"),
+    Shot("ressources", AGENCY, "/ressources/"),
+    Shot("agence-profil", AGENCY, "/cooperatives/ESP/profil/"),
+    Shot("ressource-ajouter", AGENCY_ADMIN, "/ressources/ajouter/"),
     Shot("coop-accueil", COOP, "/ma-cooperative/"),
     Shot("coop-mon-plan", COOP, "/ma-cooperative/plan/"),
     Shot("coop-stock", COOP, "/ma-cooperative/stock/"),
@@ -245,6 +269,15 @@ SHOTS = (
     Shot("envoi-garde", COOP, "/hors-ligne/envoi-garde/"),
     Shot("coop-documents", COOP, "/ma-cooperative/documents/"),
     Shot("coop-fiche", COOP, "/ma-cooperative/fiche/"),
+    Shot("coop-profil", COOP, "/ma-cooperative/profil/"),
+    Shot("coop-engagement", COOP, "/engagements/ESP-06/"),
+    Shot("declarer", COOP, "/engagements/ESP-06/declarer/"),
+    Shot("declaration-en-attente-coop", COOP, "/engagements/ESP-07/"),
+    Shot("coop-entree", COOP, "/stocks/ESP/entree/ajouter/"),
+    Shot("coop-sortie", COOP, "/stocks/ESP/sortie/ajouter/"),
+    Shot("document-ajouter-coop", COOP, "/ma-cooperative/documents/ajouter/"),
+    Shot("membres-coop", COOP, "/acces/"),
+    Shot("membre-ajouter-coop", COOP, "/acces/ajouter/"),
     Shot("membre-accueil", MEMBER, "/ma-cooperative/"),
 )
 
@@ -259,11 +292,13 @@ def port_in_use() -> bool:
         return probe.connect_ex((HOST, PORT)) == 0
 
 
-def start_server(python: str) -> subprocess.Popen:
+def start_server(python: str, quick_login: bool = True) -> subprocess.Popen:
+    """Sans connexion rapide, les pages ouvertes sans compte sont celles d'un site en ligne."""
+    env = {**os.environ, "DEMO_QUICK_LOGIN": "true" if quick_login else "false"}
     for command in (["migrate", "--noinput"], ["collectstatic", "--noinput"], ["demo_setup", "--si-vide"]):
-        subprocess.run([python, "manage.py", *command], cwd=BASE_DIR, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([python, "manage.py", *command], cwd=BASE_DIR, check=True, stdout=subprocess.DEVNULL, env=env)
     server = subprocess.Popen([python, "-m", "waitress", f"--listen={HOST}:{PORT}", "convergefood.wsgi:application"],
-                              cwd=BASE_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                              cwd=BASE_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     deadline = time.monotonic() + START_SECONDS
     while time.monotonic() < deadline and server.poll() is None:
         if port_in_use():
@@ -286,8 +321,17 @@ def log_in(context: BrowserContext, username: str) -> None:
 
 
 def save(png: bytes, target: Path) -> None:
-    image = Image.open(io.BytesIO(png)).convert("RGB")
-    image.quantize(colors=PALETTE_COLORS, dither=Image.Dither.NONE).save(target, optimize=True)
+    image = Image.open(io.BytesIO(png)).convert("RGB").quantize(colors=PALETTE_COLORS, dither=Image.Dither.NONE)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    for attempt in range(1, SAVE_TRIES + 1):
+        try:
+            target.write_bytes(buffer.getvalue())
+            return
+        except OSError:
+            if attempt == SAVE_TRIES:
+                raise
+            time.sleep(SAVE_PAUSE)
 
 
 def capture(context: BrowserContext, shot: Shot, size_name: str) -> list[str]:
@@ -330,7 +374,18 @@ def run(words: list[str]) -> int:
         say(f"Le port {PORT} est déjà utilisé : arrêtez l'autre serveur, puis relancez.")
         return 1
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    server = start_server(sys.executable)
+    failures = 0
+    # Les pages sans compte d'abord, sans connexion rapide : comme sur un site en ligne. Puis les autres.
+    for public in (True, False):
+        group = [shot for shot in shots if (not shot.profile) == public]
+        if group:
+            failures += capture_group(group, quick_login=not public)
+    say(f"{len(shots) * len(SIZES)} captures dans docs/captures, {failures} à revoir.")
+    return 1 if failures else 0
+
+
+def capture_group(shots: list[Shot], quick_login: bool) -> int:
+    server = start_server(sys.executable, quick_login=quick_login)
     failures = 0
     try:
         with sync_playwright() as playwright:
@@ -353,8 +408,10 @@ def run(words: list[str]) -> int:
             server.wait(timeout=10)
         except subprocess.TimeoutExpired:
             server.kill()
-    say(f"{len(shots) * len(SIZES)} captures dans docs/captures, {failures} à revoir.")
-    return 1 if failures else 0
+    deadline = time.monotonic() + 10  # le port se libère un peu après l'arrêt
+    while port_in_use() and time.monotonic() < deadline:
+        time.sleep(0.5)
+    return failures
 
 
 if __name__ == "__main__":

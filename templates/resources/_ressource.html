@@ -1,0 +1,12 @@
+{% load fr ui %}<li class="doc">
+  {% if row.item.file %}<a class="doc-link" href="{{ row.item.file.url }}">{% icon "document" %}{% else %}<a class="doc-link" href="{{ row.item.link }}" target="_blank" rel="noopener noreferrer">{% icon "partager" %}{% endif %}<span class="doc-text"><span class="doc-title">{{ row.item.title }}</span><span class="doc-meta">{% if row.kind %}{{ row.kind }}, {{ row.size }}{% else %}Lien vers {{ row.item.link_host }}{% endif %}, {{ row.item.document_date|mois_fr }}{% if row.item.source_label %}, ressource {{ row.item.source_label }}{% endif %}</span>{% if row.item.summary %}<span class="doc-summary">{{ row.item.summary }}</span>{% endif %}</span></a>
+  {% if removable %}
+  <details class="acc-confirm doc-remove">
+    <summary class="doc-remove-toggle">Retirer</summary>
+    <form method="post" action="{% url 'resources:remove' row.item.pk %}">{% csrf_token %}
+      <p>La ressource sera retirée pour tous les comptes.</p>
+      <button class="btn small danger" type="submit">Retirer la ressource</button>
+    </form>
+  </details>
+  {% endif %}
+</li>

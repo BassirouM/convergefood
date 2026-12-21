@@ -27,7 +27,7 @@ def coop_home(request):
         "todo": modules.todo_items(request.user),
         "actions": modules.coop_actions(request.user, cooperative),
         "sheet": services.sheet_of(cooperative),
-        "facts": services.facts(cooperative),
+        "fact_sections": services.fact_sections(cooperative),
         "pending": pending,
         "pending_lines": services.change_lines(pending) if pending else [],
         "returned": returned,
@@ -48,7 +48,7 @@ def sheet_edit(request):
     if services.pending_update(cooperative) is not None:
         messages.warning(request, "Une mise à jour attend déjà la confirmation de la coordination.")
         return redirect("registry:coop_home")
-    form = SheetForm(request.POST or None, initial=services.current_values(cooperative))
+    form = SheetForm(request.POST or None, initial=services.form_initial(cooperative))
     if request.method == "POST" and form.is_valid():
         try:
             services.propose(cooperative, form.cleaned_data, request.user, note=form.cleaned_data.get("note", ""))

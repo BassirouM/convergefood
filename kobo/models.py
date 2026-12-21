@@ -78,6 +78,23 @@ class SentEntry(models.Model):
         return f"Saisie {self.uuid} ({self.form})"
 
 
+class DeployedForm(models.Model):
+    """Ce que la plateforme a déposé dans Kobo pour un formulaire. Elle compare cette empreinte à celle du formulaire
+    d'aujourd'hui : si une liste a changé (coopérative, engagement, article, marché, message), il est à mettre à jour."""
+
+    form = models.CharField("formulaire", max_length=20, unique=True)
+    uid = models.CharField("identifiant dans Kobo", max_length=64)
+    fingerprint = models.CharField("empreinte du contenu", max_length=64)
+    sent_at = models.DateTimeField("déposé le")
+
+    class Meta:
+        verbose_name = "formulaire déposé dans Kobo"
+        verbose_name_plural = "formulaires déposés dans Kobo"
+
+    def __str__(self) -> str:
+        return f"{self.form} ({self.uid})"
+
+
 class KoboExchange(models.Model):
     """Journal : chaque lecture, écriture ou réception entre la plateforme et Kobo laisse une trace."""
 

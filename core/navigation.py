@@ -12,7 +12,7 @@ from django.urls import NoReverseMatch, reverse
 
 from core import access, modules
 from core import permissions as perms
-from core.accounts import ROLE_LABELS, display_name
+from core.accounts import ROLE_LABELS, display_name, is_shared_test_account
 from core.modules import NavEntry
 
 # Cinq onglets au plus en bas de l'écran du téléphone : au-delà, les derniers passent sous « Plus », une page qui
@@ -154,6 +154,7 @@ def user_context(request) -> dict:
         "CAN_MANAGE_ACCESS": manage_access,
         "CAN_SHARE": perms.can_share(user) and _reverse("core:share") is not None,
         "CAN_BACKUP": perms.can_download_backup(user),
+        "CAN_CHANGE_PASSWORD": not is_shared_test_account(user),
         "CAN_IMPORT": perms.can_import(user) and _reverse("plans:import") is not None,
         "PENDING_ACCESS": access.pending_count(user) if manage_access else 0,
         "NAV": nav,

@@ -14,8 +14,8 @@ def visits_to_validate(user) -> int:
 
 
 def can_use_simulated_form(user) -> bool:
-    """Le formulaire simulé remplace le téléphone tant que la plateforme n'est pas reliée à un vrai Kobo."""
-    return perms.can_simulate(user) and settings.KOBO_MODE != "live"
+    """Le formulaire simulé remplace le téléphone sur le site de test, tant qu'il n'est pas relié à un vrai Kobo."""
+    return perms.can_simulate(user) and settings.KOBO_MODE != "live" and settings.DEMO_MODE
 
 
 MODULE = ModuleSpec(

@@ -56,6 +56,12 @@ class SignInPageTests(TestCase):
         self.assertIn("Régions de mise en œuvre", html)
         self.assertIn("Extrême-Nord, Adamaoua et Est", html)
 
+    def test_the_page_gives_the_free_line_for_complaints_and_suggestions(self):
+        html = self.page()
+
+        self.assertIn("Une plainte, une suggestion&nbsp;? Appelez le numéro vert du PAM", html)
+        self.assertIn('<a href="tel:8099">8099</a> (appel gratuit)', html)
+
     def test_the_regions_of_the_page_are_those_of_the_plans(self):
         self.assertIs(constants.PROJECT_REGIONS, programme.PROJECT_REGIONS)
 
@@ -114,6 +120,20 @@ class SignInPageTests(TestCase):
             self.assertEqual(programme.logo_file("fao"), "partenaires/fao.webp")
             self.assertEqual(programme.logo_file("onudi"), "partenaires/onudi.png")
             self.assertEqual(programme.logo_file("uncdf"), "")
+
+
+class FeedbackLineInTheAppTests(TestCase):
+    """Une coopérative connectée ne revoit pas la page de connexion : le numéro vert est aussi dans « Plus »."""
+
+    def test_a_cooperative_finds_the_free_line_in_its_more_page(self):
+        from core import permissions as perms
+        from kobo.tests.test_kobo import make_user
+        from plans.tests import factories
+
+        self.client.force_login(make_user("6 77 00 11 22", perms.COOPERATIVE, cooperative=factories.cooperative()))
+        response = self.client.get("/ma-cooperative/plus/")
+
+        self.assertContains(response, '<a href="tel:8099">8099</a> (appel gratuit)')
 
 
 class ExpiredFormTests(TestCase):

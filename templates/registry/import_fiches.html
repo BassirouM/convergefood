@@ -1,0 +1,48 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Importer les fiches du diagnostic{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'plans:import' %}">{% icon "retour" %}Import</a>
+<div class="page-head">
+  <div>
+    <h1>Importer les fiches du diagnostic</h1>
+    <p class="sub">Le document Word des fiches individuelles des coopératives. Chaque fiche remplit la fiche de la coopérative (identification, profil institutionnel), sa situation de référence de maturité et son diagnostic. Une coopérative absente est créée&nbsp;; une coopérative déjà là garde son code.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% envoi_unique %}
+    {% if upload_error %}<div class="msg error" role="alert">{% icon "attention" %}<div><p>{{ upload_error }}</p></div></div>{% endif %}
+    <div class="field">
+      <label for="fichier">Document Word (.docx)</label>
+      <input type="file" id="fichier" name="fichier" accept=".docx" required>
+      <span class="hint">10&nbsp;Mo au plus. Rien n'est enregistré avant votre confirmation.</span>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">{% icon "import" %}Lire le document</button></div>
+  </form>
+</section>
+
+{% if reading %}
+<section class="card" aria-labelledby="h-apercu">
+  <h2 id="h-apercu">Aperçu&nbsp;: {{ read_label }}</h2>
+  <p class="sub">{{ filename }}{% if reading.source %}, {{ reading.source }}{% endif %}.</p>
+  {% if reading.problems %}
+  <div class="msg error" role="alert">{% icon "attention" %}<div><p>À corriger dans le document, puis à téléverser de nouveau&nbsp;:</p><ul>{% for problem in reading.problems %}<li>{{ problem }}</li>{% endfor %}</ul></div></div>
+  {% else %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Fiche</th><th scope="col">Organisation</th><th scope="col">Région</th><th scope="col">Filière</th><th scope="col" class="num">Indice</th><th scope="col">Dans l'application</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr><td>{{ row.sheet.number|stringformat:"02d" }}</td><td>{{ row.sheet.name }}</td><td>{{ row.sheet.region }}</td><td>{{ row.sheet.sector_label }}</td><td class="num">{{ row.sheet.index|nombre:1 }}</td><td>{{ row.label }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" action="{% url 'registry:fiches_confirm' %}">{% csrf_token %}{% envoi_unique %}
+    <input type="hidden" name="token" value="{{ token }}">
+    <p class="form-actions"><button class="btn" type="submit">{% icon "enregistrer" %}Importer les {{ rows|length }} fiche{{ rows|length|pluriel }}</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

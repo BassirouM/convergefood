@@ -1,6 +1,6 @@
 {% load fr ui %}{% if CAN_SHARE %}<a href="{% url 'core:share' %}">{% icon "partager" %}Partager l'application</a>{% endif %}
 {% if CAN_MANAGE_ACCESS %}<a href="{% url 'core:access' %}">{% icon "utilisateur" %}{% if IS_COOP %}Membres et accès{% else %}Comptes et accès{% endif %}{% if PENDING_ACCESS %}<span class="badge">{{ PENDING_ACCESS }}<span class="visually-hidden"> demande{{ PENDING_ACCESS|pluriel }} en attente</span></span>{% endif %}</a>{% endif %}
-<a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}Changer de mot de passe</a>
+{% if CAN_CHANGE_PASSWORD %}<a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}Changer de mot de passe</a>{% endif %}
 {% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}Courriels</a>{% endif %}
 {% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}Réinitialiser les données</a>{% endif %}
 {% if CAN_BACKUP %}<a href="{% url 'core:backup' %}">{% icon "telecharger" %}Sauvegarde</a>{% endif %}

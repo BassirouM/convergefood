@@ -1,7 +1,9 @@
-"""Registre des coopératives : la fiche de chaque coopérative et le circuit de ses mises à jour.
+"""Registre des coopératives : la fiche de chaque coopérative et le circuit de ses mises à jour, son profil de
+maturité et ce que le diagnostic a relevé.
 
-L'administrateur de la coopérative (point focal) propose ; le PAM confirme. Les agents du partenaire et les membres
-de la coopérative la lisent seulement.
+L'administrateur de la coopérative (point focal) propose les changements de sa fiche ; la coordination confirme, et
+corrige elle-même une erreur. Le profil de maturité et le diagnostic sont tenus par la coordination. Les agents du
+partenaire, les agences, le MINADER et les membres de la coopérative les lisent seulement.
 """
 from __future__ import annotations
 
@@ -15,8 +17,14 @@ from django.utils.text import slugify
 from core import dates
 
 
+ORGANIZATION_TYPES = [("cooperative", "Coopérative"), ("gic", "GIC (groupe d'initiative commune)"), ("pme", "PME"),
+                      ("association", "Association"), ("autre", "Autre")]
+PRODUCTION_PLANS = [("document", "Oui, document disponible"), ("oui", "Oui, sans document écrit"), ("non", "Non")]
+
+
 class CooperativeSheet(models.Model):
-    """Ce que l'administrateur tient à jour, en plus des membres et des femmes (gardés dans `Cooperative`)."""
+    """Ce que l'administrateur tient à jour, en plus de ce que garde `Cooperative` (région, département, commune,
+    filière, membres et femmes)."""
 
     cooperative = models.OneToOneField(
         "plans.Cooperative", verbose_name="coopérative", on_delete=models.CASCADE, related_name="sheet"
@@ -27,6 +35,11 @@ class CooperativeSheet(models.Model):
     storage_t = models.DecimalField("capacité de stockage (t)", max_digits=8, decimal_places=1, null=True, blank=True)
     registration = models.CharField("numéro d'enregistrement", max_length=40, blank=True)
     last_assembly = models.DateField("dernière assemblée générale", null=True, blank=True)
+    locality = models.CharField("localité ou village", max_length=80, blank=True)
+    organization_type = models.CharField("type d'organisation", max_length=12, choices=ORGANIZATION_TYPES, blank=True)
+    bank_account = models.BooleanField("compte bancaire", null=True, blank=True)
+    production_plan = models.CharField("plan de production", max_length=10, choices=PRODUCTION_PLANS, blank=True)
+    basic_processing = models.BooleanField("transformation de base", null=True, blank=True)
     confirmed_at = models.DateTimeField("confirmée le", null=True, blank=True)
     confirmed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, verbose_name="confirmée par", on_delete=models.SET_NULL, null=True, blank=True,
@@ -127,3 +140,64 @@ class CooperativeDocument(models.Model):
     def extension(self) -> str:
         return PurePosixPath(self.file.name).suffix.lower().lstrip(".")
 
+
+
+class MaturityAssessment(models.Model):
+    """Le profil de maturité de la coopérative à une date : d'abord la situation de référence (le diagnostic), puis
+    chaque évaluation de suivi. La référence reste : on voit toujours d'où la coopérative est partie."""
+
+    cooperative = models.ForeignKey(
+        "plans.Cooperative", verbose_name="coopérative", on_delete=models.CASCADE, related_name="maturity"
+    )
+    assessed_on = models.DateField("date de l'évaluation")
+    source = models.CharField("source", max_length=160)
+    is_reference = models.BooleanField("situation de référence", default=False)
+    index = models.DecimalField("indice global (IMPC), sur 100", max_digits=4, decimal_places=1, null=True, blank=True)
+    scores = models.JSONField("scores par domaine (%)", default=dict)  # {"gouvernance": 93, ...} : voir registry/maturity.py
+    rank = models.PositiveIntegerField("rang", null=True, blank=True)
+    ranked_among = models.PositiveIntegerField("organisations classées", null=True, blank=True)
+    regional_rank = models.PositiveIntegerField("rang dans la région", null=True, blank=True)
+    cluster = models.CharField("profil type", max_length=120, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="enregistrée par", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+    recorded_at = models.DateTimeField("enregistrée le", default=dates.now)
+
+    class Meta:
+        verbose_name = "évaluation de la maturité"
+        verbose_name_plural = "évaluations de la maturité"
+        ordering = ["assessed_on", "id"]
+        constraints = [models.UniqueConstraint(fields=["cooperative"], condition=models.Q(is_reference=True),
+                                               name="une_situation_de_reference_par_cooperative")]
+
+    def __str__(self) -> str:
+        return f"{self.cooperative} : {self.source}"
+
+
+class Diagnostic(models.Model):
+    """Ce que le diagnostic a relevé pour la coopérative : contraintes, éléments complémentaires, besoins et
+    programmation proposée, besoins de formation. Affiché tel quel ; la coordination le corrige en cas d'erreur.
+    La coopérative s'en sert pour élaborer son plan d'engagement : c'est elle qui choisit ses engagements."""
+
+    cooperative = models.OneToOneField(
+        "plans.Cooperative", verbose_name="coopérative", on_delete=models.CASCADE, related_name="diagnostic"
+    )
+    source = models.CharField("source", max_length=160)
+    constraints = models.JSONField("contraintes déclarées", default=list)
+    findings = models.JSONField("éléments diagnostiques complémentaires", default=list)
+    # [{"rank": "P1", "domain": "production", "support": …, "modality": …, "indicator": …}, …]
+    priorities = models.JSONField("besoins spécifiques et programmation proposée", default=list)
+    training_needs = models.TextField("besoins de formation déclarés", blank=True)
+    updated_at = models.DateTimeField("mis à jour le", default=dates.now)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="mis à jour par", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+
+    class Meta:
+        verbose_name = "diagnostic de la coopérative"
+        verbose_name_plural = "diagnostics des coopératives"
+
+    def __str__(self) -> str:
+        return f"Diagnostic de {self.cooperative}"

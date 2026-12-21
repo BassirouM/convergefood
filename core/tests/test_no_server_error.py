@@ -21,7 +21,8 @@ def samples() -> dict:
     """Un exemple de paramètres pour chaque adresse qui en prend (données de la démonstration)."""
     from kobo.models import MockSubmission
     from plans.models import ProgressDeclaration
-    from registry.models import CooperativeDocument, SheetUpdate
+    from registry.models import CooperativeDocument, MaturityAssessment, SheetUpdate
+    from resources.models import Resource
     from sbcc.models import SbccMessage
 
     user_id = get_user_model().objects.get(username="demande.esp").pk
@@ -29,6 +30,8 @@ def samples() -> dict:
     update = SheetUpdate.objects.order_by("pk").first()
     document = CooperativeDocument.objects.order_by("pk").first()
     submission = MockSubmission.objects.order_by("pk").first()
+    assessment = MaturityAssessment.objects.filter(cooperative__code="ESP").order_by("pk").first()
+    resource = Resource.objects.order_by("pk").first()
     return {
         "plans:plan": {"code": "ESP"}, "plans:plan_visits": {"code": "ESP"},
         "plans:commitment": {"code": "ESP-07"}, "plans:declare": {"code": "ESP-07"},
@@ -38,6 +41,11 @@ def samples() -> dict:
         "registry:cooperative": {"code": "ESP"}, "registry:cooperative_document_add": {"code": "ESP"},
         "registry:document_remove": {"pk": document.pk}, "registry:confirm": {"pk": update.pk},
         "registry:send_back": {"pk": update.pk},
+        "registry:profile": {"code": "ESP"}, "registry:sheet_correct": {"code": "ESP"},
+        "registry:maturity_add": {"code": "ESP"}, "registry:maturity_correct": {"code": "ESP", "pk": assessment.pk},
+        "registry:diagnostic_correct": {"code": "ESP"},
+        "resources:publish": {"pk": resource.pk}, "resources:send_back": {"pk": resource.pk},
+        "resources:remove": {"pk": resource.pk},
         "stock:cooperative": {"code": "ESP"}, "stock:movement_add": {"code": "ESP", "kind": "entree"},
         "stock:card": {"code": "ESP", "article": "riz_paddy"},
         "prices:product": {"code": "riz_paddy"},

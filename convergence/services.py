@@ -14,6 +14,7 @@ from core import modules
 from core.charts import TRACK, UN, _fit, _n, _svg
 from core.coverage import ACTIVE, MISSING, WATCH, Cell, Coverage
 from core.modules import counted
+from core.text_db import french_order
 from plans.constants import PROJECT_REGIONS
 from plans.models import Cooperative
 
@@ -147,7 +148,7 @@ def columns_for(cooperatives) -> list[Coverage]:
 
 
 def build(cooperatives) -> Convergence:
-    coops = list(cooperatives.select_related("reference_market", "partner").order_by("name"))
+    coops = list(cooperatives.select_related("reference_market", "partner").order_by(*french_order("name")))
     columns = columns_for(coops)
     labels = tuple(column.label for column in columns)
     rows = [Row(coop, tuple(column.cell(coop) for column in columns), labels) for coop in coops]

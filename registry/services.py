@@ -1,4 +1,5 @@
-"""Fiche de la coopérative : son administrateur propose, le PAM confirme, la fiche confirmée part dans Kobo."""
+"""Fiche de la coopérative : son administrateur propose, le PAM confirme (et corrige lui-même une erreur), la fiche
+confirmée part dans Kobo."""
 from __future__ import annotations
 
 import logging
@@ -11,29 +12,49 @@ from django.db import transaction
 
 from core import dates
 from core import permissions as perms
+from core.programme import PROJECT_REGIONS
 from core.templatetags.fr import date_fr, nombre
-from registry.models import CooperativeSheet, SheetUpdate
+from plans.constants import SECTORS
+from registry.models import ORGANIZATION_TYPES, PRODUCTION_PLANS, CooperativeSheet, SheetUpdate
 
 logger = logging.getLogger(__name__)
 NBSP = "\u00a0"
+
+
+IDENTIFICATION, INSTITUTION = "identification", "institution"
+SECTIONS = ((IDENTIFICATION, "Identification et positionnement"),
+            (INSTITUTION, "Profil institutionnel, membres et capacités de base"))
 
 
 @dataclass(frozen=True)
 class SheetField:
     key: str
     label: str
-    target: str  # "cooperative" (membres et femmes, utilisés par le tableau de bord) ou "sheet"
-    kind: str  # "int", "decimal", "text" ou "date"
+    target: str  # "cooperative" (région, filière, membres… : utilisés par le tableau de bord) ou "sheet"
+    kind: str  # "int", "decimal", "text", "date", "choice" ou "bool" (oui, non, non renseigné)
     unit: str = ""
+    section: str = INSTITUTION
+    choices: tuple = ()
 
 
 FIELDS = (
+    SheetField("region", "Région", "cooperative", "choice", section=IDENTIFICATION,
+               choices=tuple((name, name) for name in PROJECT_REGIONS)),
+    SheetField("department", "Département", "cooperative", "text", section=IDENTIFICATION),
+    SheetField("commune", "Arrondissement (commune)", "cooperative", "text", section=IDENTIFICATION),
+    SheetField("locality", "Localité ou village", "sheet", "text", section=IDENTIFICATION),
+    SheetField("sector", "Filière cible", "cooperative", "choice", section=IDENTIFICATION, choices=tuple(SECTORS.items())),
+    SheetField("organization_type", "Type d'organisation", "sheet", "choice", section=IDENTIFICATION,
+               choices=tuple(ORGANIZATION_TYPES)),
+    SheetField("registration", "Numéro d'enregistrement", "sheet", "text", section=IDENTIFICATION),
     SheetField("members", "Membres", "cooperative", "int"),
     SheetField("women_members", "dont femmes", "cooperative", "int"),
     SheetField("young_members", "dont jeunes (moins de 35 ans)", "sheet", "int"),
+    SheetField("bank_account", "Compte bancaire", "sheet", "bool"),
+    SheetField("production_plan", "Plan de production", "sheet", "choice", choices=tuple(PRODUCTION_PLANS)),
+    SheetField("basic_processing", "Transformation de base", "sheet", "bool"),
     SheetField("area_ha", "Superficie cultivée", "sheet", "decimal", "ha"),
     SheetField("storage_t", "Capacité de stockage", "sheet", "decimal", "t"),
-    SheetField("registration", "Numéro d'enregistrement", "sheet", "text"),
     SheetField("last_assembly", "Dernière assemblée générale", "sheet", "date"),
 )
 FIELD_BY_KEY = {field.key: field for field in FIELDS}
@@ -93,7 +114,7 @@ def stored(value):
 
 def _model_value(field: SheetField, value):
     if value is None:  # membres et femmes de la coopérative : 0 ; chiffres de la fiche : vides
-        if field.kind == "text":
+        if field.kind in ("text", "choice"):
             return ""
         return 0 if field.kind == "int" and field.target == "cooperative" else None
     if field.kind == "int":
@@ -108,6 +129,11 @@ def _model_value(field: SheetField, value):
 def display(field: SheetField, value) -> str:
     if value is None or value == "":
         return "non renseigné"
+    if field.kind == "bool":
+        return "Oui" if value else "Non"
+    if field.kind == "choice":
+        label = str(dict(field.choices).get(value, value))
+        return label[:1].upper() + label[1:]
     if field.kind == "date":
         return date_fr(date.fromisoformat(value) if isinstance(value, str) else value)
     if field.kind in ("int", "decimal"):
@@ -128,6 +154,29 @@ def facts(cooperative) -> list[Line]:
             text = f"{text} ({pct(values['women_members'], values['members'])}{NBSP}%)"
         lines.append(Line(field.label, text))
     return lines
+
+
+@dataclass(frozen=True)
+class FactSection:
+    key: str
+    title: str
+    lines: list[Line]
+
+
+def fact_sections(cooperative) -> list[FactSection]:
+    """La fiche en deux parties, comme les fiches du diagnostic : identification, puis profil institutionnel."""
+    lines = facts(cooperative)
+    return [FactSection(key, title, [line for line, field in zip(lines, FIELDS) if field.section == key])
+            for key, title in SECTIONS]
+
+
+def form_initial(cooperative) -> dict:
+    """Valeurs de départ du formulaire de la fiche : « oui » ou « non » pour les cases à deux réponses."""
+    values = current_values(cooperative)
+    for field in FIELDS:
+        if field.kind == "bool":
+            values[field.key] = {True: "oui", False: "non"}.get(values[field.key], "")
+    return values
 
 
 def missing_count(cooperative) -> int:
@@ -157,20 +206,40 @@ def partner_label(cooperative) -> str:
     return name[:1].lower() + name[1:]
 
 
+def _changes(cooperative, values: dict) -> dict:
+    """Ce qui change : seulement les informations données (une information absente reste telle quelle)."""
+    current = current_values(cooperative)
+    changes = {}
+    for field in FIELDS:
+        if field.key not in values:
+            continue
+        old, new = stored(current[field.key]), stored(values[field.key])
+        if old != new:
+            changes[field.key] = [old, new]
+    if not changes:
+        raise UpdateError("Aucun changement : la fiche est déjà à jour.")
+    return changes
+
+
+def _apply(cooperative, changes: dict, by, at) -> None:
+    sheet = sheet_of(cooperative)
+    for key, (_old, new) in changes.items():
+        field = FIELD_BY_KEY.get(key)
+        if field is not None:
+            setattr(_owner(cooperative, sheet, field), key, _model_value(field, new))
+    cooperative.save()
+    sheet.confirmed_at, sheet.confirmed_by = at, by
+    sheet.save()
+    _record_in_kobo(cooperative, by)
+
+
 def propose(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
     if not perms.can_edit_sheet(by, cooperative):
         raise UpdateError("Seul l'administrateur de la coopérative met sa fiche à jour.")
     with transaction.atomic():
         if pending_update(cooperative) is not None:
             raise UpdateError("Une mise à jour attend déjà la confirmation de la coordination.")
-        current = current_values(cooperative)
-        changes = {}
-        for field in FIELDS:
-            old, new = stored(current[field.key]), stored(values.get(field.key))
-            if old != new:
-                changes[field.key] = [old, new]
-        if not changes:
-            raise UpdateError("Aucun changement : la fiche est déjà à jour.")
+        changes = _changes(cooperative, values)
         update = SheetUpdate.objects.create(
             cooperative=cooperative, changes=changes, note=(note or "").strip()[:300], proposed_by=by,
             proposed_at=dates.now(),
@@ -199,20 +268,31 @@ def confirm(update: SheetUpdate, by) -> str:
         update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
         if update.status != SheetUpdate.PENDING:
             raise UpdateError("Cette mise à jour a déjà reçu une réponse.")
-        sheet = sheet_of(cooperative)
-        for key, (_old, new) in update.changes.items():
-            field = FIELD_BY_KEY.get(key)
-            if field is not None:
-                setattr(_owner(cooperative, sheet, field), key, _model_value(field, new))
         at = dates.now()
-        cooperative.save()
-        sheet.confirmed_at, sheet.confirmed_by = at, by
-        sheet.save()
+        _apply(cooperative, update.changes, by, at)
         update.status, update.decided_by, update.decided_at = SheetUpdate.CONFIRMED, by, at
         update.save()
-        _record_in_kobo(cooperative, by)
     logger.info("Fiche de %s confirmée par %s.", cooperative.code, by.get_username())
     return f"Fiche de la coopérative {cooperative.name} confirmée : elle part à jour dans Kobo."
+
+
+def correct(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
+    """La coordination corrige elle-même une erreur de la fiche : le changement compte tout de suite et reste dans
+    l'historique des mises à jour, comme une mise à jour confirmée."""
+    if not perms.can_correct_profile(by):
+        raise UpdateError("Seule la coordination corrige la fiche d'une coopérative.")
+    with transaction.atomic():
+        if pending_update(cooperative) is not None:
+            raise UpdateError("Une mise à jour de la coopérative attend votre réponse : confirmez-la ou renvoyez-la "
+                              "d'abord.")
+        changes = _changes(cooperative, values)
+        at = dates.now()
+        update = SheetUpdate.objects.create(
+            cooperative=cooperative, changes=changes, note=(note or "").strip()[:300] or "Correction de la coordination",
+            proposed_by=by, proposed_at=at, status=SheetUpdate.CONFIRMED, decided_by=by, decided_at=at)
+        _apply(cooperative, changes, by, at)
+    logger.info("Fiche de %s corrigée par %s (%s).", cooperative.code, by.get_username(), ", ".join(changes))
+    return update
 
 
 def send_back(update: SheetUpdate, by, remark: str) -> str:

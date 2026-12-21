@@ -14,7 +14,13 @@ from importlib import import_module
 
 from django.conf import settings
 
-from core import modules
+from core import brand, modules
+
+
+def site_title(title: str, test_site: bool) -> str:
+    """Le titre d'un formulaire dans Kobo. Celui d'un site de test le dit : un agent ne le confond pas avec le vrai, et
+    un site de test peut partager le compte Kobo de la production sans toucher à ses formulaires."""
+    return f"{title} ({brand.TEST_SITE.lower()})" if test_site else title
 
 
 @dataclass(frozen=True)
@@ -44,6 +50,16 @@ class KoboForm:
     @property
     def asset_uid(self) -> str:
         return self.live_uid if settings.KOBO_MODE == "live" else self.mock_uid
+
+    @property
+    def kobo_title(self) -> str:
+        """Le titre que ce site donne au formulaire dans Kobo, et que le téléphone affiche."""
+        return site_title(self.title, settings.DEMO_MODE)
+
+    @property
+    def other_site_title(self) -> str:
+        """Le titre du même formulaire pour l'autre sorte de site (de test ou de production)."""
+        return site_title(self.title, not settings.DEMO_MODE)
 
     @property
     def mock_form_id(self) -> int:

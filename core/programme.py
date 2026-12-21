@@ -15,8 +15,16 @@ from PIL import Image
 
 # Régions où le programme est mis en œuvre, et le sous-bureau qui suit chacune.
 PROJECT_REGIONS = {"Extrême-Nord": "Maroua", "Adamaoua": "Ngaoundéré", "Est": "Bertoua"}
+# Départements de ces régions, écrits comme dans les textes officiels : un département tapé sans accent ni trait
+# d'union (« lom et djerem ») retrouve son nom (« Lom-et-Djérem »).
+DEPARTMENTS = {
+    "Extrême-Nord": ("Diamaré", "Logone-et-Chari", "Mayo-Danay", "Mayo-Kani", "Mayo-Sava", "Mayo-Tsanaga"),
+    "Adamaoua": ("Djérem", "Faro-et-Déo", "Mayo-Banyo", "Mbéré", "Vina"),
+    "Est": ("Boumba-et-Ngoko", "Haut-Nyong", "Kadey", "Lom-et-Djérem"),
+}
 
 AGENCY_CODES = ("FAO", "ONUDI", "PAM", "UNCDF", "UNEP")
+FEEDBACK_LINE = "8099"  # numéro vert du PAM : plaintes, suggestions et questions, appel gratuit
 LOGO_FOLDER = "partenaires"
 LOGO_FORMATS = ("svg", "webp", "png")  # du plus net et léger au plus lourd
 LOGO_AREA = 4800  # surface d'affichage visée pour chaque logo, en pixels carrés

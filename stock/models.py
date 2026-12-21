@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from django.db import models
 
+from core.text_db import Plain
 from plans.models import Cooperative
 
 IN, OUT = "entree", "sortie"
@@ -24,7 +25,7 @@ class StockItem(models.Model):
     position = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
 
     class Meta:
-        ordering = ["position", "label"]
+        ordering = ["position", Plain("label"), "label"]
         verbose_name = "article"
         verbose_name_plural = "articles"
 
@@ -39,7 +40,7 @@ class StockThreshold(models.Model):
     threshold = models.DecimalField("seuil d'alerte", max_digits=12, decimal_places=2)
 
     class Meta:
-        ordering = ["cooperative__name", "item__position"]
+        ordering = [Plain("cooperative__name"), "cooperative__name", "item__position"]
         constraints = [models.UniqueConstraint(fields=["cooperative", "item"], name="stock_threshold_unique")]
         verbose_name = "seuil d'alerte"
         verbose_name_plural = "seuils d'alerte"

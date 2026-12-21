@@ -83,6 +83,13 @@ Remplacez l'adresse par celle du premier super administrateur : ce sera son ide
 
 Chaque site se met à jour dans la console de son compte, par la commande de « Mettre à jour ». Seul le site de production se relie au vrai Kobo : la démonstration garde son Kobo simulé.
 
+### Pendant une formation
+
+- Donnez aux participants l'adresse du site de test et les comptes de [COMPTES_DE_TEST.md](COMPTES_DE_TEST.md). Leur mot de passe est commun et propre à ce site : il se lit dans la console du compte de démonstration, avec `grep DEMO_PASSWORD ~/convergefood/.env`.
+- Sur le site de test, le mot de passe d'un compte de démonstration ne se change pas : un participant ne peut pas bloquer l'accès de la salle.
+- Entre deux séances, un compte « Super administrateur » ou « Suivi » remet tout à zéro : menu, « Réinitialiser les données ». Les données et les comptes de test reviennent à leur état de départ.
+- Le compte gratuit n'a qu'un processus : les demandes passent l'une après l'autre. Une page peut attendre quelques secondes quand toute la salle clique au même moment.
+
 ### Un seul site : le passer en production
 
 Avec un seul compte, le même site peut quitter la démonstration et recevoir de vraies données, pour un essai pilote. La démonstration n'est pas effacée : elle est mise de côté, et une commande la fait revenir.
@@ -154,13 +161,19 @@ python3.13 ~/convergefood/deploy/pythonanywhere.py
 
 La première range la clé dans les réglages du site, sans l'afficher. La deuxième crée ou retrouve les formulaires, fait l'essai et range leurs identifiants. La troisième recharge le site, qui parle alors au vrai Kobo.
 
-Sur un site de production, ces commandes viennent après l'import des vraies coopératives : les formulaires en donnent la liste. Un formulaire déjà présent dans le compte Kobo sous le même titre n'est pas recréé : pour la production, prenez un autre compte Kobo que celui de l'essai, ou retirez-en d'abord les formulaires d'essai, qui listent les coopératives fictives. Quand une coopérative s'ajoute, le formulaire se remplace aujourd'hui à la main dans Kobo, avec le fichier écrit par `python manage.py export_xlsform`.
+Sur un site de production, ces commandes viennent après l'import des vraies coopératives : les formulaires en donnent la liste. Tant qu'aucune coopérative n'est enregistrée, la plateforme refuse de les déposer et dit quoi faire.
 
-Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vrai compte Kobo gratuit : quatre formulaires créés et déployés, puis, pour chacun, une soumission d'essai envoyée, relue, envoyée en double sans doublon, validée et supprimée (avec sa photo pour le suivi d'un engagement). Les trois commandes du site en ligne n'ont pas encore tourné sur un vrai compte.
+Chaque site a ses propres formulaires dans Kobo, même quand deux sites partagent le même compte Kobo. Sur un site de test, leur titre se termine par « (site de test) » ; sur la production, ils portent le titre simple. Un site ne touche jamais aux formulaires de l'autre. Un formulaire qui porte le titre de ce site mais n'a aucune soumission est repris. S'il contient des soumissions que ce site n'a pas déposées, la plateforme ne le remplace pas : elle le signale et ne modifie rien. Le formulaire désigné par un réglage `KOBO_ASSET_UID…` appartient au site : quand une liste change, son contenu est remplacé.
+
+Quand une liste change (coopérative, engagement, article, marché ou message publié), la page « Synchronisation » le signale et l'accueil des équipes de suivi le rappelle. Le bouton « Mettre à jour les formulaires dans Kobo » redépose alors les formulaires concernés, les remet en service, puis relit dans Kobo que la nouvelle version est bien celle en service. Dans KoboCollect, les agents téléchargent ensuite la nouvelle version du formulaire. Avec Ona ou MoDa, les formulaires se remplacent encore à la main, avec les fichiers de `python manage.py export_xlsform`.
+
+Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vrai compte Kobo gratuit : quatre formulaires créés et déployés, puis, pour chacun, une soumission d'essai envoyée, relue, envoyée en double sans doublon, validée et supprimée (avec sa photo pour le suivi d'un engagement). Le même jour, de 15 h 37 à 15 h 43, quatre passages ont prouvé la mise à jour des formulaires sur ce vrai compte : formulaires du site de test créés sans toucher aux autres, simple lecture quand rien n'a changé, seul le formulaire dont une liste a changé remplacé puis remis en service, listes du site reprises par des formulaires réglés à la main. L'essai complet a réussi après chaque passage. Les trois commandes du site en ligne n'ont pas encore tourné sur un vrai compte.
 
 ### Les limites du compte gratuit
 
-- **Un clic par mois** : dans l'onglet « Web », le bouton « Run until … from today » prolonge le site. Sans ce clic, le site s'arrête au bout d'un mois.
+- **Un clic par mois, sur chaque compte** : connectez-vous à PythonAnywhere, onglet « Web », bouton « Run until 1 month from today ». Il prolonge le site d'un mois. PythonAnywhere prévient par courriel une semaine avant l'arrêt ; sans ce clic, le site est désactivé à la date affichée dans l'onglet « Web ».
+- **Un compte qui reste actif** : PythonAnywhere peut effacer définitivement le contenu d'un compte resté six mois sans activité (conditions d'utilisation, article 5.16). Le clic mensuel l'évite ; gardez tout de même vos sauvegardes hors du site.
+- **L'ordinateur peut rester éteint** : les sites tournent chez PythonAnywhere. L'ordinateur ne sert qu'à préparer et envoyer les mises à jour.
 - **Pas de liaison avec MoDa** : un compte gratuit n'appelle que les sites d'une liste tenue par PythonAnywhere. `kf.kobotoolbox.org`, `eu.kobotoolbox.org` et `api.ona.io` y sont (liste lue le 20 décembre 2026) ; les serveurs de MoDa n'y sont pas. PythonAnywhere accepte les demandes d'ajout pour les API publiques.
 - **Pas de tâche planifiée** : aucune sauvegarde automatique, pas de synchronisation de nuit, pas de courriel du lundi automatique. Tout se lance à la main.
 - **Sauvegarde à la main** : après chaque journée de saisie, le super administrateur ouvre son menu, « Sauvegarde », puis « Télécharger une sauvegarde ». L'archive contient la base et les fichiers envoyés, sans les sessions ouvertes. Elle se garde hors du site, en lieu sûr. La même chose depuis la console : `cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py sauvegarder --dossier ~/sauvegardes`.
@@ -168,7 +181,7 @@ Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vr
 - **Un seul site, 512 Mo de disque, un seul processus** : prévu pour une démonstration, pas pour toutes les coopératives.
 - **100 secondes de calcul par jour dans les consoles** : l'installation et les mises à jour en consomment.
 
-Sources : [fonctions des comptes gratuits](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/) et [annonce des nouveaux comptes gratuits](https://blog.pythonanywhere.com/221/) de PythonAnywhere.
+Sources : [fonctions des comptes gratuits](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/), [annonce des nouveaux comptes gratuits](https://blog.pythonanywhere.com/221/) et [conditions d'utilisation](https://www.pythonanywhere.com/terms/) de PythonAnywhere, lues le 20 décembre 2026.
 
 ## Quand passer au payant
 

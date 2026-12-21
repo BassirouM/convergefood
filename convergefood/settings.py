@@ -179,6 +179,7 @@ INSTALLED_APPS = [
     "alerts",
     "sbcc",
     "convergence",
+    "resources",
 ]
 
 MIDDLEWARE = [

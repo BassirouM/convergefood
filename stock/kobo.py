@@ -6,6 +6,7 @@ import unicodedata
 
 from core import dates
 from core.templatetags.fr import date_fr
+from core.text_db import french_order
 from kobo.parsing import SubmissionError, parse_day, parse_decimal, parse_submission_time, text
 from kobo.sync import CREATED, UNCHANGED, UPDATED, submission_id
 from kobo.xlsform import Choice, Question, choices_from, cooperative_choices, cooperative_question, past_date
@@ -100,7 +101,7 @@ def xlsform() -> tuple[list[Question], list[Choice]]:
                  choice_filter=f"pour = ${{type_mouvement}} or pour = '{BOTH_KINDS}'"),
         Question("text", "piece", "Pièce justificative", hint="Numéro du bon, page du cahier de magasin…", required=False),
     ]
-    items = StockItem.objects.order_by("position", "label")
+    items = StockItem.objects.order_by("position", *french_order("label"))
     choices = [
         *cooperative_choices(),
         *choices_from("types_mouvement", KINDS.items()),

@@ -20,6 +20,8 @@ from django.db.models import Q
 from core import audit, dates
 from core import permissions as perms
 from core.models import ROLES, AccessRequest, AuditEntry, OneTimeCode, UserProfile
+from core.text import fold
+from core.text_db import french_order
 
 logger = logging.getLogger(__name__)
 
@@ -135,21 +137,22 @@ def set_active(target, active: bool, by) -> str:
 
 
 def matching(users, query: str = ""):
-    """Comptes dont l'identifiant, le nom, la coopérative ou le partenaire contient le texte cherché."""
-    query = " ".join(query.split())
+    """Comptes dont l'identifiant, le nom, la coopérative ou le partenaire contient le texte cherché (sans tenir
+    compte des accents ni des majuscules)."""
+    query = fold(" ".join(query.split()))
     if not query:
         return users
     return users.filter(
-        Q(username__icontains=query) | Q(profile__display_name__icontains=query)
-        | Q(profile__cooperative__name__icontains=query) | Q(profile__partner__name__icontains=query)
-        | Q(access_request__cooperative__name__icontains=query)
+        Q(username__plain__contains=query) | Q(profile__display_name__plain__contains=query)
+        | Q(profile__cooperative__name__plain__contains=query) | Q(profile__partner__name__plain__contains=query)
+        | Q(access_request__cooperative__name__plain__contains=query)
     )
 
 
 def staff_groups(query: str = "") -> list[tuple[str, list]]:
     """Comptes actifs hors coopératives, par profil : PAM, sous-bureau, agences, agents des partenaires."""
     users = matching(get_user_model().objects.filter(is_active=True).select_related(*ROW_RELATIONS), query)
-    return [(label, list(users.filter(profile__role=code).order_by("profile__display_name", "username")))
+    return [(label, list(users.filter(profile__role=code).order_by(*french_order("profile__display_name"), "username")))
             for code, label in STAFF_GROUPS]
 
 
@@ -222,7 +225,8 @@ def coop_accounts(cooperatives, query: str = ""):
     attached = users.filter(profile__role__in=perms.COOP_ROLES, profile__cooperative__in=cooperatives)
     asking = users.filter(profile__role=perms.MEMBRE, profile__cooperative__isnull=True,
                           access_request__cooperative__in=cooperatives)
-    return list(attached.order_by("profile__cooperative__name", "profile__role", "profile__display_name")), list(
+    return list(attached.order_by(*french_order("profile__cooperative__name"), "profile__role",
+                                  *french_order("profile__display_name"))), list(
         asking.order_by("-access_request__created_at")
     )
 

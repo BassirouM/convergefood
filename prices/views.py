@@ -198,7 +198,8 @@ def import_template(request):
         for record in PriceRecord.objects.filter(week=week, market=market).select_related("product"):
             lines.append(";".join([week.isoformat(), market.code, market.name, record.product.code,
                                    record.product.label, record.product.unit, str(record.price), record.source]))
-    response = HttpResponse("\n".join(lines) + "\n", content_type="text/csv; charset=utf-8")
+    # Marque UTF-8 en tête : Excel ouvre alors le fichier avec ses accents (« Maïs », « Tchéré »).
+    response = HttpResponse("\ufeff" + "\n".join(lines) + "\n", content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="modele_prix.csv"'
     return response
 

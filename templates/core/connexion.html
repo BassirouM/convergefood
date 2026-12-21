@@ -33,6 +33,7 @@
       <p class="auth-alt">Premier accès ou mot de passe oublié&nbsp;? <a href="{% url 'core:use_code' %}">Entrer un code</a></p>
       <p class="auth-alt">Membre d'une coopérative sans compte&nbsp;? <a href="{% url 'core:request_access' %}">Demander un accès</a></p>
     </div>
+    {% feedback_line %}
     {% if QUICK_LOGIN %}
     <section class="demo-accounts" aria-labelledby="titre-comptes">
       <h2 id="titre-comptes">Comptes de démonstration</h2>

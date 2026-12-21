@@ -33,9 +33,12 @@ class FirstDayTests(TestCase):
         self.assertEqual(self.facts()["dont jeunes (moins de 35 ans)"], "0")
 
     def test_the_cooperative_is_asked_to_complete_its_sheet(self):
+        # Région, filière, membres et femmes viennent de l'import ; les 12 autres informations de la fiche manquent :
+        # département, arrondissement, localité, type d'organisation, enregistrement, jeunes, compte bancaire, plan de
+        # production, transformation, superficie, stockage, assemblée générale.
         self.client.force_login(self.admin)
         response = self.client.get("/ma-cooperative/")
-        self.assertContains(response, "Complétez la fiche de la coopérative\u00a0: 5\u00a0informations manquent")
+        self.assertContains(response, "Complétez la fiche de la coopérative\u00a0: 12\u00a0informations manquent")
         self.assertContains(response, 'href="/ma-cooperative/fiche/"')
         self.assertNotContains(response, "tout est à jour")
 

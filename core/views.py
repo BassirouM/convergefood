@@ -9,10 +9,12 @@ from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse, reverse_lazy
 from django.utils.decorators import method_decorator
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from core import audit, dates, modules
 from core import permissions as perms
+from core.accounts import is_shared_test_account
 from core.forms import FrenchPasswordChangeForm, LoginForm
 from core.models import AuditEntry
 from core.overview import overview
@@ -35,6 +37,12 @@ class PasswordChangeView(auth_views.PasswordChangeView):
     template_name = "core/mot_de_passe.html"
     form_class = FrenchPasswordChangeForm
     success_url = reverse_lazy("core:home")
+
+    @method_decorator(sensitive_post_parameters())  # ce qui est tapé ne va jamais dans un rapport d'erreur
+    def dispatch(self, request, *args, **kwargs):
+        if is_shared_test_account(request.user):
+            return render(request, "core/mot_de_passe_partage.html", status=403)
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         response = super().form_valid(form)

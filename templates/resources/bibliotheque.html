@@ -1,0 +1,90 @@
+{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% block title %}Ressources du projet{% endblock %}
+{% block head_title %}Ressources du projet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Ressources du projet</h1>
+    <p class="sub">Document de projet, évaluations des coopératives, fiches d'information, rapports et articles du programme.{% if reviewer %} Ce que vous ajoutez est publié tout de suite&nbsp;; ce que les agences proposent attend votre validation.{% elif can_add %} Vous proposez une ressource&nbsp;: la coordination la relit avant de la publier.{% endif %}</p>
+  </div>
+  {% if can_add %}<div class="actions"><a class="btn" href="{% url 'resources:add' %}">{% icon "ajouter" %}{% if reviewer %}Ajouter{% else %}Proposer{% endif %} une ressource</a></div>{% endif %}
+</div>
+
+{% if reviewer and waiting %}
+<section class="acc-section" aria-labelledby="h-valider">
+  <h2 id="h-valider">À valider <span class="count-num">{{ waiting|length }}</span></h2>
+  <ul class="upd-list">
+    {% for row in waiting %}
+    <li class="upd-row content-row">
+      <div class="upd-head"><b>{{ row.item.get_category_display }}</b><span class="acc-meta">Proposition {{ row.item.source_label }}, le {{ row.item.proposed_at|date_fr:"court" }}.</span></div>
+      <ul class="doc-list">{% include "resources/_ressource.html" with removable=False %}</ul>
+      <div class="upd-actions">
+        <form method="post" action="{% url 'resources:publish' row.item.pk %}">{% csrf_token %}
+          <button class="btn small" type="submit">{% icon "ok" %}Publier</button>
+        </form>
+        <details class="acc-confirm upd-back">
+          <summary class="btn small secondary">Renvoyer à l'agence</summary>
+          <form method="post" action="{% url 'resources:send_back' row.item.pk %}">{% csrf_token %}
+            <label for="remarque-{{ row.item.pk }}">Ce que l'agence doit corriger</label>
+            <textarea id="remarque-{{ row.item.pk }}" name="remarque" rows="2" maxlength="300" required></textarea>
+            <button class="btn small danger" type="submit">Renvoyer</button>
+          </form>
+        </details>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if own %}
+<section class="acc-section" aria-labelledby="h-propositions">
+  <h2 id="h-propositions">Vos propositions <span class="count-num">{{ own|length }}</span></h2>
+  <ul class="upd-list">
+    {% for row in own %}
+    <li class="upd-row content-row">
+      <div class="upd-head"><b>{{ row.item.get_category_display }}</b><span class="acc-meta">Proposée le {{ row.item.proposed_at|date_fr:"court" }}</span></div>
+      {% if row.item.review_status == "renvoye" %}
+      <p class="upd-note">{% icon "retour" %}Renvoyée par la coordination&nbsp;: {{ row.item.review_note }}</p>
+      {% else %}
+      <p class="acc-meta">{% icon "horloge" %}En attente de la validation de la coordination.</p>
+      {% endif %}
+      <ul class="doc-list">{% include "resources/_ressource.html" with removable=True %}</ul>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if has_any %}
+<form method="get" class="filters acc-search" role="search" aria-label="Chercher une ressource">
+  <label class="flt{% if category %} active{% endif %}">{% icon "filtre" %}Type&nbsp;:
+    <select name="type">
+      <option value="">Tous</option>
+      {% for code, label in categories %}<option value="{{ code }}"{% if code == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <span class="chev" aria-hidden="true">{% icon "chevron-bas" %}</span>
+  </label>
+  <label class="flt{% if text %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">Chercher une ressource</span>
+    <input type="search" name="q" value="{{ text }}" placeholder="Titre ou mot du résumé" maxlength="80">
+  </label>
+  <button class="btn secondary" type="submit">Chercher</button>
+  {% if filtered %}<a class="reset-link" href="{% url 'resources:library' %}">Tout afficher</a>{% endif %}
+</form>
+{% endif %}
+
+{% for group in groups %}
+<section class="acc-section" aria-labelledby="h-{{ group.code }}">
+  <h2 id="h-{{ group.code }}">{{ group.label }} <span class="count-num">{{ group.rows|length }}</span></h2>
+  <ul class="doc-list">{% for row in group.rows %}{% include "resources/_ressource.html" with removable=can_remove %}{% endfor %}</ul>
+</section>
+{% empty %}
+{% if filtered %}
+<p class="acc-empty">Aucune ressource ne correspond à cette recherche. <a href="{% url 'resources:library' %}">Tout afficher</a></p>
+{% elif can_add %}
+<p class="acc-empty">Aucune ressource pour l'instant. Commencez par le document de projet et la dernière fiche d'information.</p>
+{% else %}
+<p class="acc-empty">Aucune ressource pour l'instant. Le document de projet, les évaluations des coopératives, les fiches d'information et les articles du programme seront rangés ici.</p>
+{% endif %}
+{% endfor %}
+{% endblock %}

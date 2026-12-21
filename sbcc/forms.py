@@ -7,6 +7,7 @@ from django.conf import settings
 from core import dates, review
 from core import permissions as perms
 from core.templatetags.fr import date_fr
+from core.text_db import french_order
 from sbcc.models import ACCEPTED_IMAGE_FORMATS, FACILITATORS, KINDS, THEMES, SbccMessage
 from sbcc.services import MAX_PEOPLE, participants_error
 
@@ -44,7 +45,7 @@ class SessionForm(forms.Form):
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        cooperatives = [cooperative for cooperative in perms.managed_cooperatives(user).order_by("name")
+        cooperatives = [cooperative for cooperative in perms.managed_cooperatives(user).order_by(*french_order("name"))
                         if perms.can_add_sbcc(user, cooperative)]
         self.fields["cooperative"].choices = [("", "Choisir la coopérative")] + [
             (cooperative.code, f"{cooperative.name} ({cooperative.commune})") for cooperative in cooperatives]
