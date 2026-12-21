@@ -1,18 +1,21 @@
 """Essai de bout en bout de la liaison, sur le serveur réglé : `python manage.py essayer_kobo`.
 
-Pour chaque formulaire, une soumission d'essai part comme depuis un téléphone. Elle est relue, envoyée une
-seconde fois (elle ne doit pas doubler), validée, lue par la plateforme, puis supprimée. Rien n'est gardé dans
-la plateforme : sa lecture se fait dans une transaction annulée. À lancer avant la mise en service, sur des
-formulaires encore vides.
+Pour chaque formulaire déposé dans Kobo, une soumission d'essai part comme depuis un téléphone. Elle est relue,
+reçue par le site si la réception en direct est branchée, envoyée une seconde fois (elle ne doit pas doubler),
+validée, lue par la plateforme, puis supprimée. Rien n'est gardé dans la plateforme : sa lecture se fait dans une
+transaction annulée, et le site reconnaît la soumission d'essai qu'il reçoit (une de ses réponses écrites est la note
+de l'essai). À lancer avant la mise en service, sur des formulaires encore vides.
 """
 from __future__ import annotations
 
 import io
+import re
 import time
 import uuid
 from datetime import date
 
 import requests
+from django.conf import settings
 from django.db import transaction
 
 from core import dates
@@ -22,6 +25,7 @@ from kobo.formats import NBSP, STATUS_UIDS, CheckStep, KoboError, submissions_la
 from kobo.http import explain
 from kobo.models import KoboExchange
 from kobo.parsing import SubmissionError
+from kobo.provisioning import reception_endpoint
 from kobo.registry import KoboForm, enabled_forms
 from kobo.simulation import build_payload
 from kobo.sources import get_kobo
@@ -34,6 +38,43 @@ INSTANCE = "meta/instanceID"
 PHOTO_SIZE, PHOTO_COLOR = (320, 240), (0, 158, 219)
 FAILURES = (KoboError, SubmissionError, requests.RequestException, ValueError, KeyError, TypeError)
 FIX_FIRST = "Corrigez d'abord les réglages signalés ci-dessus : aucune soumission d'essai n'a été envoyée."
+TRIAL_NOTE = re.compile(rf"{OPERATION} [0-9a-f]{{8}}")  # la note que l'essai écrit dans chaque réponse en texte
+RECEIVED = "Soumission d'essai reçue"
+RECEPTION_TRIES, RECEPTION_WAIT = 20, 3.0  # Kobo transmet une soumission au site en quelques secondes
+NOT_IN_KOBO = (f"Pas encore dans Kobo{NBSP}: rien à essayer pour ce formulaire. Il y sera déposé dès que ses listes "
+               "auront des réponses.")
+NOTHING_IN_KOBO = (f"Aucun formulaire de ce site n'est encore dans Kobo{NBSP}: lancez d'abord "
+                   f"«{NBSP}python manage.py installer_formulaires_kobo --fichier .env{NBSP}».")
+
+
+def is_trial(payload: dict) -> bool:
+    """Vrai pour une soumission envoyée par l'essai de liaison : une de ses réponses écrites est la note de l'essai."""
+    return any(isinstance(value, str) and TRIAL_NOTE.fullmatch(value.strip())
+               for key, value in payload.items() if not str(key).startswith("_"))
+
+
+def reception_detail(kobo_id: int) -> str:
+    """Ce que le site note quand il reçoit une soumission d'essai ; l'essai le cherche pour savoir qu'elle est arrivée."""
+    return f"Soumission n°{NBSP}{kobo_id}{NBSP}: essai de liaison, non gardée."
+
+
+def reception_expected(form: KoboForm) -> bool:
+    """Vrai si le site a une clé et une adresse publique : Kobo doit alors lui transmettre chaque soumission."""
+    return bool(settings.KOBO_WEBHOOK_TOKEN and reception_endpoint(form))
+
+
+def wait_for_reception(spec: KoboForm, kobo_id: int, since, sleep=time.sleep) -> str:
+    """Attend que le site ait reçu de Kobo la soumission d'essai (réception en direct). Le site et cet essai partagent
+    la même base : la réception y laisse sa trace."""
+    for attempt in range(RECEPTION_TRIES):
+        if KoboExchange.objects.filter(direction=KoboExchange.RECEIVE, form=spec.key, operation=RECEIVED, at__gte=since,
+                                       detail=reception_detail(kobo_id)).exists():
+            return f"Kobo a transmis la soumission n°{NBSP}{kobo_id} au site, qui l'a reçue sans la garder."
+        if attempt < RECEPTION_TRIES - 1:
+            sleep(RECEPTION_WAIT)
+    raise KoboError(f"Le site n'a pas reçu la soumission n°{NBSP}{kobo_id} après {RECEPTION_TRIES * RECEPTION_WAIT:.0f} "
+                    f"secondes. Dans Kobo, ouvrez le formulaire, «{NBSP}Paramètres{NBSP}», «{NBSP}Services REST{NBSP}» : "
+                    "le journal du service dit pourquoi. Si la clé de réception vient d'être créée, rechargez le site.")
 
 
 class _Stopped(Exception):
@@ -54,6 +95,7 @@ class _FormTrial:
     def __init__(self, kobo, spec: KoboForm, sleep):
         self.kobo, self.spec, self.sleep = kobo, spec, sleep
         self.note = f"{OPERATION} {uuid.uuid4().hex[:8]}"
+        self.since = dates.now()
         self.steps: list[CheckStep] = []
         self.answers: dict[str, str] = {}
         self.payload: dict = {}
@@ -112,6 +154,9 @@ class _FormTrial:
                             "questions sont peut-être dans un groupe, ou ce formulaire n'est pas celui de la plateforme.")
         return f"Soumission n°{NBSP}{self.kobo_id} relue{NBSP}: {len(self.answers)} réponses identiques à l'envoi."
 
+    def _reception(self) -> str:
+        return wait_for_reception(self.spec, self.kobo_id, self.since, self.sleep)
+
     def _send_again(self) -> str:
         self.kobo.submit(self.spec, self.payload, attachments=self.attachments)
         count = len(self._rows())
@@ -164,6 +209,8 @@ class _FormTrial:
         try:
             self.step("envoi", self._send, writing=True)
             self.step("relecture", self._read_back)
+            if reception_expected(self.spec):
+                self.step("réception en direct", self._reception)
             self.step("doublon", self._send_again, writing=True)
             if self.attachments:
                 self.step("photo", self._photo)
@@ -204,13 +251,23 @@ def _trials(kobo, forms: list[KoboForm], keep: bool, force: bool, sleep) -> list
 
 
 def run_trial(keep: bool = False, force: bool = False, sleep=time.sleep, user=None) -> list[CheckStep]:
-    """Fait l'essai sur le serveur réglé et renvoie chaque étape, réussie ou non, avec quoi corriger."""
+    """Fait l'essai sur le serveur réglé et renvoie chaque étape, réussie ou non, avec quoi corriger. Avec KoboToolbox,
+    un formulaire que ce site n'a pas encore déposé (sa liste n'a pas de réponse) est dit en attente ; avec Ona ou
+    MoDa, chaque formulaire doit être réglé à la main dans .env."""
     kobo, forms = get_kobo(), enabled_forms()
-    steps = list(kobo.check(forms))
-    if all(step.ok for step in steps):
-        steps += _trials(kobo, forms, keep, force, sleep)
+    steps: list[CheckStep] = []
+    if settings.KOBO_API == "kobotoolbox":
+        steps = [CheckStep(f"{form.title}{NBSP}: en attente", True, NOT_IN_KOBO) for form in forms if not form.live_uid]
+        forms = [form for form in forms if form.live_uid]
+    if not forms:
+        steps.append(CheckStep(OPERATION, False, NOTHING_IN_KOBO))
     else:
-        steps.append(CheckStep(OPERATION, False, FIX_FIRST))
+        checks = list(kobo.check(forms))
+        steps += checks
+        if all(step.ok for step in checks):
+            steps += _trials(kobo, forms, keep, force, sleep)
+        else:
+            steps.append(CheckStep(OPERATION, False, FIX_FIRST))
     failed = [step for step in steps if not step.ok]
     KoboExchange.record(KoboExchange.WRITE, "", f"{OPERATION}{NBSP}: {len(steps) - len(failed)} étapes réussies sur {len(steps)}",
                         ok=not failed, detail=" ".join(f"{step.label}{NBSP}: {step.detail}" for step in failed), user=user)

@@ -61,9 +61,13 @@ class TitleTests(SimpleTestCase):
 
 @override_settings(DEMO_MODE=False, **LIVE, **NO_FORM_SET)
 class OwnFormsTests(TestCase):
+    """Le formulaire des stocks face au compte Kobo ; les trois autres formulaires de ce site y sont déjà, à jour."""
+
     @classmethod
     def setUpTestData(cls):
         load_references()
+        for key in ("suivi", "prix", "sbcc"):
+            provisioning.remember(get_form(key), f"a-{key}")
 
     def install(self, script):
         with ScriptedServer(script) as server:
@@ -115,7 +119,7 @@ class OwnFormsTests(TestCase):
         server = self.refused(script, "KOBO_ASSET_UID_STOCK")
 
         self.assertEqual(server.methods, ["GET", "GET"])  # rien n'a été écrit dans Kobo
-        self.assertFalse(DeployedForm.objects.exists())
+        self.assertFalse(DeployedForm.objects.filter(form="stock").exists())
 
     def test_the_refusal_names_the_form_and_its_submissions(self):
         script = [assets({"uid": "aAutre", "name": PLAIN, "asset_type": "survey"}), state("aAutre", PLAIN, count=12)]
@@ -233,7 +237,7 @@ class OwnFormsTests(TestCase):
         self.assertNotIn("/api/v2/assets/aProd/deployment/", server.seen)
 
     def test_the_command_says_what_it_did_for_each_form(self):
-        def installed(account, form, sleep=None):
+        def installed(account, form, sleep=None, token=None):
             return provisioning.Installed(form, f"a-{form.key}", created=form.key == "stock", deployed=form.key != "prix",
                                           updated=form.key == "suivi")
 
@@ -245,7 +249,7 @@ class OwnFormsTests(TestCase):
         self.assertIn("Mouvement de stock : créé et déployé (a-stock)", out.getvalue())
         self.assertIn("Suivi d'un engagement : mis à jour et redéployé (a-suivi)", out.getvalue())
         self.assertIn("Relevé de prix : déjà à jour (a-prix)", out.getvalue())
-        self.assertIn("KOBO_ASSET_UID_PRIX=a-prix", out.getvalue())
+        self.assertNotIn("À copier dans .env", out.getvalue())
 
 
 def _choices(upload: bytes) -> list[str]:

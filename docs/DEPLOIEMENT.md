@@ -89,11 +89,7 @@ KOBO_MODE=live
 KOBO_API=<kobotoolbox ou ona>
 KOBO_URL=<adresse du serveur Kobo, ou du MoDa du PAM>
 KOBO_TOKEN=<jeton du compte de service>
-KOBO_ASSET_UID=<formulaire suivi_engagement>
-KOBO_ASSET_UID_STOCK=<formulaire mouvement_stock>
-KOBO_ASSET_UID_PRIX=<formulaire releve_prix>
-KOBO_ASSET_UID_SBCC=<formulaire seance_sbcc>
-KOBO_WEBHOOK_TOKEN=<long jeton aléatoire>
+KOBO_WEBHOOK_TOKEN=<long jeton aléatoire, créé par installer_formulaires_kobo --fichier .env>
 EMAIL_HOST=<serveur SMTP>
 EMAIL_PORT=587
 EMAIL_HOST_USER=<compte d'envoi>
@@ -120,7 +116,7 @@ La plateforme parle deux dialectes. Le réglage `KOBO_API` choisit lequel.
 |---|---|---|
 | `KOBO_API` | `kobotoolbox` | `ona` |
 | `KOBO_URL` | Adresse du serveur, par exemple `https://kf.kobotoolbox.org`. | Adresse du serveur MoDa. |
-| `KOBO_ASSET_UID` et les trois autres | L'identifiant du formulaire (`aXy…`), visible dans son adresse. | Le numéro du formulaire, visible dans son adresse. |
+| `KOBO_ASSET_UID` et les trois autres | Facultatif : la plateforme retient l'identifiant des formulaires qu'elle dépose. À donner seulement pour un formulaire créé à la main (`aXy…`, visible dans son adresse). | Le numéro du formulaire, visible dans son adresse. |
 | `KOBO_SUBMISSION_URL` | Vide sur `kobotoolbox.org`. Sur un autre serveur : l'adresse où il reçoit les soumissions, par exemple `https://kc.mon-serveur.org/submission`. | Vide : la plateforme utilise `<KOBO_URL>/api/v1/submissions`. |
 | `KOBO_TOKEN` | Jeton d'un compte de service. | Jeton d'un compte de service. |
 
@@ -132,7 +128,7 @@ Ce que fait la liaison :
 - **Validation.** Le statut donné dans la plateforme est d'abord écrit dans Kobo. Un statut donné dans Kobo revient à la synchronisation suivante.
 - **Saisies faites dans la plateforme.** Elles partent au format OpenRosa, celui des téléphones (KoboCollect). Kobo note le compte de service comme auteur ; la plateforme garde le nom de la personne et le rétablit au retour de la soumission.
 - **Photos.** 10 Mo au plus, téléchargées seulement depuis le serveur réglé. Une photo qui n'a pas pu être lue est redemandée à la synchronisation suivante.
-- **Réception en direct.** Voir « Tâches planifiées ».
+- **Réception en direct.** `installer_formulaires_kobo --fichier .env` ajoute dans Kobo, pour chaque formulaire déposé, un service REST vers `https://<adresse du site>/api/kobo/<formulaire>/`, avec la clé de réception du site (`KOBO_WEBHOOK_TOKEN`, créée si elle manque, jamais affichée). Kobo envoie alors chaque nouvelle soumission au site dès qu'elle arrive. Il faut une adresse publique en https (`PUBLIC_URL`).
 - **Prudence.** Le jeton ne part que vers le serveur réglé. Une écriture ne suit jamais une redirection, et une saisie n'est jamais renvoyée d'office.
 
 #### Créer les quatre formulaires
@@ -145,10 +141,10 @@ sudo -u convergefood .venv/bin/python manage.py export_xlsform
 
 Les quatre fichiers arrivent dans `exports/`. Deux façons de les mettre en place :
 
-- **KoboToolbox.** `python manage.py installer_formulaires_kobo` crée les quatre formulaires dans le compte du jeton, les déploie et affiche les quatre lignes `KOBO_ASSET_UID…` à copier dans `.env`. La commande peut être relancée : un formulaire déjà là n'est pas recréé.
+- **KoboToolbox.** `python manage.py installer_formulaires_kobo --fichier .env` crée dans le compte du jeton les formulaires qui ont des réponses à proposer, les déploie et branche leur réception en direct. La plateforme retient leurs identifiants : rien à copier dans `.env`. Un formulaire dont une liste est encore vide attend, et la commande dit pourquoi : le suivi des engagements, tant qu'aucun plan n'a d'engagement. Il sera déposé plus tard avec le bouton « Mettre à jour les formulaires dans Kobo » (page « Liaison Kobo »). Si la commande a créé la clé de réception, rechargez le site. Elle peut être relancée : un formulaire déjà là n'est pas recréé.
 - **MoDa, ou à la main dans Kobo.** Déposez chaque fichier (« Nouveau », « Importer un XLSForm »), déployez-le, puis copiez son identifiant dans `.env`.
 
-Quand une liste change (nouvelle coopérative, nouveau plan, nouvel article), relancez `export_xlsform` et remplacez le formulaire dans Kobo : les soumissions déjà reçues restent.
+Quand une liste change (nouvelle coopérative, nouveau plan, nouvel article), la page « Liaison Kobo » le signale. Avec KoboToolbox, le bouton « Mettre à jour les formulaires dans Kobo » remplace les formulaires concernés. Avec MoDa, relancez `export_xlsform` et remplacez le formulaire à la main. Les soumissions déjà reçues restent.
 
 #### Tester, puis essayer
 
@@ -176,7 +172,7 @@ Le test ne vérifie pas le droit d'écrire. L'essai complet le fait, avant la mi
 sudo -u convergefood .venv/bin/python manage.py essayer_kobo
 ```
 
-Pour chaque formulaire, il envoie une soumission d'essai comme depuis un téléphone, la relit, l'envoie une seconde fois (elle ne doit pas doubler), télécharge la photo, écrit un statut de validation, fait lire la soumission par la plateforme, puis la supprime. Rien n'est gardé dans la plateforme. Chaque étape est affichée, avec quoi corriger si elle échoue. Le compte du jeton doit donc aussi pouvoir supprimer une soumission ; sinon, l'essai donne le numéro à supprimer à la main. L'option `--garder` laisse les soumissions d'essai dans Kobo, l'option `--forcer` accepte un formulaire qui contient déjà des soumissions.
+Pour chaque formulaire déposé, il envoie une soumission d'essai comme depuis un téléphone, la relit, vérifie que le site la reçoit quand la réception en direct est branchée (sans la garder), l'envoie une seconde fois (elle ne doit pas doubler), télécharge la photo, écrit un statut de validation, fait lire la soumission par la plateforme, puis la supprime. Rien n'est gardé dans la plateforme. Chaque étape est affichée, avec quoi corriger si elle échoue. Le compte du jeton doit donc aussi pouvoir supprimer une soumission ; sinon, l'essai donne le numéro à supprimer à la main. L'option `--garder` laisse les soumissions d'essai dans Kobo, l'option `--forcer` accepte un formulaire qui contient déjà des soumissions.
 
 Ce qui est prouvé, et ce qui reste à confirmer :
 
@@ -252,7 +248,7 @@ Courriel du lundi à 7 h (heure de Douala), synchronisation Kobo tous les quarts
 30 1 * * *  cd /srv/convergefood/app && .venv/bin/python manage.py sauvegarder --dossier /srv/convergefood/sauvegardes
 ```
 
-La réception en direct rend la synchronisation planifiée presque inutile. Dans Kobo, ajouter pour chaque formulaire un service REST vers `https://suivi.exemple.org/api/kobo/<clé>/`, la clé étant `suivi`, `stock`, `prix` ou `sbcc`, avec l'en-tête `Authorization: Token <KOBO_WEBHOOK_TOKEN>`. La synchronisation planifiée rattrape ce qui aurait manqué.
+La réception en direct rend la synchronisation planifiée presque inutile : `installer_formulaires_kobo --fichier .env` l'a branchée dans Kobo (un service REST par formulaire, vers `https://suivi.exemple.org/api/kobo/<formulaire>/`, avec l'en-tête `Authorization: Token <KOBO_WEBHOOK_TOKEN>`). La synchronisation planifiée rattrape ce qui aurait manqué.
 
 Sur un serveur Windows, le Planificateur de tâches fait la même chose :
 

@@ -71,28 +71,29 @@ class ProvisioningTests(TestCase):
         self.assertEqual(json.loads(server.bodies[4]), {"name": STOCK_TITLE})
         self.assertEqual(json.loads(server.bodies[6]), {"active": True})
 
-    def test_a_form_already_in_the_account_is_found_by_its_title_and_left_alone(self):
+    def test_a_form_this_site_deposited_is_read_by_the_identifier_it_remembers_and_left_alone(self):
         provisioning.remember(get_form("stock"), "aDeja")  # ce site l'a déposé, et aucune liste n'a changé depuis
-        script = [assets({"uid": "aBloc", "name": STOCK_TITLE, "asset_type": "block"},
-                         {"uid": "aDeja", "name": STOCK_TITLE, "asset_type": "survey"}),
-                  json_answer({"uid": "aDeja", "has_deployment": True, "deployment__active": True})]
+        script = [json_answer({"uid": "aDeja", "has_deployment": True, "deployment__active": True})]
 
         installed, server = self.install(script)
 
         self.assertEqual((installed.uid, installed.created, installed.deployed), ("aDeja", False, False))
-        self.assertEqual(server.seen, [ASSETS, "/api/v2/assets/aDeja/?format=json"])
+        self.assertEqual(server.seen, ["/api/v2/assets/aDeja/?format=json"])  # rien à chercher dans le compte
 
     def test_the_account_is_searched_page_after_page(self):
         further = "http://kobo.exemple/api/v2/assets/?format=json&limit=100&offset=100"
-        provisioning.remember(get_form("stock"), "aLoin")
-        script = [assets({"uid": "aAutre", "name": "Autre enquête", "asset_type": "survey"}, following=further),
-                  assets({"uid": "aLoin", "name": STOCK_TITLE, "asset_type": "survey"}),
-                  json_answer({"uid": "aLoin", "has_deployment": True})]
+        script = [assets({"uid": "aBloc", "name": STOCK_TITLE, "asset_type": "block"}, following=further),
+                  assets({"uid": "aLoin", "name": STOCK_TITLE, "asset_type": "survey"})]
 
-        installed, server = self.install(script)
+        with ScriptedServer(script) as server:
+            client = kobo_http.KoboToolboxClient(server.url, "jeton")
+            try:
+                found = provisioning.Account(client).find(get_form("stock"))
+            finally:
+                client.session.close()
 
-        self.assertEqual(installed.uid, "aLoin")
-        self.assertEqual(server.seen[1], "/api/v2/assets/?format=json&limit=100&offset=100")
+        self.assertEqual(found, "aLoin")  # un élément de bibliothèque du même titre n'est pas un formulaire
+        self.assertEqual(server.seen, [ASSETS, "/api/v2/assets/?format=json&limit=100&offset=100"])
 
     def test_a_form_already_set_is_not_searched_and_is_deployed_if_needed(self):
         script = [json_answer({"uid": "aRegle", "has_deployment": False}), json_answer({"active": True})]
@@ -125,8 +126,8 @@ class ProvisioningTests(TestCase):
         with ona, self.assertRaisesMessage(CommandError, "export_xlsform"):
             call_command("installer_formulaires_kobo")
 
-    def test_the_command_prints_the_settings_to_copy(self):
-        def installed(account, form, sleep=None):
+    def test_the_command_says_what_it_did_and_leaves_nothing_to_copy(self):
+        def installed(account, form, sleep=None, token=None):
             return provisioning.Installed(form, f"a-{form.key}", created=form.key == "stock", deployed=True)
 
         out = io.StringIO()
@@ -134,10 +135,9 @@ class ProvisioningTests(TestCase):
                 self.settings(KOBO_URL="https://kobo.exemple", KOBO_TOKEN="jeton"):
             call_command("installer_formulaires_kobo", stdout=out)
 
-        self.assertIn("KOBO_ASSET_UID_STOCK=a-stock", out.getvalue())
-        self.assertIn("KOBO_ASSET_UID=a-suivi", out.getvalue())
-        self.assertIn("Mouvement de stock (site de test) : créé et déployé (a-stock)", out.getvalue())
-        self.assertIn("Suivi d'un engagement (site de test) : déjà à jour, et maintenant déployé (a-suivi)", out.getvalue())
+        self.assertNotIn("KOBO_ASSET_UID", out.getvalue())  # la plateforme retient elle-même chaque identifiant
+        self.assertIn("Mouvement de stock (site de test) : créé et déployé (a-stock).", out.getvalue())
+        self.assertIn("Suivi d'un engagement (site de test) : déjà à jour, et maintenant déployé (a-suivi).", out.getvalue())
 
 
 class TrialCases(LiveKobo):

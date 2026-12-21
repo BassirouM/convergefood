@@ -2,7 +2,6 @@
 
 La clé va dans instance/kobo-essai.env. Ce fichier n'est ni publié ni lu par l'application en marche : la
 démonstration de cet ordinateur ne change pas. Seuls les essais sur le vrai serveur le lisent."""
-import os
 import re
 from getpass import getpass
 from pathlib import Path
@@ -11,13 +10,12 @@ import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
+from kobo.envfile import save
+
 # Serveur mondial de KoboToolbox : compte gratuit, et joignable depuis l'hébergement gratuit du site.
 SERVER = "https://kf.kobotoolbox.org"
 KEY_SHAPE = re.compile(r"[0-9a-f]{40}")
 TIMEOUT = 30  # secondes
-# La clé n'est lisible que par le compte qui l'a rangée (sans effet sous Windows, où le dossier du compte protège).
-OWNER_ONLY_FILE = 0o600
-OWNER_ONLY_FOLDER = 0o700
 PROMPT = "Collez la clé d'API Kobo, puis appuyez sur Entrée (rien ne s'affiche pendant le collage, c'est normal) : "
 NOT_A_KEY = ("Ce texte n'est pas une clé d'API Kobo : elle fait 40 caractères, des chiffres et des lettres de a à f. "
              "Rien n'a été enregistré.")
@@ -42,18 +40,6 @@ def accepted(server: str, key: str) -> bool | None:
     if answer.status_code in (401, 403):
         return False
     return True if answer.status_code == 200 else None
-
-
-def save(path: Path, values: dict[str, str]) -> None:
-    """Écrit ces réglages dans le fichier ; les autres lignes (identifiants des formulaires) sont gardées."""
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    kept = [line for line in lines if line.split("=", 1)[0] not in values]
-    text = "\n".join([*kept, *(f"{name}={value}" for name, value in values.items())]) + "\n"
-    path.parent.mkdir(mode=OWNER_ONLY_FOLDER, parents=True, exist_ok=True)
-    handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, OWNER_ONLY_FILE)
-    with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
-        file.write(text)
-    os.chmod(path, OWNER_ONLY_FILE)  # un fichier déjà là peut avoir des droits plus larges
 
 
 class Command(BaseCommand):

@@ -31,6 +31,7 @@ from kobo.registry import enabled_forms, get_form
 from kobo.simulation import create_mock_submission
 from kobo.formats import KoboError
 from kobo.sync import CREATED, RESULT_LABELS, apply_one, sync_all, sync_summary
+from kobo.trial import RECEIVED, is_trial, reception_detail
 from kobo.validation import VALIDATION_ACTIONS, set_followup_validation
 from plans.constants import ON_HOLD, STATES, VALIDATION_STATES
 from plans.models import FollowUp
@@ -273,6 +274,9 @@ def webhook(request, form_key: str):
         payload = normalize(payload)  # une soumission d'Ona (MoDa) est ramenée au format de la plateforme
     if payload is None or kobo_id is None:
         return JsonResponse({"erreur": "Corps illisible : soumission Kobo au format JSON avec un _id numérique attendue."}, status=400)
+    if is_trial(payload):  # l'essai de liaison prouve la réception ; rien n'est gardé
+        KoboExchange.record(KoboExchange.RECEIVE, spec.key, RECEIVED, 1, detail=reception_detail(kobo_id))
+        return JsonResponse({"resultat": "essai"}, status=200)
     if simulation_enabled():  # en démonstration, le Kobo simulé garde aussi la soumission, comme le vrai Kobo
         MockSubmission.objects.update_or_create(kobo_id=kobo_id, defaults={"asset_uid": spec.mock_uid, "payload": payload})
     try:

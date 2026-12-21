@@ -4,18 +4,18 @@
 
 Trois étapes, dans l'ordre. La suivante ne part que si la précédente a réussi.
 
-1. Créer dans le compte Kobo les formulaires de la plateforme, ou retrouver ceux qui y sont déjà. Leurs identifiants
-   sont rangés à côté de la clé.
+1. Créer dans le compte Kobo les formulaires de la plateforme, ou retrouver ceux qui y sont déjà. La plateforme
+   retient leurs identifiants dans sa base.
 2. Vérifier que Kobo répond pour chaque formulaire, sans rien modifier.
 3. Envoyer une soumission d'essai par formulaire, la relire, la valider, la faire lire par la plateforme, puis la
    supprimer.
 
-La clé n'est jamais affichée. Les réglages de la démonstration (.env) ne sont pas touchés : la clé et les
-identifiants des formulaires restent dans instance/kobo-essai.env. Le compte rendu est gardé dans
+La clé n'est jamais affichée. Les réglages de la démonstration (.env) ne sont pas touchés : la clé reste dans
+instance/kobo-essai.env. Le compte rendu est gardé dans
 instance/essai_kobo.txt. Code de sortie 0 si les trois étapes ont réussi.
 
-Sur un site en ligne, la clé est dans les réglages du site : `--fichier .env` fait l'essai avec eux et y range
-les identifiants des formulaires.
+Sur un site en ligne, la clé est dans les réglages du site : `--fichier .env` fait l'essai avec eux. Pour brancher
+aussi la réception en direct, suivez plutôt docs/DEPLOIEMENT_GRATUIT.md (« Relier un vrai Kobo »).
 """
 from __future__ import annotations
 

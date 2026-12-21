@@ -33,4 +33,6 @@ class Command(BaseCommand):
         failed = [step for step in steps if not step.ok]
         if failed:
             raise CommandError(f"{len(failed)} étape(s) en échec. {failed[0].label} : {failed[0].detail}")
-        self.stdout.write("Liaison prouvée dans les deux sens : envoi, lecture, photo, validation et suppression.")
+        received = any(step.label.endswith("réception en direct") for step in steps)
+        self.stdout.write("Liaison prouvée dans les deux sens pour les formulaires déposés : envoi, lecture, validation et "
+                          f"suppression{', et réception en direct par le site' if received else ''}.")

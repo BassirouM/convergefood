@@ -276,7 +276,7 @@ class OnaLiaisonTests(OnaDialect, LiaisonCases, LiveServerTestCase):
 # --- Le client seul, face à un petit serveur qui se comporte mal -----------------------------------------
 
 
-@override_settings(KOBO_MODE="live", KOBO_RETRY_BACKOFF=0, KOBO_PAGE_SIZE=100)
+@override_settings(KOBO_MODE="live", KOBO_RETRY_BACKOFF=0, KOBO_PAGE_SIZE=100, KOBO_ASSET_UID="aSuivi")
 class ClientTests(SimpleTestCase):
     def setUp(self):
         self.addCleanup(close_kobo)

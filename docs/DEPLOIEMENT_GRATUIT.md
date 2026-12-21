@@ -145,27 +145,33 @@ D'abord sur l'ordinateur, pour essayer :
 2. Double-cliquer sur `ENREGISTRER_CLE_KOBO.bat` et coller la clé d'API du compte. Rien ne s'affiche : c'est voulu.
 3. Double-cliquer sur `ESSAYER_KOBO.bat`. Il crée les formulaires dans le compte, vérifie la liaison, puis envoie, valide et supprime une soumission d'essai par formulaire.
 
-Puis sur le site en ligne, dans la console, trois commandes :
+Puis sur le site en ligne, dans la console, quatre commandes :
 
 ```bash
 cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py enregistrer_cle_kobo --fichier .env
 ```
 
 ```bash
-cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python outils/essayer_kobo_reel.py --fichier .env
+cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py installer_formulaires_kobo --fichier .env
 ```
 
 ```bash
 python3.13 ~/convergefood/deploy/pythonanywhere.py
 ```
 
-La première range la clé dans les réglages du site, sans l'afficher. La deuxième crée ou retrouve les formulaires, fait l'essai et range leurs identifiants. La troisième recharge le site, qui parle alors au vrai Kobo.
+```bash
+cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py essayer_kobo
+```
+
+La première range la clé dans les réglages du site, sans l'afficher. La deuxième crée ou retrouve les formulaires qui ont des réponses à proposer, les déploie, branche leur réception en direct et crée la clé de réception du site, sans l'afficher ; la plateforme retient l'identifiant de chaque formulaire. La troisième recharge le site, qui parle alors au vrai Kobo et reçoit chaque soumission dès qu'elle arrive. La quatrième fait l'essai de bout en bout : pour chaque formulaire déposé, une soumission d'essai envoyée, reçue par le site sans y être gardée, relue, validée, puis supprimée.
+
+Le formulaire de suivi des engagements attend le premier plan d'engagement : sans engagement, il n'aurait rien à proposer. La page « Liaison Kobo » signale ensuite qu'il est à déposer, et le bouton « Mettre à jour les formulaires dans Kobo » le dépose, réception en direct comprise.
 
 Sur un site de production, ces commandes viennent après l'import des vraies coopératives : les formulaires en donnent la liste. Tant qu'aucune coopérative n'est enregistrée, la plateforme refuse de les déposer et dit quoi faire.
 
 Chaque site a ses propres formulaires dans Kobo, même quand deux sites partagent le même compte Kobo. Sur un site de test, leur titre se termine par « (site de test) » ; sur la production, ils portent le titre simple. Un site ne touche jamais aux formulaires de l'autre. Un formulaire qui porte le titre de ce site mais n'a aucune soumission est repris. S'il contient des soumissions que ce site n'a pas déposées, la plateforme ne le remplace pas : elle le signale et ne modifie rien. Le formulaire désigné par un réglage `KOBO_ASSET_UID…` appartient au site : quand une liste change, son contenu est remplacé.
 
-Quand une liste change (coopérative, engagement, article, marché ou message publié), la page « Synchronisation » le signale et l'accueil des équipes de suivi le rappelle. Le bouton « Mettre à jour les formulaires dans Kobo » redépose alors les formulaires concernés, les remet en service, puis relit dans Kobo que la nouvelle version est bien celle en service. Dans KoboCollect, les agents téléchargent ensuite la nouvelle version du formulaire. Avec Ona ou MoDa, les formulaires se remplacent encore à la main, avec les fichiers de `python manage.py export_xlsform`.
+Quand une liste change (coopérative, engagement, article, marché ou message publié), la page « Liaison Kobo » le signale et l'accueil des équipes de suivi le rappelle. Le bouton « Mettre à jour les formulaires dans Kobo » redépose alors les formulaires concernés, les remet en service, puis relit dans Kobo que la nouvelle version est bien celle en service. Dans KoboCollect, les agents téléchargent ensuite la nouvelle version du formulaire. Avec Ona ou MoDa, les formulaires se remplacent encore à la main, avec les fichiers de `python manage.py export_xlsform`.
 
 Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vrai compte Kobo gratuit : quatre formulaires créés et déployés, puis, pour chacun, une soumission d'essai envoyée, relue, envoyée en double sans doublon, validée et supprimée (avec sa photo pour le suivi d'un engagement). Le même jour, de 15 h 37 à 15 h 43, quatre passages ont prouvé la mise à jour des formulaires sur ce vrai compte : formulaires du site de test créés sans toucher aux autres, simple lecture quand rien n'a changé, seul le formulaire dont une liste a changé remplacé puis remis en service, listes du site reprises par des formulaires réglés à la main. L'essai complet a réussi après chaque passage. Les trois commandes du site en ligne n'ont pas encore tourné sur un vrai compte.
 
@@ -175,7 +181,7 @@ Les trois étapes sur l'ordinateur ont tourné le 20 décembre 2026 contre un vr
 - **Un compte qui reste actif** : PythonAnywhere peut effacer définitivement le contenu d'un compte resté six mois sans activité (conditions d'utilisation, article 5.16). Le clic mensuel l'évite ; gardez tout de même vos sauvegardes hors du site.
 - **L'ordinateur peut rester éteint** : les sites tournent chez PythonAnywhere. L'ordinateur ne sert qu'à préparer et envoyer les mises à jour.
 - **Pas de liaison avec MoDa** : un compte gratuit n'appelle que les sites d'une liste tenue par PythonAnywhere. `kf.kobotoolbox.org`, `eu.kobotoolbox.org` et `api.ona.io` y sont (liste lue le 20 décembre 2026) ; les serveurs de MoDa n'y sont pas. PythonAnywhere accepte les demandes d'ajout pour les API publiques.
-- **Pas de tâche planifiée** : aucune sauvegarde automatique, pas de synchronisation de nuit, pas de courriel du lundi automatique. Tout se lance à la main.
+- **Pas de tâche planifiée** : aucune sauvegarde automatique, pas de synchronisation de nuit, pas de courriel du lundi automatique. La réception en direct remplace la synchronisation : chaque soumission arrive au site dès qu'elle est dans Kobo. Le reste se lance à la main.
 - **Sauvegarde à la main** : après chaque journée de saisie, le super administrateur ouvre son menu, « Sauvegarde », puis « Télécharger une sauvegarde ». L'archive contient la base et les fichiers envoyés, sans les sessions ouvertes. Elle se garde hors du site, en lieu sûr. La même chose depuis la console : `cd ~/convergefood && ~/.virtualenvs/convergefood/bin/python manage.py sauvegarder --dossier ~/sauvegardes`.
 - **Envoi de courriels** : pas essayé sur le compte gratuit. Sans serveur d'envoi, les administrateurs donnent les codes de mot de passe de vive voix, depuis « Membres et accès ».
 - **Un seul site, 512 Mo de disque, un seul processus** : prévu pour une démonstration, pas pour toutes les coopératives.

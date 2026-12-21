@@ -82,7 +82,7 @@ Chaque module se déclare lui-même, dans le fichier `module.py` de son applicat
    - Une soumission illisible est listée avec la correction à faire, sans bloquer les autres.
    - La plateforme ne garde que les champs utiles.
    - `sync_kobo --reconstruire` refait toute la copie locale à partir de Kobo.
-2. **Réception en direct.** Kobo peut prévenir la plateforme à chaque soumission (service REST de Kobo) : `POST /api/kobo/<clé>/`, avec l'en-tête `Authorization: Token <KOBO_WEBHOOK_TOKEN>`.
+2. **Réception en direct.** Kobo prévient la plateforme à chaque soumission (service REST de Kobo) : `POST /api/kobo/<clé>/`, avec l'en-tête `Authorization: Token <KOBO_WEBHOOK_TOKEN>`. `installer_formulaires_kobo --fichier .env` branche ce service dans Kobo pour chaque formulaire qu'il dépose. Une soumission de l'essai de liaison est reconnue et n'est pas gardée.
 3. **Validation.** Le sous-bureau valide, met en attente ou refuse une visite. Le statut est d'abord écrit dans Kobo (`validation_status`, ou une revue dans MoDa), donc Kobo garde la décision. Si Kobo refuse, rien ne change ici et la page dit pourquoi.
 4. **Saisies faites dans la plateforme.** Un mouvement de stock, un relevé de prix ou une séance SBCC part d'abord dans Kobo comme une soumission ordinaire, au format OpenRosa des téléphones. La copie locale suit par le même traitement que la synchronisation : un seul circuit, pas de doublon. Kobo note le compte de service comme auteur ; la plateforme garde le nom de la personne (table `SentEntry`) et le rétablit au retour.
 
@@ -108,12 +108,10 @@ KOBO_MODE=live
 KOBO_API=kobotoolbox
 KOBO_URL=https://kf.kobotoolbox.org
 KOBO_TOKEN=<jeton d'un compte de service>
-KOBO_ASSET_UID=<identifiant du formulaire suivi_engagement>
-KOBO_ASSET_UID_STOCK=<...>
-KOBO_ASSET_UID_PRIX=<...>
-KOBO_ASSET_UID_SBCC=<...>
-KOBO_WEBHOOK_TOKEN=<jeton choisi pour la réception en direct>
+KOBO_WEBHOOK_TOKEN=<clé de réception, créée par installer_formulaires_kobo --fichier .env>
 ```
+
+Avec KoboToolbox, la plateforme retient l'identifiant des formulaires qu'elle dépose (table `DeployedForm`) : les réglages `KOBO_ASSET_UID…` ne servent que pour un formulaire créé à la main.
 
 Pour MoDa : `KOBO_API=ona`, l'adresse de MoDa dans `KOBO_URL`, et le numéro de chaque formulaire à la place de son identifiant. Le détail des réglages, le test de connexion et ce qui reste à confirmer sur un vrai serveur sont dans `docs/DEPLOIEMENT.md` (« Relier Kobo ou MoDa »).
 

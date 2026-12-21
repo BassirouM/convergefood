@@ -45,7 +45,14 @@ class KoboForm:
 
     @property
     def live_uid(self) -> str:
-        return getattr(settings, self.live_setting, "") or ""
+        """L'identifiant du formulaire dans le vrai Kobo : celui du réglage, sinon celui du formulaire que ce site y a
+        déposé. La plateforme le retient elle-même : rien à recopier dans .env."""
+        configured = getattr(settings, self.live_setting, "") or ""
+        if configured:
+            return configured
+        from kobo.models import DeployedForm  # le registre est lu avant que les modèles soient prêts
+
+        return DeployedForm.objects.filter(form=self.key).values_list("uid", flat=True).first() or ""
 
     @property
     def asset_uid(self) -> str:

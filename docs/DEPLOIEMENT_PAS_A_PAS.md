@@ -165,10 +165,9 @@ C'est validé quand chaque personne s'est connectée une fois et voit son propre
 Qui : l'informatique et le suivi, avec le développeur. Durée : une demi-journée.
 
 1. Choisir le serveur : KoboToolbox, avec le compte du programme (plan Community gratuit), ou MoDa du PAM. Le compte de service et son jeton sont créés par le titulaire du compte.
-2. Créer les quatre formulaires à partir des fichiers XLSForm fournis : voir « Créer les quatre formulaires » dans `DEPLOIEMENT.md`.
-3. Écrire dans `deploy/.env` : `KOBO_MODE=live`, `KOBO_API`, `KOBO_URL`, `KOBO_TOKEN`, les quatre `KOBO_ASSET_UID…` et `KOBO_WEBHOOK_TOKEN`. Puis relancer : `sudo docker compose -f deploy/compose.yml up -d`.
-4. Essayer la liaison : `sudo docker compose -f deploy/compose.yml exec app python manage.py tester_kobo`, puis l'essai complet `essayer_kobo` sur les formulaires encore vides.
-5. Dans Kobo, ajouter un service REST par formulaire vers `https://<adresse du site>/api/kobo/<clé>/` : voir `DEPLOIEMENT.md`.
+2. Écrire dans `deploy/.env` : `KOBO_MODE=live`, `KOBO_API`, `KOBO_URL` et `KOBO_TOKEN`.
+3. Avec KoboToolbox : `installer_formulaires_kobo --fichier .env` dépose les formulaires, retient leurs identifiants et branche la réception en direct (un service REST par formulaire, avec une clé de réception créée sans être affichée). Avec MoDa : déposer les fichiers XLSForm à la main et donner leurs numéros dans `.env`. Voir « Créer les quatre formulaires » dans `DEPLOIEMENT.md`. Puis relancer : `sudo docker compose -f deploy/compose.yml up -d`.
+4. Essayer la liaison : `sudo docker compose -f deploy/compose.yml exec app python manage.py tester_kobo`, puis l'essai complet `essayer_kobo` sur les formulaires encore vides. Il vérifie aussi la réception en direct.
 
 C'est validé quand :
 
