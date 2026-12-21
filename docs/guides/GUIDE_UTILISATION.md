@@ -2,7 +2,7 @@
 
 Agir ensemble, nourrir durablement. Pas à pas, pour chaque profil, sur ordinateur et sur téléphone.
 
-Sommaire : 1. Avant de commencer ; 2. Se connecter ; 3. Installer l'application sur le téléphone ; 4. La coordination (super administrateur et sous-bureau) ; 5. Les agences et le MINADER ; 6. Les agents de terrain ; 7. Les coopératives (sur le téléphone) ; 8. En cas de problème.
+Sommaire : 1. Avant de commencer ; 2. Se connecter ; 3. Installer l'application sur le téléphone ; 4. La coordination (super administrateur et sous-bureau) ; 5. Les agences et le MINADER ; 6. Les agents de terrain ; 7. Les coopératives (sur le téléphone) ; 8. En cas de problème ; 9. Le site de test et le site de production ; 10. Lexique.
 
 ## 1. Avant de commencer
 
@@ -28,6 +28,17 @@ Chaque compte a un profil. Le profil décide de ce que la personne voit et de ce
 | Agent de terrain du partenaire (consultation) | Consulter les coopératives de son partenaire (plans, fiches, profil et diagnostic, documents, alertes) et le tableau de bord. Aucune saisie : la coopérative met à jour, la coordination confirme. |
 | Administrateur de la coopérative | Le point focal de la coopérative, un seul par coopérative : voir le tableau de bord, son plan, ses visites, ses alertes, les prix et les conseils ; seul à mettre à jour les informations de la coopérative (fiche, confirmée par la coordination ; stocks, documents) ; lit son profil de maturité et son diagnostic ; à ajouter des membres, à leur donner l'accès et à leur donner un code (premier accès, mot de passe oublié) ; lit le journal des accès de sa coopérative. |
 | Membre de la coopérative (lecture seule) | Voir sa coopérative en lecture seule (plan, visites, stocks, prix, conseils, documents, profil et diagnostic), une fois l'accès donné, ou le compte ajouté, par l'administrateur de la coopérative ou le super administrateur. |
+
+### Votre parcours, selon votre profil
+
+Le chemin de la première semaine. Les chiffres entre parenthèses renvoient aux chapitres de ce guide.
+
+- Coordination : premier accès avec le code (2) ; importer les plans et les fiches du diagnostic (4) ; créer les comptes et l'administrateur de chaque coopérative (4) ; chaque jour, « À traiter » (4) ; chaque semaine, une sauvegarde (4).
+- Agence, MINADER ou autre institution : se connecter avec son adresse de courriel (2) ; le tableau de bord et ses filtres (5) ; le profil des coopératives (5) ; les ressources du projet (5) ; le courriel du lundi (5).
+- Administrateur d'agence : en plus, proposer des messages, des conseils et des ressources, publiés après validation de la coordination (5).
+- Agent de terrain : se connecter (2) ; installer l'application (3) ; consulter ses coopératives (6).
+- Administrateur de la coopérative : premier accès avec le code (2) ; installer l'application (3) ; vérifier la fiche et lire le profil (7) ; déclarer l'avancement avec une photo (7) ; tenir le stock (7) ; donner l'accès aux membres (7).
+- Membre de la coopérative : demander l'accès (2) ; installer l'application (3) ; lire sa coopérative (7).
 
 ## 2. Se connecter
 
@@ -109,6 +120,13 @@ Les pages déjà ouvertes avec du réseau restent lisibles sans réseau. Une sai
 ### Les mises à jour
 
 Il n'y a rien à faire : quand le site change, le téléphone prend la nouvelle version tout seul, dès qu'il retrouve le réseau. Pas besoin de réinstaller l'application.
+
+### Bien travailler en 3G
+
+- Ouvrez les pages dont vous aurez besoin quand le réseau est bon : elles restent lisibles ensuite, sans réseau.
+- Une saisie faite sans réseau part toute seule au retour du réseau : ne la refaites pas, elle arriverait deux fois.
+- Ouvrez l'application depuis son icône plutôt que depuis le navigateur : elle s'ouvre plus vite.
+- Gardez le téléphone à jour et assez de place libre pour les photos des preuves.
 
 ## 4. La coordination (super administrateur et sous-bureau)
 
@@ -301,9 +319,12 @@ Retards, échéances proches, coopératives sans visite, stocks bas, fortes vari
 ### Comptes et accès
 
 1. Ouvrez « Comptes et accès » (super administrateur).
-2. Touchez « Créer un compte » : le profil, l'identifiant (numéro de téléphone ou adresse de courriel).
-3. La page suivante montre un code de premier accès : donnez-le à la personne.
-4. Un compte se désactive et se réactive ; rien n'est effacé.
+2. Touchez « Créer un compte » : choisissez le profil, puis l'identifiant : le numéro de téléphone pour une coopérative, l'adresse de courriel pour une agence ou une institution.
+3. Pour une coopérative, choisissez le profil « Administrateur de la coopérative » et la coopérative : une seule personne par coopérative met à jour ses informations.
+4. La page suivante montre un code de premier accès : donnez-le à la personne, de vive voix ou par SMS. Il ne sert qu'une fois.
+5. Mot de passe oublié : sur la ligne du compte, touchez « Donner un code ».
+6. Une personne quitte le projet : touchez « Désactiver ». Rien n'est effacé ; « Réactiver » lui rend l'accès.
+7. « Journal des accès » dit qui a créé, désactivé ou réactivé un compte, donné ou retiré un accès, donné un code, et quand.
 
 ![Les comptes et leurs accès.](images/acces-ordinateur.png)
 
@@ -315,7 +336,15 @@ Retards, échéances proches, coopératives sans visite, stocks bas, fortes vari
 
 ### La liaison avec Kobo
 
-Dans le menu, « Liaison Kobo » montre les formulaires Kobo, les soumissions lues et le journal des échanges. Touchez « Synchroniser maintenant » pour lire les dernières soumissions. Sur le site de test, « Formulaire Kobo » remplace le téléphone de l'agent, pour s'exercer ; il n'existe pas sur le site de production.
+Kobo garde chaque saisie du terrain. Chacun saisit dans ConvergeFood avec son identifiant et selon ses droits : la plateforme transmet à Kobo, et Kobo renvoie aussitôt chaque nouvelle soumission au site (réception en direct). Personne n'a besoin d'un compte Kobo.
+
+1. Ouvrez « Liaison Kobo » dans le menu : chaque formulaire, ses soumissions et le journal des échanges.
+2. Touchez « Tester la connexion » : chaque formulaire doit être trouvé, avec ses questions.
+3. Un formulaire qui n'a encore rien à proposer attend : le suivi des engagements attend le premier plan d'engagement.
+4. Après un changement de liste (une coopérative, un engagement, un article, un marché, un message publié), touchez « Mettre à jour les formulaires dans Kobo » : les téléphones reçoivent les nouvelles listes.
+5. « Synchroniser maintenant » relit tout Kobo : utile seulement pour rattraper une soumission qui ne serait pas arrivée.
+
+> Sur le site de test, Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le vrai formulaire, pour s'exercer. Il n'existe pas sur le site de production.
 
 ![La liaison avec Kobo.](images/synchronisation-ordinateur.png)
 
@@ -541,3 +570,62 @@ Les situations les plus courantes.
 - Un chiffre de ma fiche est faux : mettez la fiche à jour ; la coordination confirme. Si c'est urgent, appelez la coordination.
 - Une page affiche « Accès refusé » : votre profil ne donne pas cette page. Demandez à la coordination.
 - Pour une plainte ou une suggestion : le numéro vert du PAM, le 8099, gratuit.
+- Une visite saisie dans Kobo n'apparaît pas : la coordination touche « Synchroniser maintenant » dans « Liaison Kobo ».
+- Le site de test et le site de production ne montrent pas les mêmes écrans : comparez leur version (chapitre 9) et prévenez la coordination.
+
+## 9. Le site de test et le site de production
+
+Deux sites, le même code : ce qu'on apprend sur le site de test se fait de la même façon sur le site de production.
+
+### Le site de test
+
+- Pour les formations et les essais.
+- Des données de simulation : les coopératives, les comptes et les chiffres sont inventés.
+- Un bandeau « Site de test » en haut de chaque page.
+- Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le vrai formulaire.
+- La date est fixée au lundi 19 avril 2027, pour que les exemples gardent leur sens.
+- La coordination peut remettre les données à zéro avant une formation : « Réinitialiser les données ».
+
+### Le site de production
+
+- Pour le vrai suivi : les vraies coopératives, leurs plans et leurs chiffres.
+- Des comptes personnels, ouverts avec un code de premier accès.
+- Le vrai Kobo, avec la réception en direct.
+- La date du jour.
+
+### Ce qui est identique
+
+Les pages, les menus, les boutons, les droits de chaque profil et les règles de calcul. Les deux sites tournent avec le même code et sont mis à jour ensemble, le même jour.
+
+### Vérifier que les deux sites ont la même version
+
+1. Sur chaque site, ouvrez « À propos et code source » : depuis le menu du compte, ou en bas de la page de connexion.
+2. Lisez la ligne « Version… code du… », avec le jour et le début de l'identifiant du code.
+3. Les deux sites doivent montrer le même code. Sinon, prévenez la coordination : la mise à jour d'un des deux sites n'est pas faite.
+
+### Passer du site de test au site de production
+
+- Les gestes sont les mêmes ; seules les données changent.
+- Sur le site de production, l'identifiant d'une coopérative est le numéro de téléphone de son administrateur.
+- Le premier accès se fait avec un code donné par la coordination ou par l'administrateur de la coopérative.
+- Ne saisissez jamais de vraies informations sur le site de test : il est remis à zéro.
+
+## 10. Lexique
+
+Les mots du programme, tels que le site les emploie.
+
+### Les mots
+
+- Plan d'engagement : les engagements qu'une coopérative choisit de tenir, avec leurs échéances.
+- Engagement : une action du plan. Son état : réalisé, en cours, en retard ou pas commencé.
+- Déclaration d'avancement : la coopérative dit où en est un engagement, avec une photo comme preuve.
+- Visite : le passage d'un agent sur le terrain, saisi dans Kobo, puis validé par la coordination.
+- Fiche de la coopérative : son identification, ses membres et ses capacités ; la coopérative la met à jour, la coordination confirme.
+- Profil de maturité : dix domaines notés sur 100, avec un indice global.
+- Situation de référence : le profil relevé par le diagnostic ; chaque évaluation de suivi s'affiche à côté.
+- Pistes du diagnostic : les besoins et la programmation proposée, pour aider la coopérative à élaborer son plan.
+- Fiche de stock : les entrées, les sorties et le solde d'un article du magasin.
+- Relevé de prix : les prix de la semaine sur un marché.
+- SBCC : la communication pour le changement de comportement, en nutrition : séances, messages clés.
+- Code de premier accès : un code à usage unique pour choisir son mot de passe.
+- Réception en direct : Kobo envoie chaque nouvelle soumission au site dès qu'elle arrive.

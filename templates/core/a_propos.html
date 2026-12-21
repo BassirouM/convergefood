@@ -1,4 +1,4 @@
-{% extends "layout.html" %}{% load ui %}
+{% extends "layout.html" %}{% load ui fr %}
 {% block title %}À propos et code source{% endblock %}
 {% block layout %}
 <main id="contenu" class="page">
@@ -6,7 +6,7 @@
   <div class="page-head">
     <div>
       <h1>À propos et code source</h1>
-      <p class="sub">ConvergeFood suit les coopératives appuyées par le programme dans l'Extrême-Nord, l'Adamaoua et l'Est. Version {{ version }}.</p>
+      <p class="sub">ConvergeFood suit les coopératives appuyées par le programme dans l'Extrême-Nord, l'Adamaoua et l'Est. Version {{ version }}{% if code_commit %}, code {% if code_day %}du {{ code_day|date_fr }} {% endif %}({{ code_commit }}){% endif %}.</p>
     </div>
   </div>
 

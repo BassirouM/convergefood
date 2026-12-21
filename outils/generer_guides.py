@@ -87,6 +87,21 @@ START = Chapter("1. Avant de commencer", "ConvergeFood suit les plans d'engageme
     Task("Qui fait quoi", intro="Chaque compte a un profil. Le profil décide de ce que la personne voit et de ce "
          "qu'elle peut changer. La coopérative met à jour ses informations ; la coordination confirme, valide et "
          "corrige une erreur ; les agences et le MINADER consultent ; les agents de terrain consultent."),
+    Task("Votre parcours, selon votre profil", numbered=False, intro="Le chemin de la première semaine. Les "
+         "chiffres entre parenthèses renvoient aux chapitres de ce guide.", steps=(
+        "Coordination : premier accès avec le code (2) ; importer les plans et les fiches du diagnostic (4) ; créer "
+        "les comptes et l'administrateur de chaque coopérative (4) ; chaque jour, « À traiter » (4) ; chaque "
+        "semaine, une sauvegarde (4).",
+        "Agence, MINADER ou autre institution : se connecter avec son adresse de courriel (2) ; le tableau de bord et "
+        "ses filtres (5) ; le profil des coopératives (5) ; les ressources du projet (5) ; le courriel du lundi (5).",
+        "Administrateur d'agence : en plus, proposer des messages, des conseils et des ressources, publiés après "
+        "validation de la coordination (5).",
+        "Agent de terrain : se connecter (2) ; installer l'application (3) ; consulter ses coopératives (6).",
+        "Administrateur de la coopérative : premier accès avec le code (2) ; installer l'application (3) ; vérifier "
+        "la fiche et lire le profil (7) ; déclarer l'avancement avec une photo (7) ; tenir le stock (7) ; donner "
+        "l'accès aux membres (7).",
+        "Membre de la coopérative : demander l'accès (2) ; installer l'application (3) ; lire sa coopérative (7).",
+    )),
 ))
 
 SIGN_IN = Chapter("2. Se connecter", "La même page sert sur ordinateur et sur téléphone.", (
@@ -141,6 +156,14 @@ INSTALL = Chapter("3. Installer l'application sur le téléphone", "L'applicatio
         Figure("envoi-garde-telephone", "Une saisie gardée sur le téléphone, envoyée au retour du réseau."))),
     Task("Les mises à jour", intro="Il n'y a rien à faire : quand le site change, le téléphone prend la nouvelle "
          "version tout seul, dès qu'il retrouve le réseau. Pas besoin de réinstaller l'application."),
+    Task("Bien travailler en 3G", numbered=False, steps=(
+        "Ouvrez les pages dont vous aurez besoin quand le réseau est bon : elles restent lisibles ensuite, sans "
+        "réseau.",
+        "Une saisie faite sans réseau part toute seule au retour du réseau : ne la refaites pas, elle arriverait "
+        "deux fois.",
+        "Ouvrez l'application depuis son icône plutôt que depuis le navigateur : elle s'ouvre plus vite.",
+        "Gardez le téléphone à jour et assez de place libre pour les photos des preuves.",
+    )),
 ))
 
 COORDINATION = Chapter("4. La coordination (super administrateur et sous-bureau)", "La coordination suit toutes "
@@ -249,15 +272,31 @@ COORDINATION = Chapter("4. La coordination (super administrateur et sous-bureau)
     ), figures=(Figure("ressources-coordination-ordinateur", "Les ressources du projet, côté coordination."),)),
     Task("Comptes et accès", steps=(
         "Ouvrez « Comptes et accès » (super administrateur).",
-        "Touchez « Créer un compte » : le profil, l'identifiant (numéro de téléphone ou adresse de courriel).",
-        "La page suivante montre un code de premier accès : donnez-le à la personne.",
-        "Un compte se désactive et se réactive ; rien n'est effacé.",
+        "Touchez « Créer un compte » : choisissez le profil, puis l'identifiant : le numéro de téléphone pour une "
+        "coopérative, l'adresse de courriel pour une agence ou une institution.",
+        "Pour une coopérative, choisissez le profil « Administrateur de la coopérative » et la coopérative : une "
+        "seule personne par coopérative met à jour ses informations.",
+        "La page suivante montre un code de premier accès : donnez-le à la personne, de vive voix ou par SMS. Il ne "
+        "sert qu'une fois.",
+        "Mot de passe oublié : sur la ligne du compte, touchez « Donner un code ».",
+        "Une personne quitte le projet : touchez « Désactiver ». Rien n'est effacé ; « Réactiver » lui rend l'accès.",
+        "« Journal des accès » dit qui a créé, désactivé ou réactivé un compte, donné ou retiré un accès, donné un "
+        "code, et quand.",
     ), figures=(Figure("acces-ordinateur", "Les comptes et leurs accès."),
                 Figure("compte-ajouter-admin-ordinateur", "La création d'un compte."))),
-    Task("La liaison avec Kobo", intro="Dans le menu, « Liaison Kobo » montre les formulaires Kobo, les soumissions "
-         "lues et le journal des échanges. Touchez « Synchroniser maintenant » pour lire les dernières soumissions. "
-         "Sur le site de test, « Formulaire Kobo » remplace le téléphone de l'agent, pour s'exercer ; il n'existe pas "
-         "sur le site de production.",
+    Task("La liaison avec Kobo", intro="Kobo garde chaque saisie du terrain. Chacun saisit dans ConvergeFood avec "
+         "son identifiant et selon ses droits : la plateforme transmet à Kobo, et Kobo renvoie aussitôt chaque "
+         "nouvelle soumission au site (réception en direct). Personne n'a besoin d'un compte Kobo.", steps=(
+        "Ouvrez « Liaison Kobo » dans le menu : chaque formulaire, ses soumissions et le journal des échanges.",
+        "Touchez « Tester la connexion » : chaque formulaire doit être trouvé, avec ses questions.",
+        "Un formulaire qui n'a encore rien à proposer attend : le suivi des engagements attend le premier plan "
+        "d'engagement.",
+        "Après un changement de liste (une coopérative, un engagement, un article, un marché, un message publié), "
+        "touchez « Mettre à jour les formulaires dans Kobo » : les téléphones reçoivent les nouvelles listes.",
+        "« Synchroniser maintenant » relit tout Kobo : utile seulement pour rattraper une soumission qui ne serait "
+        "pas arrivée.",
+    ), notes=("Sur le site de test, Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le "
+              "vrai formulaire, pour s'exercer. Il n'existe pas sur le site de production.",),
          figures=(Figure("synchronisation-ordinateur", "La liaison avec Kobo."),)),
     Task("La sauvegarde", intro="Le super administrateur ouvre « Sauvegarde » et touche « Télécharger une "
          "sauvegarde ». Faites-le chaque semaine et gardez le fichier en lieu sûr.",
@@ -376,12 +415,69 @@ HELP = Chapter("8. En cas de problème", "Les situations les plus courantes.", (
         "appelez la coordination.",
         "Une page affiche « Accès refusé » : votre profil ne donne pas cette page. Demandez à la coordination.",
         f"Pour une plainte ou une suggestion : le numéro vert du PAM, le {FEEDBACK_LINE}, gratuit.",
+        "Une visite saisie dans Kobo n'apparaît pas : la coordination touche « Synchroniser maintenant » dans "
+        "« Liaison Kobo ».",
+        "Le site de test et le site de production ne montrent pas les mêmes écrans : comparez leur version (chapitre "
+        "9) et prévenez la coordination.",
+    )),
+))
+
+TWO_SITES = Chapter("9. Le site de test et le site de production", "Deux sites, le même code : ce qu'on apprend sur "
+                    "le site de test se fait de la même façon sur le site de production.", (
+    Task("Le site de test", numbered=False, steps=(
+        "Pour les formations et les essais.",
+        "Des données de simulation : les coopératives, les comptes et les chiffres sont inventés.",
+        "Un bandeau « Site de test » en haut de chaque page.",
+        "Kobo est simulé : le « Formulaire Kobo simulé » pose les mêmes questions que le vrai formulaire.",
+        "La date est fixée au lundi 19 avril 2027, pour que les exemples gardent leur sens.",
+        "La coordination peut remettre les données à zéro avant une formation : « Réinitialiser les données ».",
+    )),
+    Task("Le site de production", numbered=False, steps=(
+        "Pour le vrai suivi : les vraies coopératives, leurs plans et leurs chiffres.",
+        "Des comptes personnels, ouverts avec un code de premier accès.",
+        "Le vrai Kobo, avec la réception en direct.",
+        "La date du jour.",
+    )),
+    Task("Ce qui est identique", intro="Les pages, les menus, les boutons, les droits de chaque profil et les règles "
+         "de calcul. Les deux sites tournent avec le même code et sont mis à jour ensemble, le même jour."),
+    Task("Vérifier que les deux sites ont la même version", steps=(
+        "Sur chaque site, ouvrez « À propos et code source » : depuis le menu du compte, ou en bas de la page de "
+        "connexion.",
+        "Lisez la ligne « Version… code du… », avec le jour et le début de l'identifiant du code.",
+        "Les deux sites doivent montrer le même code. Sinon, prévenez la coordination : la mise à jour d'un des deux "
+        "sites n'est pas faite.",
+    )),
+    Task("Passer du site de test au site de production", numbered=False, steps=(
+        "Les gestes sont les mêmes ; seules les données changent.",
+        "Sur le site de production, l'identifiant d'une coopérative est le numéro de téléphone de son administrateur.",
+        "Le premier accès se fait avec un code donné par la coordination ou par l'administrateur de la coopérative.",
+        "Ne saisissez jamais de vraies informations sur le site de test : il est remis à zéro.",
+    )),
+))
+
+GLOSSARY = Chapter("10. Lexique", "Les mots du programme, tels que le site les emploie.", (
+    Task("Les mots", numbered=False, steps=(
+        "Plan d'engagement : les engagements qu'une coopérative choisit de tenir, avec leurs échéances.",
+        "Engagement : une action du plan. Son état : réalisé, en cours, en retard ou pas commencé.",
+        "Déclaration d'avancement : la coopérative dit où en est un engagement, avec une photo comme preuve.",
+        "Visite : le passage d'un agent sur le terrain, saisi dans Kobo, puis validé par la coordination.",
+        "Fiche de la coopérative : son identification, ses membres et ses capacités ; la coopérative la met à jour, "
+        "la coordination confirme.",
+        "Profil de maturité : dix domaines notés sur 100, avec un indice global.",
+        "Situation de référence : le profil relevé par le diagnostic ; chaque évaluation de suivi s'affiche à côté.",
+        "Pistes du diagnostic : les besoins et la programmation proposée, pour aider la coopérative à élaborer son "
+        "plan.",
+        "Fiche de stock : les entrées, les sorties et le solde d'un article du magasin.",
+        "Relevé de prix : les prix de la semaine sur un marché.",
+        "SBCC : la communication pour le changement de comportement, en nutrition : séances, messages clés.",
+        "Code de premier accès : un code à usage unique pour choisir son mot de passe.",
+        "Réception en direct : Kobo envoie chaque nouvelle soumission au site dès qu'elle arrive.",
     )),
 ))
 
 USER_GUIDE = Guide("GUIDE_UTILISATION", "Guide d'utilisation ConvergeFood",
                    f"{SLOGAN} Pas à pas, pour chaque profil, sur ordinateur et sur téléphone.",
-                   (START, SIGN_IN, INSTALL, COORDINATION, AGENCIES, AGENTS, COOPERATIVES, HELP))
+                   (START, SIGN_IN, INSTALL, COORDINATION, AGENCIES, AGENTS, COOPERATIVES, HELP, TWO_SITES, GLOSSARY))
 
 # --- Module de formation des coopératives ----------------------------------------------------------------------------
 
@@ -400,12 +496,20 @@ TRAINER = Chapter("Pour le formateur", "Ce module forme l'administrateur de chaq
     Task("Préparer la séance", steps=(
         "La veille, remettez le site de test à zéro : menu du compte, « Réinitialiser les données » (compte de la "
         "coordination).",
+        "Vérifiez que le site de test et le site de production ont la même version : « À propos et code source », "
+        "sur chacun. Les écrans et les gestes de la formation sont alors ceux du site de production.",
         "Préparez un compte de test par coopérative ou par binôme, avec le mot de passe du site de test. Écrivez-les "
         "sur une fiche ; ils ne sont pas dans ce document.",
         "Vérifiez la connexion de la salle et ayez un téléphone de démonstration chargé.",
         "Comptez trois heures, pause et évaluation comprises, pour 10 à 20 participants.",
     )),
     Task("Déroulé", intro="Huit séances courtes. Chacune : montrer, faire faire, retenir."),
+    Task("Rappeler la différence avec la production", numbered=False, steps=(
+        "Le site de test garde des données de simulation ; le site de production a les vraies données.",
+        "Sur le site de production, l'identifiant de la coopérative est le numéro de téléphone de son "
+        "administrateur, et le premier accès se fait avec un code.",
+        "Rien de vrai ne se saisit sur le site de test.",
+    )),
 ))
 
 SESSIONS = Chapter("Les séances", "Chaque séance part d'un écran du téléphone. Le formateur montre, puis chaque "

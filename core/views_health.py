@@ -8,6 +8,8 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from core.source import head_commit
+
 logger = logging.getLogger("convergefood.health")
 OK, DOWN = "ok", "panne"
 
@@ -29,5 +31,5 @@ def _database_answers() -> bool:
 def health(request):
     """Sans compte et sans détail : la réponse ne dit jamais pourquoi la base ne répond pas (c'est dans le journal)."""
     state = OK if _database_answers() else DOWN
-    return JsonResponse({"etat": state, "base": state, "version": settings.APP_VERSION},
+    return JsonResponse({"etat": state, "base": state, "version": settings.APP_VERSION, "code": head_commit()},
                         status=200 if state == OK else 503)

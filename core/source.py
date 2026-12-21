@@ -12,6 +12,7 @@ import io
 import re
 import subprocess
 import zipfile
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -36,6 +37,7 @@ PUBLIC_ENV_FILES = {".env.exemple"}
 LOCAL_SUFFIXES = (".pyc", ".log", ".part", ".exe", ".sqlite3", ".db", ".tmp", ".pem", ".key")
 GIT_LIST = ["git", "ls-files", "-z", "--cached"]
 GIT_HEAD = ["git", "rev-parse", "--verify", "HEAD"]
+GIT_DAY = ["git", "log", "-1", "--format=%cs"]
 GIT_TIMEOUT = 20
 COMMIT = re.compile(r"[0-9a-f]{40,64}")  # ce que git rend pour HEAD ; rien d'autre n'entre dans un nom de fichier
 COMMIT_LENGTH = 12
@@ -85,6 +87,16 @@ def head_commit() -> str:
         return ""
     commit = result.stdout.decode("ascii", "replace").strip()
     return commit[:COMMIT_LENGTH] if COMMIT.fullmatch(commit) else ""
+
+
+@lru_cache(maxsize=1)
+def head_day() -> date | None:
+    """Le jour du commit installé, lu une fois par processus ; None sans git."""
+    try:
+        result = subprocess.run(GIT_DAY, cwd=settings.BASE_DIR, capture_output=True, timeout=GIT_TIMEOUT, check=True)
+        return date.fromisoformat(result.stdout.decode("ascii", "replace").strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
 
 
 def _archive_path(commit: str) -> Path:

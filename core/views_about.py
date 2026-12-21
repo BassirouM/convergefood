@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 
-from core.source import prepared_archive, source_archive
+from core.source import head_commit, head_day, prepared_archive, source_archive
 
 LICENSE_NAME = "MIT"
 NBSP = chr(160)
@@ -36,6 +36,9 @@ COMPONENTS = (
 )
 
 
+SHORT_COMMIT = 7  # comme sur GitHub : le même début d'identifiant se lit sur les deux sites
+
+
 def _size_label(size: int) -> str:
     return f"{size / 1_000_000:.1f}".replace(".", ",") + f"{NBSP}Mo"
 
@@ -49,6 +52,8 @@ def _archive_size() -> str:
 def about(request):
     context = {
         "version": settings.APP_VERSION,
+        "code_commit": head_commit()[:SHORT_COMMIT],
+        "code_day": head_day(),
         "license_name": LICENSE_NAME,
         "archive_size": _archive_size(),
         "components": COMPONENTS,

@@ -13,6 +13,7 @@ from django.db import OperationalError, connection
 from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from core import backup
+from core.source import head_commit
 
 ON_SQLITE = connection.vendor == "sqlite"
 
@@ -22,7 +23,8 @@ class HealthTests(TestCase):
         response = self.client.get("/sante/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"etat": "ok", "base": "ok", "version": settings.APP_VERSION})
+        self.assertEqual(response.json(), {"etat": "ok", "base": "ok", "version": settings.APP_VERSION,
+                                           "code": head_commit()})
         self.assertIn("no-store", response.headers["Cache-Control"])
 
     def test_health_says_503_without_any_detail_when_the_database_does_not_answer(self):
@@ -30,7 +32,8 @@ class HealthTests(TestCase):
             response = self.client.get("/sante/")
 
         self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json(), {"etat": "panne", "base": "panne", "version": settings.APP_VERSION})
+        self.assertEqual(response.json(), {"etat": "panne", "base": "panne", "version": settings.APP_VERSION,
+                                           "code": head_commit()})
         self.assertNotContains(response, "mot-de-passe", status_code=503)
 
     @override_settings(SECURE_SSL_REDIRECT=True)

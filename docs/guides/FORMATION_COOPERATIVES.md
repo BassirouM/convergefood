@@ -21,13 +21,20 @@ Ce module forme l'administrateur de chaque coopérative et ses membres. Il se do
 ### Préparer la séance
 
 1. La veille, remettez le site de test à zéro : menu du compte, « Réinitialiser les données » (compte de la coordination).
-2. Préparez un compte de test par coopérative ou par binôme, avec le mot de passe du site de test. Écrivez-les sur une fiche ; ils ne sont pas dans ce document.
-3. Vérifiez la connexion de la salle et ayez un téléphone de démonstration chargé.
-4. Comptez trois heures, pause et évaluation comprises, pour 10 à 20 participants.
+2. Vérifiez que le site de test et le site de production ont la même version : « À propos et code source », sur chacun. Les écrans et les gestes de la formation sont alors ceux du site de production.
+3. Préparez un compte de test par coopérative ou par binôme, avec le mot de passe du site de test. Écrivez-les sur une fiche ; ils ne sont pas dans ce document.
+4. Vérifiez la connexion de la salle et ayez un téléphone de démonstration chargé.
+5. Comptez trois heures, pause et évaluation comprises, pour 10 à 20 participants.
 
 ### Déroulé
 
 Huit séances courtes. Chacune : montrer, faire faire, retenir.
+
+### Rappeler la différence avec la production
+
+- Le site de test garde des données de simulation ; le site de production a les vraies données.
+- Sur le site de production, l'identifiant de la coopérative est le numéro de téléphone de son administrateur, et le premier accès se fait avec un code.
+- Rien de vrai ne se saisit sur le site de test.
 
 ## Les séances
 
