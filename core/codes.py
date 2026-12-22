@@ -18,10 +18,12 @@ from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.db import transaction
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext
 
 from core import audit, identifiers, throttle
+from core.language import account_language
 from core.models import AuditEntry, OneTimeCode
 
 logger = logging.getLogger(__name__)
@@ -36,7 +38,6 @@ MAILS_PER_ACCOUNT = 3  # courriels de code pour un même compte, par heure
 WINDOW_SECONDS = 3600
 DEVICE_SCOPE, MAIL_DEVICE_SCOPE, MAIL_ACCOUNT_SCOPE = "code", "code-courriel", "code-courriel-compte"
 SALT = "convergefood.code"
-NBSP = "\u00a0"
 
 
 def _digest(user, code: str) -> str:
@@ -95,15 +96,15 @@ def set_password(user, password: str) -> None:
 
 def _mail_body(user, code: str) -> str:
     page = f"{settings.SITE_URL}{reverse('core:use_code')}"
-    return (
+    return gettext(
         "Bonjour,\n\n"
-        f"Voici votre code ConvergeFood{NBSP}: {spaced(code)}\n"
-        f"Votre identifiant{NBSP}: {user.get_username()}\n\n"
+        "Voici votre code ConvergeFood\u00a0: %(code)s\n"
+        "Votre identifiant\u00a0: %(username)s\n\n"
         "Ce code sert une seule fois, pendant une heure, pour choisir un nouveau mot de passe.\n"
-        f"Ouvrez {page}, tapez votre identifiant, ce code, puis votre nouveau mot de passe.\n\n"
-        f"Vous n'avez rien demandé{NBSP}? Ne faites rien{NBSP}: votre mot de passe reste le même.\n\n"
+        "Ouvrez %(page)s, tapez votre identifiant, ce code, puis votre nouveau mot de passe.\n\n"
+        "Vous n'avez rien demandé\u00a0? Ne faites rien\u00a0: votre mot de passe reste le même.\n\n"
         "Suivi des plans d'engagement ConvergeFood\n"
-    )
+    ) % {"code": spaced(code), "username": user.get_username(), "page": page}
 
 
 def request_by_mail(username: str) -> None:
@@ -117,7 +118,9 @@ def request_by_mail(username: str) -> None:
     throttle.hit(MAIL_ACCOUNT_SCOPE, str(account.pk), WINDOW_SECONDS)
     code = issue(account, validity=MAILED_VALIDITY)
     try:
-        send_mail("Votre code pour ConvergeFood", _mail_body(account, code), None, [account.email])
+        with translation.override(account_language(account) or "fr"):  # la langue du compte, pas celle de la page
+            subject, body = gettext("Votre code pour ConvergeFood"), _mail_body(account, code)
+        send_mail(subject, body, None, [account.email])
     except (smtplib.SMTPException, OSError):
         # Serveur de courriel injoignable ou qui refuse : le journal le garde, le code envoyé nulle part est retiré.
         logger.exception("Courriel du code non envoyé (compte %s)", account.pk)

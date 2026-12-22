@@ -8,6 +8,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext
 
 from core import codes, network, throttle
 from core.forms import LOGIN_SCOPE, MailCodeForm, UseCodeForm
@@ -31,7 +32,7 @@ def use_code(request):
             codes.set_password(account, form.cleaned_data["password1"])
             throttle.clear(LOGIN_SCOPE, account.get_username())
             login(request, account, backend="django.contrib.auth.backends.ModelBackend")
-            messages.success(request, "Mot de passe enregistré : la session est ouverte.")
+            messages.success(request, gettext("Mot de passe enregistré : la session est ouverte."))
             return redirect("core:home")
         if form.has_error(NON_FIELD_ERRORS, "wrong_code"):
             throttle.hit(codes.DEVICE_SCOPE, device, codes.WINDOW_SECONDS)

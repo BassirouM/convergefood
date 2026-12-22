@@ -1,20 +1,21 @@
-{% extends "layout.html" %}{% load ui %}
-{% block title %}Demander un accès{% endblock %}
+{% extends "layout.html" %}{% load ui i18n %}
+{% block title %}{% translate "Demander un accès" %}{% endblock %}
 {% block layout %}
 <main id="contenu" class="auth">
+  {% include "core/_langue.html" with top=1 %}
   <div class="auth-card">
     <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
-    <h1 class="auth-title">Demander un accès</h1>
-    <p class="auth-lead">Votre demande part à l'administrateur de votre coopérative. Dès qu'il l'accepte, vous voyez les informations de la coopérative, en lecture seule.</p>
+    <h1 class="auth-title">{% translate "Demander un accès" %}</h1>
+    <p class="auth-lead">{% translate "Votre demande part à l'administrateur de votre coopérative. Dès qu'il l'accepte, vous voyez les informations de la coopérative, en lecture seule." %}</p>
     {% if limited %}
-    <div class="msg error" role="alert">{% icon "attention" %}<div>Trop de demandes envoyées depuis cet appareil. Réessayez dans une heure.</div></div>
+    <div class="msg error" role="alert">{% icon "attention" %}<div>{% translate "Trop de demandes envoyées depuis cet appareil. Réessayez dans une heure." %}</div></div>
     {% endif %}
     <form method="post" action="{% url 'core:request_access' %}" novalidate>
       {% csrf_token %}
       {% include "core/_champs.html" %}
-      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer la demande</button>
+      <button class="btn" type="submit">{% icon "envoyer" %}{% translate "Envoyer la demande" %}</button>
     </form>
-    <p class="auth-alt">Vous avez déjà un compte&nbsp;? <a href="{% url 'core:login' %}">Se connecter</a></p>
+    {% url 'core:login' as login_url %}<p class="auth-alt">{% blocktranslate %}Vous avez déjà un compte&nbsp;? <a href="{{ login_url }}">Se connecter</a>{% endblocktranslate %}</p>
   </div>
 </main>
 {% endblock %}

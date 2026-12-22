@@ -7,6 +7,7 @@ chaque prix garde le `_id` Kobo de la soumission qui l'a donné.
 from __future__ import annotations
 
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 from core.text_db import Plain
 from plans.models import Market
@@ -19,9 +20,9 @@ SECTOR_PRODUCTS = {
 
 
 class PriceProduct(models.Model):
-    code = models.CharField("code", max_length=30, unique=True)
-    label = models.CharField("libellé", max_length=80)
-    unit = models.CharField("unité", max_length=30)  # « FCFA/kg »
+    code = models.CharField(gettext_lazy("code"), max_length=30, unique=True)
+    label = models.CharField(gettext_lazy("libellé"), max_length=80)
+    unit = models.CharField(gettext_lazy("unité"), max_length=30)  # « FCFA/kg »
     position = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
 
     class Meta:
@@ -35,13 +36,13 @@ class PriceProduct(models.Model):
 
 class PriceRecord(models.Model):
     week = models.DateField("semaine (lundi)")
-    market = models.ForeignKey(Market, verbose_name="marché", on_delete=models.PROTECT, related_name="price_records")
-    product = models.ForeignKey(PriceProduct, verbose_name="produit", on_delete=models.PROTECT, related_name="records")
+    market = models.ForeignKey(Market, verbose_name=gettext_lazy("marché"), on_delete=models.PROTECT, related_name="price_records")
+    product = models.ForeignKey(PriceProduct, verbose_name=gettext_lazy("produit"), on_delete=models.PROTECT, related_name="records")
     price = models.PositiveIntegerField("prix (FCFA)")
-    source = models.CharField("source", max_length=120, blank=True)
-    kobo_id = models.BigIntegerField("soumission Kobo", null=True, blank=True)
-    submitted_by = models.CharField("saisi par (compte Kobo)", max_length=60, blank=True)
-    entered_at = models.DateTimeField("reçu le", null=True, blank=True)
+    source = models.CharField(gettext_lazy("source"), max_length=120, blank=True)
+    kobo_id = models.BigIntegerField(gettext_lazy("soumission Kobo"), null=True, blank=True)
+    submitted_by = models.CharField(gettext_lazy("saisi par (compte Kobo)"), max_length=60, blank=True)
+    entered_at = models.DateTimeField(gettext_lazy("reçu le"), null=True, blank=True)
 
     class Meta:
         ordering = ["week", "market__position", "product__position"]

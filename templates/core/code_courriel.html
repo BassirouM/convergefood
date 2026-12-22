@@ -1,26 +1,27 @@
-{% extends "layout.html" %}{% load ui %}
-{% block title %}Recevoir un code par courriel{% endblock %}
+{% extends "layout.html" %}{% load ui i18n %}
+{% block title %}{% translate "Recevoir un code par courriel" %}{% endblock %}
 {% block layout %}
 <main id="contenu" class="auth">
+  {% include "core/_langue.html" with top=1 %}
   <div class="auth-card">
     <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
-    <h1 class="auth-title">Recevoir un code par courriel</h1>
-    <p class="auth-lead">Pour un compte qui a une adresse électronique. Le code reste valable une heure&nbsp;; il sert à choisir un nouveau mot de passe.</p>
+    <h1 class="auth-title">{% translate "Recevoir un code par courriel" %}</h1>
+    <p class="auth-lead">{% translate "Pour un compte qui a une adresse électronique. Le code reste valable une heure&nbsp;; il sert à choisir un nouveau mot de passe." %}</p>
     {% if limited %}
-    <div class="msg error" role="alert">{% icon "attention" %}<div>Trop de demandes envoyées depuis cet appareil. Réessayez dans une heure.</div></div>
+    <div class="msg error" role="alert">{% icon "attention" %}<div>{% translate "Trop de demandes envoyées depuis cet appareil. Réessayez dans une heure." %}</div></div>
     {% endif %}
     {% if sent %}
-    <div class="msg success" role="status">{% icon "courriel" %}<div>Si ce compte a une adresse électronique, le code vient d'y partir. Regardez aussi dans les courriels indésirables.</div></div>
-    <a class="btn" href="{% url 'core:use_code' %}">{% icon "mot-de-passe" %}J'ai reçu le code</a>
+    <div class="msg success" role="status">{% icon "courriel" %}<div>{% translate "Si ce compte a une adresse électronique, le code vient d'y partir. Regardez aussi dans les courriels indésirables." %}</div></div>
+    <a class="btn" href="{% url 'core:use_code' %}">{% icon "mot-de-passe" %}{% translate "J'ai reçu le code" %}</a>
     {% else %}
     <form method="post" action="{% url 'core:mail_code' %}" novalidate>
       {% csrf_token %}
       {% include "core/_champs.html" %}
-      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer le code</button>
+      <button class="btn" type="submit">{% icon "envoyer" %}{% translate "Envoyer le code" %}</button>
     </form>
     {% endif %}
-    <p class="auth-alt">Pas d'adresse électronique, ou identifiant oublié&nbsp;? Demandez un code à l'administrateur de votre coopérative ou à la coordination du programme.</p>
-    <p class="auth-alt"><a href="{% url 'core:login' %}">Retour à la connexion</a></p>
+    <p class="auth-alt">{% translate "Pas d'adresse électronique, ou identifiant oublié&nbsp;? Demandez un code à l'administrateur de votre coopérative ou à la coordination du programme." %}</p>
+    <p class="auth-alt"><a href="{% url 'core:login' %}">{% translate "Retour à la connexion" %}</a></p>
   </div>
 </main>
 {% endblock %}

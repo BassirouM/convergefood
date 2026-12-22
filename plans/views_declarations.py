@@ -7,6 +7,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from kobo.formats import NBSP
@@ -22,7 +23,7 @@ def _visible_commitment(user, code: str) -> Commitment:
     commitment = (Commitment.objects.select_related("plan__cooperative__partner")
                   .filter(code=str(code).upper()).first())
     if commitment is None or not perms.can_view_cooperative(user, commitment.plan.cooperative):
-        raise Http404("Engagement introuvable.")
+        raise Http404(gettext("Engagement introuvable."))
     return commitment
 
 
@@ -85,7 +86,7 @@ def declaration_list(request):
 def _answer(request, pk: int, action) -> None:
     declaration = declarations.scoped(request.user).filter(pk=pk).first()
     if declaration is None:
-        raise Http404("Déclaration introuvable.")
+        raise Http404(gettext("Déclaration introuvable."))
     if not perms.can_verify_declaration(request.user, declaration.commitment.plan.cooperative):
         raise PermissionDenied
     try:

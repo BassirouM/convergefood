@@ -129,6 +129,16 @@ SIGN_IN = Chapter("2. Se connecter", "La même page sert sur ordinateur et sur t
         "Remplissez le formulaire : votre coopérative, votre numéro de téléphone.",
         "L'administrateur de votre coopérative reçoit la demande et vous donne l'accès.",
     ), figures=(Figure("demander-un-acces-telephone", "La demande d'accès d'un membre."),)),
+    Task("Choisir la langue : français ou anglais", intro="Le site s'affiche en français ou en anglais. Le "
+         "français est la langue de départ.", steps=(
+        "Sur la page de connexion, touchez « English » : la page passe en anglais.",
+        "Une fois connecté, le même choix se trouve dans le menu du compte.",
+        "Touchez « Français » pour revenir au français.",
+    ), figures=(Figure("connexion-anglais-telephone", "La page de connexion en anglais."),),
+         notes=("Le choix suit le compte sur tous ses appareils. Les courriels (code de premier accès, résumé du "
+                "lundi) arrivent dans la langue choisie.",
+                "Les données saisies (noms, commentaires, messages des agences) et les formulaires Kobo restent en "
+                "français.")),
     Task("Le numéro vert", intro=f"Une plainte, une suggestion, une question : appelez le numéro vert du PAM, le "
          f"{FEEDBACK_LINE}. L'appel est gratuit. Le numéro est sur la page de connexion et, pour les coopératives, "
          "dans « Plus »."),
@@ -182,10 +192,10 @@ COORDINATION = Chapter("4. La coordination (super administrateur et sous-bureau)
         "Choisissez les filtres : région, partenaire, filière, coopérative, domaine, mois.",
         "Lisez la part des engagements réalisés, ce qui est à surveiller, puis la ligne de chaque coopérative : une "
         "case par engagement.",
-        "Touchez « Télécharger (Excel) » pour emporter les chiffres.",
+        "Touchez « Télécharger les données (Excel) » pour emporter les chiffres.",
     ), figures=(Figure("tableau-de-bord-ordinateur", "Le tableau de bord."),)),
     Task("Le plan d'une coopérative", steps=(
-        "Ouvrez « Plans d'engagement », puis une coopérative.",
+        "Dans le menu, ouvrez « Coopératives », puis une coopérative.",
         "Chaque case est un engagement : réalisé, en cours, en retard ou pas commencé.",
         "Ouvrez un engagement pour voir ses visites, ses photos et ses déclarations.",
         "Les onglets en haut mènent aux visites, au stock, à la nutrition, à la fiche et au profil de la "
@@ -237,7 +247,7 @@ COORDINATION = Chapter("4. La coordination (super administrateur et sous-bureau)
         "Touchez « Enregistrer la correction ».",
     ), figures=(Figure("diagnostic-corriger-ordinateur", "La correction du diagnostic."),)),
     Task("Importer les plans et les fiches du diagnostic", steps=(
-        "Ouvrez « Import ».",
+        "Dans le menu, ouvrez « Coopératives », puis touchez « Importer des plans ».",
         "Pour les plans : téléchargez le modèle Excel, remplissez-le, puis importez-le.",
         "Pour les fiches du diagnostic : touchez « Importer les fiches du diagnostic » et choisissez le document "
         "Word des fiches.",
@@ -311,9 +321,15 @@ AGENCIES = Chapter("5. Les agences et le MINADER", "Les agences des Nations unie
     Task("L'accueil et le tableau de bord", steps=(
         "Connectez-vous avec votre adresse de courriel.",
         "L'accueil résume chaque module ; le tableau de bord a les mêmes filtres que pour la coordination.",
-        "Touchez « Télécharger (Excel) » pour emporter les chiffres.",
+        "Touchez « Télécharger les données (Excel) » pour emporter les chiffres.",
     ), figures=(Figure("agence-accueil-ordinateur", "L'accueil d'une agence."),
                 Figure("agence-tableau-de-bord-ordinateur", "Le tableau de bord, en lecture."))),
+    Task("Lire le site en anglais", steps=(
+        "Sur la page de connexion, ou dans le menu du compte, touchez « English ».",
+        "Menus, tableaux, graphiques, exports Excel et courriels passent en anglais.",
+        "Le choix suit votre compte sur tous vos appareils ; « Français » revient au français.",
+    ), figures=(Figure("agence-tableau-de-bord-anglais-ordinateur", "Le tableau de bord en anglais."),),
+         notes=("Les données saisies (noms, commentaires, messages) et les formulaires Kobo restent en français.",)),
     Task("Le profil d'une coopérative", steps=(
         "Ouvrez une coopérative, onglet « Profil et diagnostic ».",
         "Lisez la situation de référence, le suivi et les besoins de la coopérative.",
@@ -353,6 +369,11 @@ COOPERATIVES = Chapter("7. Les coopératives (sur le téléphone)", "L'administr
         "« Saisir » : déclarer l'avancement, une entrée ou une sortie de stock, un document.",
         "Plus bas : la fiche de la coopérative, son suivi, ses documents, ses membres.",
     ), figures=(Figure("coop-accueil-telephone", "L'accueil d'une coopérative."),)),
+    Task("Votre coopérative, et elle seule", intro="Le compte d'une coopérative, administrateur ou membre, ne montre "
+         "que cette coopérative : accueil, plan, stocks, prix, alertes, documents et tableau de bord. Les autres "
+         "coopératives n'y apparaissent jamais.", figures=(
+        Figure("coop-tableau-de-bord-telephone", "Le tableau de bord du compte d'une coopérative : sa coopérative "
+               "seulement."),)),
     Task("Mon plan", steps=(
         "Touchez « Mon plan ».",
         "Chaque engagement s'affiche avec son état : réalisé, en cours, en retard, pas commencé.",
@@ -546,7 +567,9 @@ SESSIONS = Chapter("Les séances", "Chaque séance part d'un écran du télépho
         "Ouvrir un engagement : son échéance, ses visites, ses photos.",
     ), figures=(Figure("coop-mon-plan-telephone", "Le plan de la coopérative."),),
          notes=("Exercice : combien d'engagements sont en retard ? Lequel arrive à échéance en premier ?",
-                "À retenir : c'est la coopérative qui choisit ses engagements ; les pistes du diagnostic l'aident.")),
+                "À retenir : c'est la coopérative qui choisit ses engagements ; les pistes du diagnostic l'aident.",
+                "À retenir : le compte de la coopérative ne montre que votre coopérative ; les autres coopératives "
+                "n'y apparaissent pas.")),
     Task("Séance 3 : déclarer l'avancement (20 minutes)", steps=(
         "Ouvrir un engagement en cours, toucher « Déclarer l'avancement ».",
         "Indiquer l'avancement, ajouter une photo comme preuve, envoyer.",

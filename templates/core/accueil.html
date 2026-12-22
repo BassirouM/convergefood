@@ -1,23 +1,23 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Accueil{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Accueil" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Coopératives ConvergeFood</h1>
-    <p class="sub">Extrême-Nord, Adamaoua et Est. Situation au {{ at|date_fr }}.</p>
+    <h1>{% translate "Coopératives ConvergeFood" %}</h1>
+    <p class="sub">{% blocktranslate with date=at|date_fr %}Extrême-Nord, Adamaoua et Est. Situation au {{ date }}.{% endblocktranslate %}</p>
   </div>
-  {% if last_sync %}<p class="home-sync">{% icon "synchroniser" %}Données Kobo reçues le {{ last_sync.started_at|date_fr:"court" }} à {{ last_sync.started_at|heure_fr }}</p>{% endif %}
+  {% if last_sync %}<p class="home-sync">{% icon "synchroniser" %}{% blocktranslate with date=last_sync.started_at|date_fr:"court" time=last_sync.started_at|heure_fr %}Données Kobo reçues le {{ date }} à {{ time }}{% endblocktranslate %}</p>{% endif %}
 </div>
-{% if todo %}{% include "core/_a_faire.html" with todo_title="À traiter" %}{% endif %}
+{% if todo %}{% include "core/_a_faire.html" with todo_title=_("À traiter") %}{% endif %}
 
 <section class="card" aria-labelledby="h-regions">
-  <h2 id="h-regions">Régions du projet</h2>
+  <h2 id="h-regions">{% translate "Régions du projet" %}</h2>
   <div class="table-wrap">
     <table class="table">
       <thead><tr>
-        <th scope="col">Région</th><th scope="col">Sous-bureau</th>
-        <th scope="col" class="num">Coopératives</th><th scope="col" class="num">Plans chargés</th>
-        <th scope="col" class="num">Membres</th><th scope="col" class="num">Part des femmes</th>
+        <th scope="col">{% translate "Région" %}</th><th scope="col">{% translate "Sous-bureau" %}</th>
+        <th scope="col" class="num">{% translate "Coopératives" %}</th><th scope="col" class="num">{% translate "Plans chargés" %}</th>
+        <th scope="col" class="num">{% translate "Membres" %}</th><th scope="col" class="num">{% translate "Part des femmes" %}</th>
       </tr></thead>
       <tbody>
       {% for row in regions %}
@@ -33,12 +33,12 @@
       </tbody>
     </table>
   </div>
-  {% if nothing_loaded %}<p class="note-sm">Aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel.{% if CAN_IMPORT %} <a href="{% url 'plans:import' %}">Importer les plans</a>{% endif %}</p>
-  {% elif waiting_regions %}<p class="note-sm">{{ waiting_regions|join:" et " }}&nbsp;: aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel du sous-bureau.</p>{% endif %}
+  {% if nothing_loaded %}<p class="note-sm">{% translate "Aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel." %}{% if CAN_IMPORT %} <a href="{% url 'plans:import' %}">{% translate "Importer les plans" %}</a>{% endif %}</p>
+  {% elif waiting_regions %}<p class="note-sm">{% blocktranslate with regions=waiting_regions|join:_(" et ") %}{{ regions }}&nbsp;: aucune coopérative chargée pour l'instant. Les données arriveront par Kobo ou par l'import Excel du sous-bureau.{% endblocktranslate %}</p>{% endif %}
 </section>
 
 <section class="home-block" aria-labelledby="h-modules">
-  <h2 id="h-modules" class="section-title">Modules en service</h2>
+  <h2 id="h-modules" class="section-title">{% translate "Modules en service" %}</h2>
   <ul class="mod-list">
   {% for line in module_lines %}
     <li class="mod-row">
@@ -58,10 +58,10 @@
 
 {% if planned %}
 <section class="home-block" aria-labelledby="h-prevus">
-  <h2 id="h-prevus" class="section-title">Modules prévus</h2>
-  <p class="section-lead">Ils s'ajoutent un par un, avec la même recette&nbsp;: un formulaire Kobo, ses pages, ses alertes.</p>
-  <ul class="planned-list">{% for module in planned %}<li><b>{{ module.label }}</b>&nbsp;: {{ module.summary }}</li>{% endfor %}</ul>
-  <p class="section-more"><a href="{% url 'core:modules' %}">Voir le détail des modules</a></p>
+  <h2 id="h-prevus" class="section-title">{% translate "Modules prévus" %}</h2>
+  <p class="section-lead">{% translate "Ils s'ajoutent un par un, avec la même recette&nbsp;: un formulaire Kobo, ses pages, ses alertes." %}</p>
+  <ul class="planned-list">{% for module in planned %}<li>{% blocktranslate with label=module.label summary=module.summary %}<b>{{ label }}</b>&nbsp;: {{ summary }}{% endblocktranslate %}</li>{% endfor %}</ul>
+  <p class="section-more"><a href="{% url 'core:modules' %}">{% translate "Voir le détail des modules" %}</a></p>
 </section>
 {% endif %}
 {% endblock %}

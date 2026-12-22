@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 from django.conf import settings
 
 HEAD_BYTES = 16
@@ -16,14 +17,14 @@ VIDEO_EXTENSIONS = {"mp4": ".mp4", "webm": ".webm"}
 CONTENT_TYPES = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav",
                  ".webm": "video/webm", ".mp4": "video/mp4"}
 AUDIO_REFUSED = {
-    "amr": "Format AMR (dictaphone d'un téléphone)\u00a0: les navigateurs ne le lisent pas. "
-           "Enregistrez le message en MP3 ou en M4A.",
-    "3gp": "Format 3GP\u00a0: les navigateurs ne le lisent pas. Enregistrez le message en MP3 ou en M4A.",
+    "amr": gettext_lazy("Format AMR (dictaphone d'un téléphone)\u00a0: les navigateurs ne le lisent pas. "
+                        "Enregistrez le message en MP3 ou en M4A."),
+    "3gp": gettext_lazy("Format 3GP\u00a0: les navigateurs ne le lisent pas. Enregistrez le message en MP3 ou en M4A."),
 }
 VIDEO_REFUSED = {
-    "mov": "Vidéo d'iPhone (MOV)\u00a0: exportez-la en MP4, le format que lisent tous les téléphones, puis réessayez.",
-    "3gp": "Format 3GP\u00a0: exportez la vidéo en MP4, puis réessayez.",
-    "m4a": "Ce fichier est un son\u00a0: mettez-le dans «\u00a0Message audio\u00a0».",
+    "mov": gettext_lazy("Vidéo d'iPhone (MOV)\u00a0: exportez-la en MP4, le format que lisent tous les téléphones, puis réessayez."),
+    "3gp": gettext_lazy("Format 3GP\u00a0: exportez la vidéo en MP4, puis réessayez."),
+    "m4a": gettext_lazy("Ce fichier est un son\u00a0: mettez-le dans «\u00a0Message audio\u00a0»."),
 }
 
 
@@ -51,9 +52,13 @@ def sniff(head: bytes) -> str:
 
 def size_text(size: int) -> str:
     """« 350 ko », « 1,2 Mo », « 5 Mo »."""
+    from core.templatetags.fr import english
+
     if size < 1024 * 1024:
-        return f"{max(1, math.ceil(size / 1024))}\u00a0ko"
+        return f"{max(1, math.ceil(size / 1024))}\u00a0{'KB' if english() else 'ko'}"
     megabytes = round(size / (1024 * 1024), 1)
+    if english():
+        return f"{megabytes:.1f}".removesuffix(".0") + "\u00a0MB"
     text = f"{megabytes:.1f}".replace(".", ",").removesuffix(",0")
     return f"{text}\u00a0Mo"
 
@@ -67,7 +72,8 @@ def _head(upload) -> bytes:
 
 def _check(upload, limit: int, accepted: dict, refused: dict, unknown: str) -> str:
     if upload.size > limit:
-        raise forms.ValidationError(f"{size_text(limit)} au plus\u00a0: ce fichier fait {size_text(upload.size)}.")
+        raise forms.ValidationError(gettext("%(limit)s au plus\u00a0: ce fichier fait %(size)s.") % {
+            "limit": size_text(limit), "size": size_text(upload.size)})
     found = sniff(_head(upload))
     if found in accepted:
         return accepted[found]
@@ -77,9 +83,9 @@ def _check(upload, limit: int, accepted: dict, refused: dict, unknown: str) -> s
 def audio_extension(upload) -> str:
     """L'extension à donner au son envoyé ; `ValidationError` qui dit quoi faire s'il ne convient pas."""
     return _check(upload, settings.MAX_AUDIO_UPLOAD_BYTES, AUDIO_EXTENSIONS, AUDIO_REFUSED,
-                  "Ce fichier n'est pas un fichier audio lisible\u00a0: choisissez un MP3, un M4A, un OGG ou un WAV.")
+                  gettext("Ce fichier n'est pas un fichier audio lisible\u00a0: choisissez un MP3, un M4A, un OGG ou un WAV."))
 
 
 def video_extension(upload) -> str:
     return _check(upload, settings.MAX_VIDEO_UPLOAD_BYTES, VIDEO_EXTENSIONS, VIDEO_REFUSED,
-                  "Ce fichier n'est pas une vidéo lisible\u00a0: choisissez une vidéo MP4.")
+                  gettext("Ce fichier n'est pas une vidéo lisible\u00a0: choisissez une vidéo MP4."))

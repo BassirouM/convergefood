@@ -1,65 +1,65 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Mises à jour des fiches{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% translate "Mises à jour des fiches" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Mises à jour des fiches</h1>
-    <p class="sub">L'administrateur de chaque coopérative met à jour sa fiche&nbsp;; la coordination la confirme, puis la fiche à jour part aussi dans Kobo.</p>
+    <h1>{% translate "Mises à jour des fiches" %}</h1>
+    <p class="sub">{% translate "L'administrateur de chaque coopérative met à jour sa fiche&nbsp;; la coordination la confirme, puis la fiche à jour part aussi dans Kobo." %}</p>
   </div>
 </div>
 
 <section class="acc-section" aria-labelledby="h-attente">
-  <h2 id="h-attente">À confirmer <span class="count-num">{{ pending|length }}</span></h2>
+  <h2 id="h-attente">{% translate "À confirmer" %} <span class="count-num">{{ pending|length }}</span></h2>
   {% if pending %}
   <ul class="upd-list">
   {% for row in pending %}
     <li class="upd-row">
-      <div class="upd-head"><b>Coopérative {{ row.update.cooperative.name }}</b><span class="acc-meta">{{ row.update.cooperative.commune }}, proposée le {{ row.update.proposed_at|date_fr:"court" }}</span></div>
+      <div class="upd-head"><b>{% blocktranslate with name=row.update.cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}</b><span class="acc-meta">{% blocktranslate with commune=row.update.cooperative.commune date=row.update.proposed_at|date_fr:"court" %}{{ commune }}, proposée le {{ date }}{% endblocktranslate %}</span></div>
       <div class="table-wrap">
         <table class="table compact upd-table">
-          <thead><tr><th scope="col">Information</th><th scope="col">Avant</th><th scope="col">Proposé</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Information" %}</th><th scope="col">{% translate "Avant" %}</th><th scope="col">{% translate "Proposé" %}</th></tr></thead>
           <tbody>{% for line in row.lines %}<tr><th scope="row">{{ line.label }}</th><td>{{ line.old }}</td><td><b>{{ line.new }}</b></td></tr>{% endfor %}</tbody>
         </table>
       </div>
-      {% if row.update.note %}<p class="upd-note">Mot de la coopérative&nbsp;: «&nbsp;{{ row.update.note }}&nbsp;»</p>{% endif %}
+      {% if row.update.note %}<p class="upd-note">{% blocktranslate with note=row.update.note %}Mot de la coopérative&nbsp;: «&nbsp;{{ note }}&nbsp;»{% endblocktranslate %}</p>{% endif %}
       {% if row.can_decide %}
       <div class="upd-actions">
         <form method="post" action="{% url 'registry:confirm' row.update.pk %}">{% csrf_token %}
-          <button class="btn small" type="submit">{% icon "ok" %}Confirmer</button>
+          <button class="btn small" type="submit">{% icon "ok" %}{% translate "Confirmer" %}</button>
         </form>
         <details class="acc-confirm upd-back">
-          <summary class="btn small secondary">Renvoyer à la coopérative</summary>
+          <summary class="btn small secondary">{% translate "Renvoyer à la coopérative" %}</summary>
           <form method="post" action="{% url 'registry:send_back' row.update.pk %}">{% csrf_token %}
-            <label for="remarque-{{ row.update.pk }}">Ce que la coopérative doit corriger</label>
+            <label for="remarque-{{ row.update.pk }}">{% translate "Ce que la coopérative doit corriger" %}</label>
             <textarea id="remarque-{{ row.update.pk }}" name="remarque" rows="2" maxlength="300" required></textarea>
-            <button class="btn small danger" type="submit">Renvoyer</button>
+            <button class="btn small danger" type="submit">{% translate "Renvoyer" %}</button>
           </form>
         </details>
       </div>
       {% else %}
-      <p class="acc-meta">À confirmer par la coordination.</p>
+      <p class="acc-meta">{% translate "À confirmer par la coordination." %}</p>
       {% endif %}
     </li>
   {% endfor %}
   </ul>
   {% else %}
-  <p class="acc-empty">Aucune mise à jour à confirmer.</p>
+  <p class="acc-empty">{% translate "Aucune mise à jour à confirmer." %}</p>
   {% endif %}
 </section>
 
 <section class="acc-section" aria-labelledby="h-historique">
-  <h2 id="h-historique">Réponses données</h2>
+  <h2 id="h-historique">{% translate "Réponses données" %}</h2>
   {% if history %}
   <div class="card table-card">
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th scope="col">Coopérative</th><th scope="col">Changements</th><th scope="col">Réponse</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Coopérative" %}</th><th scope="col">{% translate "Changements" %}</th><th scope="col">{% translate "Réponse" %}</th></tr></thead>
         <tbody>
         {% for row in history %}
           <tr>
-            <th scope="row">{{ row.update.cooperative.name }}<span class="sub">proposée le {{ row.update.proposed_at|date_fr:"court" }}</span></th>
-            <td>{% for line in row.lines %}{{ line.label }}&nbsp;: {{ line.new }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
-            <td>{% if row.update.status == "confirmee" %}Confirmée{% else %}Renvoyée{% endif %} le {{ row.update.decided_at|date_fr:"court" }}{% if row.update.decided_by %} par {{ row.update.decided_by.profile.display_name|default:row.update.decided_by.username }}{% endif %}{% if row.update.remark %}<span class="sub">«&nbsp;{{ row.update.remark }}&nbsp;»</span>{% endif %}</td>
+            <th scope="row">{{ row.update.cooperative.name }}<span class="sub">{% blocktranslate with date=row.update.proposed_at|date_fr:"court" %}proposée le {{ date }}{% endblocktranslate %}</span></th>
+            <td>{% for line in row.lines %}{{ line.label }}{% dp %} {{ line.new }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+            <td>{% if row.update.status == "confirmee" %}{% blocktranslate with date=row.update.decided_at|date_fr:"court" %}Confirmée le {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with date=row.update.decided_at|date_fr:"court" %}Renvoyée le {{ date }}{% endblocktranslate %}{% endif %}{% if row.update.decided_by %}{% blocktranslate with name=row.update.decided_by.profile.display_name|default:row.update.decided_by.username %} par {{ name }}{% endblocktranslate %}{% endif %}{% if row.update.remark %}<span class="sub">{% blocktranslate with remark=row.update.remark %}«&nbsp;{{ remark }}&nbsp;»{% endblocktranslate %}</span>{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>
@@ -67,7 +67,7 @@
     </div>
   </div>
   {% else %}
-  <p class="acc-empty">Aucune réponse pour l'instant.</p>
+  <p class="acc-empty">{% translate "Aucune réponse pour l'instant." %}</p>
   {% endif %}
 </section>
 {% endblock %}

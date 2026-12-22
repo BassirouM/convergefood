@@ -9,6 +9,7 @@ from django import template
 from django.conf import settings
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext
 
 from core import brand, programme
 
@@ -152,6 +153,12 @@ def domain_icon(domain, css=""):
 
 
 @register.filter
+def region(name):
+    """Le nom d'une région dans la langue de la page (« Extrême-Nord », « Far North »)."""
+    return programme.region_name(name)
+
+
+@register.filter
 def get_item(mapping, key):
     """Valeur d'un dictionnaire dans un gabarit : {{ row.counts|get_item:"realise" }}."""
     try:
@@ -190,14 +197,14 @@ def _parcel_svg(states, columns: int, css: str) -> str:
 
 @register.simple_tag
 def brand_slogan():
-    return brand.SLOGAN
+    return gettext(brand.SLOGAN)
 
 
 @register.simple_tag
 def programme_regions():
     """« Extrême-Nord, Adamaoua et Est » : les régions de mise en œuvre, dans l'ordre du programme."""
-    names = list(programme.PROJECT_REGIONS)
-    return f"{', '.join(names[:-1])} et {names[-1]}"
+    names = [programme.region_name(name) for name in programme.PROJECT_REGIONS]
+    return gettext("%(names)s et %(last)s") % {"names": ", ".join(names[:-1]), "last": names[-1]}
 
 
 @register.inclusion_tag("core/_numero_vert.html")

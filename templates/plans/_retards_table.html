@@ -1,15 +1,15 @@
-{% load fr ui %}{% if rows %}
+{% load fr ui i18n %}{% if rows %}
 <div class="table-wrap">
   <table class="table late-table">
-    <thead><tr><th scope="col">Coopérative</th><th scope="col">Commune</th><th scope="col">Engagement</th><th scope="col">Domaine</th><th scope="col">Échéance</th><th scope="col" class="r">Retard</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Coopérative" %}</th><th scope="col">{% translate "Commune" %}</th><th scope="col">{% translate "Engagement" %}</th><th scope="col">{% translate "Domaine" %}</th><th scope="col">{% translate "Échéance" %}</th><th scope="col" class="r">{% translate "Retard" %}</th></tr></thead>
     <tbody>
       {% for row in rows %}
       <tr>
         <td class="late-coop">{% if plan_url_ok and row.cooperative.pk in visible_ids %}<a class="strong" href="{% url 'plans:plan' row.cooperative.code %}">{{ row.cooperative.name }}</a>{% else %}<b>{{ row.cooperative.name }}</b>{% endif %}</td>
-        <td data-label="Commune">{{ row.cooperative.commune }}</td>
+        <td data-label="{% translate "Commune" %}">{{ row.cooperative.commune }}</td>
         <td>{% if detail_url_ok and row.cooperative.pk in visible_ids %}<a class="cell-link" href="{% url 'plans:commitment' row.commitment.code %}">{{ row.commitment.text }}</a>{% else %}{{ row.commitment.text }}{% endif %}</td>
-        <td data-label="Domaine">{{ row.commitment.get_domain_display }}</td>
-        <td class="nowrap" data-label="Échéance">{{ row.commitment.due_date|date_fr:"court" }}</td>
+        <td data-label="{% translate "Domaine" %}">{{ row.commitment.get_domain_display }}</td>
+        <td class="nowrap" data-label="{% translate "Échéance" %}">{{ row.commitment.due_date|date_fr:"court" }}</td>
         <td class="r"><span class="late-days">{{ row.status.days_late|jours }}</span></td>
       </tr>
       {% endfor %}
@@ -17,5 +17,5 @@
   </table>
 </div>
 {% else %}
-<div class="empty"><p>Aucun engagement en retard{% if filters.active %} avec ces filtres{% endif %}.</p></div>
+<div class="empty"><p>{% if filters.active %}{% translate "Aucun engagement en retard avec ces filtres." %}{% else %}{% translate "Aucun engagement en retard." %}{% endif %}</p></div>
 {% endif %}

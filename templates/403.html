@@ -1,10 +1,11 @@
-{% extends "base.html" %}{% load ui %}
-{% block title %}Accès refusé{% endblock %}
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Accès refusé" %}{% endblock %}
 {% block content %}
 <div class="errorpage">
-  <p class="code">Erreur 403</p>
-  <h1>Cette page n'est pas ouverte à votre profil</h1>
-  <p>Votre compte ne donne pas accès à cette page. Si vous pensez que c'est une erreur, demandez au sous-bureau de Maroua.</p>
-  <a class="btn" href="{% url 'core:home' %}">{% icon "retour" %}Retour à l'accueil</a>
+  <p class="code">{% translate "Erreur 403" %}</p>
+  <h1>{% translate "Cette page n'est pas ouverte à votre profil" %}</h1>
+  <p>{% blocktranslate trimmed %}Votre compte ne donne pas accès à cette page. Si vous pensez que c'est une erreur, demandez au
+    sous-bureau de Maroua.{% endblocktranslate %}</p>
+  <a class="btn" href="{% url 'core:home' %}">{% icon "retour" %}{% translate "Retour à l'accueil" %}</a>
 </div>
 {% endblock %}

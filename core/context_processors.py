@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.utils.translation import gettext
 
 from core import brand, dates, pwa
 from core.views_demo import quick_accounts, quick_login_enabled
@@ -11,8 +12,8 @@ def app(request):
     quick = quick_login_enabled()
     context = {
         "DEMO_MODE": settings.DEMO_MODE,
-        "TEST_SITE": brand.TEST_SITE if settings.DEMO_MODE else "",
-        "TEST_SITE_USE": brand.TEST_SITE_USE,
+        "TEST_SITE": gettext(brand.TEST_SITE) if settings.DEMO_MODE else "",
+        "TEST_SITE_USE": gettext(brand.TEST_SITE_USE),
         "APP_SHORT_NAME": brand.app_names(settings.DEMO_MODE)[1],
         "THEME_COLOR": brand.theme_color(settings.DEMO_MODE),
         "ICON_SUFFIX": brand.icon_suffix(settings.DEMO_MODE),

@@ -12,20 +12,25 @@ from urllib.parse import urlencode
 
 from django.db.models import Q
 
+from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
+
 from core import dates
-from core.templatetags.fr import mois_fr
+from core.programme import region_name
+from core.templatetags.fr import english, mois_fr
 from core.text import fold, french_sort_key
 from core.text_db import french_order
 from plans.constants import CATEGORIES, DOMAINS, SECTORS
 
 LABELS = {
-    "region": "Région", "departement": "Département", "commune": "Commune", "filiere": "Filière",
-    "partenaire": "Partenaire", "cooperative": "Coopérative", "domaine": "Domaine", "etat": "État",
-    "mois": "Mois", "q": "Recherche",
+    "region": gettext_lazy("Région"), "departement": gettext_lazy("Département"), "commune": gettext_lazy("Commune"),
+    "filiere": gettext_lazy("Filière"), "partenaire": gettext_lazy("Partenaire"), "cooperative": gettext_lazy("Coopérative"),
+    "domaine": gettext_lazy("Domaine"), "etat": gettext_lazy("État"), "mois": gettext_lazy("Mois"),
+    "q": gettext_lazy("Recherche"),
 }
+_ALL_F, _ALL_M = pgettext_lazy("filtre", "toutes"), pgettext_lazy("filtre", "tous")
 ALL_LABELS = {
-    "region": "toutes", "departement": "tous", "commune": "toutes", "filiere": "toutes", "partenaire": "tous",
-    "cooperative": "toutes", "domaine": "tous", "etat": "tous",
+    "region": _ALL_F, "departement": _ALL_M, "commune": _ALL_F, "filiere": _ALL_F, "partenaire": _ALL_M,
+    "cooperative": _ALL_F, "domaine": _ALL_M, "etat": _ALL_M,
 }
 DASHBOARD_KEYS = ("region", "departement", "commune", "filiere", "partenaire", "cooperative", "domaine", "mois")
 LIST_KEYS = ("region", "departement", "commune", "filiere", "partenaire", "cooperative", "domaine", "q")
@@ -104,7 +109,7 @@ class CoopFilters:
         sectors = set(self.base.values_list("sector", flat=True))
         partners = Partner.objects.filter(cooperatives__in=self.base).distinct().order_by("code")
         options = {
-            "region": [(value, value) for value in self._regions()],
+            "region": [(value, region_name(value)) for value in self._regions()],
             "departement": [(value, value) for value in self._distinct("department")],
             "commune": [(value, value) for value in self._distinct("commune")],
             "filiere": [(key, label.capitalize()) for key, label in SECTORS.items() if key in sectors],
@@ -212,4 +217,6 @@ class CoopFilters:
 
     def describe(self) -> str:
         """« Partenaire : Partenaire B ; Mois : mars 2027 » (exports, titres)."""
-        return " ; ".join(f"{chip['label']} : {chip['value']}" for chip in self.chips()) or "aucun filtre"
+        separator = "; " if english() else " ; "
+        return separator.join(gettext("%(label)s : %(value)s") % {"label": chip["label"], "value": chip["value"]}
+                              for chip in self.chips()) or gettext("aucun filtre")

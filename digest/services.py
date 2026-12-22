@@ -15,10 +15,13 @@ from django.db.models import Q
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import translation
+from django.utils.translation import gettext, ngettext
 
 from core import dates
 from core.accounts import display_name
 from core.dates import DOUALA
+from core.programme import region_name
 from plans.display import short_date
 from plans.models import Cooperative
 from plans.services import dashboard_data
@@ -42,10 +45,11 @@ class Digest:
 def subject_for(late: int, coops: int) -> str:
     """« Engagements en retard : 6 dans 5 coopératives », au singulier si besoin, ou aucun retard."""
     if late == 0:
-        return "Aucun engagement en retard cette semaine"
+        return gettext("Aucun engagement en retard cette semaine")
     if late == 1:
-        return "1 engagement en retard dans 1 coopérative"
-    return f"Engagements en retard : {late} dans {coops} coopérative{'s' if coops > 1 else ''}"
+        return gettext("1 engagement en retard dans 1 coopérative")
+    return ngettext("Engagements en retard : %(late)s dans %(coops)s coopérative",
+                    "Engagements en retard : %(late)s dans %(coops)s coopératives", coops) % {"late": late, "coops": coops}
 
 
 def sending_time(at: date | datetime | None = None) -> datetime:
@@ -75,7 +79,22 @@ def recipients() -> list[str]:
     return [str(Address(display_name=display_name(user), addr_spec=user.email)) for user in users]
 
 
-def build_weekly_digest(at: date | datetime | None = None) -> Digest:
+def english_recipients() -> set[str]:
+    """Les destinataires dont le compte est réglé en anglais : ils reçoivent le courriel en anglais."""
+    from core.language import account_language
+
+    users = get_user_model().objects.filter(is_active=True).exclude(email="").select_related("profile")
+    return {str(Address(display_name=display_name(user), addr_spec=user.email)) for user in users
+            if account_language(user) == "en"}
+
+
+def build_weekly_digest(at: date | datetime | None = None, language: str = "fr") -> Digest:
+    """Le courriel dans une langue (le français par défaut) ; `english` y ajoute la version anglaise."""
+    with translation.override(language):
+        return _build(at, language)
+
+
+def _build(at, language: str) -> Digest:
     sent_at = sending_time(at)
     day = _report_day(sent_at)
     coops = Cooperative.objects.all()
@@ -84,7 +103,7 @@ def build_weekly_digest(at: date | datetime | None = None) -> Digest:
     regions = sorted({coop.region for coop in coops if coop.region})
     context = {
         "subject": subject,
-        "region": ", ".join(regions) or "Toutes les régions",
+        "region": ", ".join(region_name(region) for region in regions) or gettext("Toutes les régions"),
         "week_start": day - timedelta(days=day.weekday()),
         "late_rows": data.late_rows,
         "late_count": len(data.late_rows),
@@ -106,16 +125,21 @@ def build_weekly_digest(at: date | datetime | None = None) -> Digest:
     )
 
 
-def send_digest(digest: Digest) -> int:
-    """Un message par destinataire ; en démonstration, chacun devient un fichier (digest.mail)."""
+def send_digest(digest: Digest, english: Digest | None = None) -> int:
+    """Un message par destinataire, dans la langue de son compte ; en démonstration, chacun devient un fichier
+    (digest.mail). Sans version anglaise donnée, elle est préparée s'il le faut."""
     if not digest.recipients:
         return 0
+    readers = english_recipients()
+    if english is None and readers & set(digest.recipients):
+        english = build_weekly_digest(digest.sent_at, language="en")
     headers = {"Date": format_datetime(digest.sent_at)}
     messages = []
     for recipient in digest.recipients:
-        message = EmailMultiAlternatives(digest.subject, digest.text, settings.DEFAULT_FROM_EMAIL, [recipient],
+        version = english if english is not None and recipient in readers else digest
+        message = EmailMultiAlternatives(version.subject, version.text, settings.DEFAULT_FROM_EMAIL, [recipient],
                                          headers=headers)
-        message.attach_alternative(digest.html, "text/html")
+        message.attach_alternative(version.html, "text/html")
         messages.append(message)
     return get_connection().send_messages(messages) or 0
 

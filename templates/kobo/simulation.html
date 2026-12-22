@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Formulaire Kobo{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Formulaire Kobo" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Formulaire Kobo de visite</h1>
-    <p class="sub">Le même formulaire que dans KoboCollect. Ici, la soumission part dans le Kobo simulé.</p>
+    <h1>{% translate "Formulaire Kobo de visite" %}</h1>
+    <p class="sub">{% translate "Le même formulaire que dans KoboCollect. Ici, la soumission part dans le Kobo simulé." %}</p>
   </div>
 </div>
 
@@ -13,32 +13,32 @@
     {% csrf_token %}{% envoi_unique %}
     <header class="kobo-head">
       <span aria-hidden="true">{% icon "retour" %}</span>
-      <div class="kh-t"><div class="k-title" id="k-titre">Suivi d'un engagement</div><div class="k-sub">Formulaire Kobo (simulé)</div></div>
+      <div class="kh-t"><div class="k-title" id="k-titre">{% translate "Suivi d'un engagement" %}</div><div class="k-sub">{% translate "Formulaire Kobo (simulé)" %}</div></div>
     </header>
     <div class="kobo-body">
       {% if form.non_field_errors %}<ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
 
-      <label class="q" for="id_cooperative">Coopérative <i aria-hidden="true">*</i></label>
+      <label class="q" for="id_cooperative">{% translate "Coopérative" %} <i aria-hidden="true">*</i></label>
       <select id="id_cooperative" name="cooperative" required{% if form.cooperative.errors %} aria-invalid="true"{% endif %}>
-        <option value="">Choisir la coopérative</option>
+        <option value="">{% translate "Choisir la coopérative" %}</option>
         {% for coop in coop_options %}<option value="{{ coop.code }}"{% if coop.code == selected_coop %} selected{% endif %}>{{ coop.label }}</option>{% endfor %}
       </select>
       {{ form.cooperative.errors }}
 
-      <label class="q" for="id_engagement">Engagement <i aria-hidden="true">*</i></label>
+      <label class="q" for="id_engagement">{% translate "Engagement" %} <i aria-hidden="true">*</i></label>
       <select id="id_engagement" name="engagement" required data-depends-on="cooperative" data-target-field="boite-valeur"{% if form.engagement.errors %} aria-invalid="true"{% endif %}>
-        <option value="">Choisir l'engagement</option>
+        <option value="">{% translate "Choisir l'engagement" %}</option>
         {% for item in engagement_options %}<option value="{{ item.code }}" data-parent="{{ item.coop }}" data-target="{{ item.target }}"{% if item.code == selected_engagement %} selected{% endif %}>{{ item.label }}</option>{% endfor %}
       </select>
-      <div class="hint">La liste vient du plan de la coopérative.</div>
+      <div class="hint">{% translate "La liste vient du plan de la coopérative." %}</div>
       {{ form.engagement.errors }}
 
-      <label class="q" for="id_date_visite">Date de la visite <i aria-hidden="true">*</i></label>
+      <label class="q" for="id_date_visite">{% translate "Date de la visite" %} <i aria-hidden="true">*</i></label>
       <input type="date" id="id_date_visite" name="date_visite" value="{{ form.date_visite.value|date:'Y-m-d'|default:form.date_visite.value }}" max="{{ TODAY|date:'Y-m-d' }}" required>
       {{ form.date_visite.errors }}
 
       <fieldset class="kobo-fieldset">
-        <legend class="q">État <i aria-hidden="true">*</i></legend>
+        <legend class="q">{% translate "État" %} <i aria-hidden="true">*</i></legend>
         <div class="radios">
           {% for value, label in states %}<label class="radio"><input type="radio" name="etat" value="{{ value }}"{% if value == selected_state %} checked{% endif %} required>{{ label }}</label>{% endfor %}
         </div>
@@ -46,40 +46,40 @@
       {{ form.etat.errors }}
 
       <div id="boite-valeur"{% if not selected_target %} hidden{% endif %}>
-        <label class="q" for="id_valeur_atteinte">Valeur atteinte</label>
+        <label class="q" for="id_valeur_atteinte">{% translate "Valeur atteinte" %}</label>
         <input type="text" inputmode="decimal" id="id_valeur_atteinte" name="valeur_atteinte" value="{{ form.valeur_atteinte.value|default_if_none:'' }}" autocomplete="off">
-        <div class="hint" data-target-hint>{% if selected_target %}Cible : {{ selected_target }}{% endif %}</div>
+        <div class="hint" data-target-hint>{% if selected_target %}{% blocktranslate with target=selected_target %}Cible : {{ target }}{% endblocktranslate %}{% endif %}</div>
         {{ form.valeur_atteinte.errors }}
       </div>
 
-      <label class="q" for="id_commentaire">Commentaire</label>
+      <label class="q" for="id_commentaire">{% translate "Commentaire" %}</label>
       <textarea id="id_commentaire" name="commentaire" rows="3" maxlength="1000">{{ form.commentaire.value|default_if_none:'' }}</textarea>
       {{ form.commentaire.errors }}
 
-      <label class="q" for="id_photo">Photo de preuve</label>
+      <label class="q" for="id_photo">{% translate "Photo de preuve" %}</label>
       <div class="file-pick">
         <input type="file" id="id_photo" name="photo" accept="image/*" capture="environment" data-photo-max="1280">
-        <label class="btn secondary" for="id_photo" aria-hidden="true">{% icon "photo" %}Ajouter une photo</label>
-        <span class="file-name" data-empty="Aucune photo choisie" aria-live="polite">Aucune photo choisie</span>
+        <label class="btn secondary" for="id_photo" aria-hidden="true">{% icon "photo" %}{% translate "Ajouter une photo" %}</label>
+        <span class="file-name" data-empty="{% translate "Aucune photo choisie" %}" aria-live="polite">{% translate "Aucune photo choisie" %}</span>
       </div>
-      <div class="hint">Facultative. Image de 5 Mo au plus.</div>
+      <div class="hint">{% translate "Facultative. Image de 5 Mo au plus." %}</div>
       {{ form.photo.errors }}
     </div>
     <footer class="kobo-foot">
-      <button class="btn slate" type="submit">{% icon "enregistrer" %}Enregistrer le formulaire</button>
-      <div class="kfoot-note">{% icon "synchroniser" %}Envoi automatique au retour du réseau</div>
+      <button class="btn slate" type="submit">{% icon "enregistrer" %}{% translate "Enregistrer le formulaire" %}</button>
+      <div class="kfoot-note">{% icon "synchroniser" %}{% translate "Envoi automatique au retour du réseau" %}</div>
     </footer>
   </form>
 
   <aside class="card">
-    <h2>Le trajet d'une visite</h2>
+    <h2>{% translate "Le trajet d'une visite" %}</h2>
     <ol class="steps">
-      <li>Sur le terrain, ce formulaire se remplit dans KoboCollect, même sans réseau. La soumission part vers Kobo, la base de données du programme.</li>
-      <li>Le sous-bureau synchronise : la plateforme lit Kobo et ne garde que les champs utiles.</li>
-      <li>Le tableau de bord, le plan de la coopérative et les alertes changent aussitôt.</li>
-      <li>Le sous-bureau valide la visite ; le statut repart dans Kobo.</li>
+      <li>{% translate "Sur le terrain, ce formulaire se remplit dans KoboCollect, même sans réseau. La soumission part vers Kobo, la base de données du programme." %}</li>
+      <li>{% translate "Le sous-bureau synchronise : la plateforme lit Kobo et ne garde que les champs utiles." %}</li>
+      <li>{% translate "Le tableau de bord, le plan de la coopérative et les alertes changent aussitôt." %}</li>
+      <li>{% translate "Le sous-bureau valide la visite ; le statut repart dans Kobo." %}</li>
     </ol>
-    <p class="muted">Exemple : Espoir (Yagoua), « Tenir l'assemblée générale et afficher le compte rendu », état Réalisé.</p>
+    <p class="muted">{% translate "Exemple : Espoir (Yagoua), « Tenir l'assemblée générale et afficher le compte rendu », état Réalisé." %}</p>
   </aside>
 </div>
 {% endblock %}

@@ -1,4 +1,4 @@
-{% load ui %}{% if actions %}<section class="m-card saisir" aria-labelledby="h-saisir">
-  <h2 class="m-card-title" id="h-saisir">Saisir</h2>
+{% load ui i18n %}{% if actions %}<section class="m-card saisir" aria-labelledby="h-saisir">
+  <h2 class="m-card-title" id="h-saisir">{% translate "Saisir" %}</h2>
   <div class="saisir-grid">{% for action in actions %}<a class="saisir-btn" href="{{ action.url }}">{% icon action.icon %}<span>{{ action.label }}</span></a>{% endfor %}</div>
 </section>{% endif %}

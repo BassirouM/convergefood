@@ -1,35 +1,35 @@
-{% extends "layout.html" %}{% load fr ui %}
-{% block title %}Accès en attente{% endblock %}
+{% extends "layout.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Accès en attente" %}{% endblock %}
 {% block body_class %}mobile{% endblock %}
 {% block layout %}
 <div class="m-shell">
   <header class="apphead">
     <div class="coop">{{ USER_NAME }}</div>
-    <div class="coop-sub">{% if access_request %}Coopérative {{ access_request.cooperative.name }}, {{ access_request.cooperative.commune }}{% else %}ConvergeFood{% endif %}</div>
+    <div class="coop-sub">{% if access_request %}{% blocktranslate with name=access_request.cooperative.name commune=access_request.cooperative.commune %}Coopérative {{ name }}, {{ commune }}{% endblocktranslate %}{% else %}ConvergeFood{% endif %}</div>
   </header>
   <main id="contenu" class="m-content">
     {% include "core/_messages.html" %}
     <section class="m-card wait-card">
       {% if access_request.status == "attente" %}
-      <h1 class="m-card-title">Demande d'accès en attente</h1>
-      <p>Votre demande d'accès à la coopérative <b>{{ access_request.cooperative.name }}</b> est en attente depuis le {{ access_request.created_at|date_fr:"court" }}.</p>
-      <p>L'administrateur de la coopérative l'accepte ou la refuse. Ensuite, cette page s'ouvre sur le plan de la coopérative, ses visites et ses documents, en lecture seule.</p>
+      <h1 class="m-card-title">{% translate "Demande d'accès en attente" %}</h1>
+      <p>{% blocktranslate with name=access_request.cooperative.name date=access_request.created_at|date_fr:"court" %}Votre demande d'accès à la coopérative <b>{{ name }}</b> est en attente depuis le {{ date }}.{% endblocktranslate %}</p>
+      <p>{% translate "L'administrateur de la coopérative l'accepte ou la refuse. Ensuite, cette page s'ouvre sur le plan de la coopérative, ses visites et ses documents, en lecture seule." %}</p>
       {% elif access_request.status == "refuse" %}
-      <h1 class="m-card-title">Demande refusée</h1>
-      <p>Votre demande d'accès à la coopérative <b>{{ access_request.cooperative.name }}</b> a été refusée le {{ access_request.decided_at|date_fr:"court" }}.</p>
-      <p>Parlez-en à l'administrateur de la coopérative&nbsp;: lui seul peut vous donner l'accès.</p>
+      <h1 class="m-card-title">{% translate "Demande refusée" %}</h1>
+      <p>{% blocktranslate with name=access_request.cooperative.name date=access_request.decided_at|date_fr:"court" %}Votre demande d'accès à la coopérative <b>{{ name }}</b> a été refusée le {{ date }}.{% endblocktranslate %}</p>
+      <p>{% translate "Parlez-en à l'administrateur de la coopérative&nbsp;: lui seul peut vous donner l'accès." %}</p>
       {% elif access_request.status == "retire" %}
-      <h1 class="m-card-title">Accès retiré</h1>
-      <p>L'accès à la coopérative <b>{{ access_request.cooperative.name }}</b> vous a été retiré le {{ access_request.decided_at|date_fr:"court" }}.</p>
-      <p>Parlez-en à l'administrateur de la coopérative&nbsp;: lui seul peut vous le rendre.</p>
+      <h1 class="m-card-title">{% translate "Accès retiré" %}</h1>
+      <p>{% blocktranslate with name=access_request.cooperative.name date=access_request.decided_at|date_fr:"court" %}L'accès à la coopérative <b>{{ name }}</b> vous a été retiré le {{ date }}.{% endblocktranslate %}</p>
+      <p>{% translate "Parlez-en à l'administrateur de la coopérative&nbsp;: lui seul peut vous le rendre." %}</p>
       {% else %}
-      <h1 class="m-card-title">Aucun accès pour ce compte</h1>
-      <p>Ce compte n'est relié à aucune coopérative. Demandez l'accès à l'administrateur de votre coopérative ou au sous-bureau de votre région.</p>
+      <h1 class="m-card-title">{% translate "Aucun accès pour ce compte" %}</h1>
+      <p>{% translate "Ce compte n'est relié à aucune coopérative. Demandez l'accès à l'administrateur de votre coopérative ou au sous-bureau de votre région." %}</p>
       {% endif %}
       <div class="wait-actions">
-        <a class="btn" href="{% url 'core:access_pending' %}">{% icon "synchroniser" %}Vérifier à nouveau</a>
+        <a class="btn" href="{% url 'core:access_pending' %}">{% icon "synchroniser" %}{% translate "Vérifier à nouveau" %}</a>
         <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}
-          <button class="btn secondary" type="submit">{% icon "deconnexion" %}Se déconnecter</button>
+          <button class="btn secondary" type="submit">{% icon "deconnexion" %}{% translate "Se déconnecter" %}</button>
         </form>
       </div>
     </section>

@@ -1,6 +1,6 @@
-{% extends "base_mobile.html" %}{% load fr ui %}
-{% block title %}Ma coopérative{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% extends "base_mobile.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Ma coopérative" %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
 {% block content %}
 {% include "core/_statut_coop.html" with access_in_todo=True %}{# « À faire » dit déjà les demandes d'accès #}
@@ -8,29 +8,29 @@
 {% include "core/_saisir.html" %}
 <section class="m-card sheet" aria-labelledby="h-fiche">
   <div class="m-card-head">
-    <h2 class="m-card-title" id="h-fiche">Fiche de la coopérative</h2>
-    {% if can_edit and not pending %}<a class="btn small secondary" href="{% url 'registry:sheet_edit' %}">Mettre à jour</a>{% endif %}
+    <h2 class="m-card-title" id="h-fiche">{% translate "Fiche de la coopérative" %}</h2>
+    {% if can_edit and not pending %}<a class="btn small secondary" href="{% url 'registry:sheet_edit' %}">{% translate "Mettre à jour" %}</a>{% endif %}
   </div>
   {% include "registry/_fiche.html" %}
-  <p class="m-more"><a href="{% url 'registry:coop_profile' %}">Profil de maturité et diagnostic</a></p>
+  <p class="m-more"><a href="{% url 'registry:coop_profile' %}">{% translate "Profil de maturité et diagnostic" %}</a></p>
   {% if pending %}
   <div class="sheet-state is-pending" role="status">
-    <p><b>Mise à jour en attente de confirmation</b> par la coordination, proposée le {{ pending.proposed_at|date_fr:"court" }}.</p>
-    <ul class="change-list">{% for line in pending_lines %}<li>{{ line.label }}&nbsp;: {{ line.old }} devient <b>{{ line.new }}</b></li>{% endfor %}</ul>
+    <p>{% blocktranslate with date=pending.proposed_at|date_fr:"court" %}<b>Mise à jour en attente de confirmation</b> par la coordination, proposée le {{ date }}.{% endblocktranslate %}</p>
+    <ul class="change-list">{% for line in pending_lines %}<li>{% blocktranslate with label=line.label old=line.old new=line.new %}{{ label }}&nbsp;: {{ old }} devient <b>{{ new }}</b>{% endblocktranslate %}</li>{% endfor %}</ul>
   </div>
   {% elif returned %}
   <div class="sheet-state is-returned" role="status">
-    <p><b>Mise à jour renvoyée</b> par la coordination le {{ returned.decided_at|date_fr:"court" }}&nbsp;: «&nbsp;{{ returned.remark }}&nbsp;»</p>
-    {% if can_edit %}<p>Corrigez la fiche, puis envoyez-la de nouveau.</p>{% endif %}
+    <p>{% blocktranslate with date=returned.decided_at|date_fr:"court" remark=returned.remark %}<b>Mise à jour renvoyée</b> par la coordination le {{ date }}&nbsp;: «&nbsp;{{ remark }}&nbsp;»{% endblocktranslate %}</p>
+    {% if can_edit %}<p>{% translate "Corrigez la fiche, puis envoyez-la de nouveau." %}</p>{% endif %}
   </div>
   {% elif sheet.confirmed_at %}
-  <p class="sheet-ok">{% icon "verifie" %}Confirmée le {{ sheet.confirmed_at|date_fr:"court" }}.</p>
+  <p class="sheet-ok">{% icon "verifie" %}{% blocktranslate with date=sheet.confirmed_at|date_fr:"court" %}Confirmée le {{ date }}.{% endblocktranslate %}</p>
   {% endif %}
 </section>
 
 {% if module_lines %}
 <section class="m-card" aria-labelledby="h-suivi">
-  <h2 class="m-card-title" id="h-suivi">Suivi de la coopérative</h2>
+  <h2 class="m-card-title" id="h-suivi">{% translate "Suivi de la coopérative" %}</h2>
   <ul class="coop-mods">
   {% for line in module_lines %}
     <li><a class="coop-mod" href="{{ line.summary.url }}">
@@ -44,25 +44,25 @@
 
 <section class="m-card" aria-labelledby="h-documents">
   <div class="m-card-head">
-    <h2 class="m-card-title" id="h-documents">Documents de la coopérative</h2>
-    {% if can_manage_documents %}<a class="btn small secondary" href="{% url 'registry:coop_document_add' %}">Ajouter</a>{% endif %}
+    <h2 class="m-card-title" id="h-documents">{% translate "Documents de la coopérative" %}</h2>
+    {% if can_manage_documents %}<a class="btn small secondary" href="{% url 'registry:coop_document_add' %}">{% translate "Ajouter" %}</a>{% endif %}
   </div>
   {% include "registry/_documents.html" with rows=documents can_manage=False %}
-  {% if documents_count > documents|length %}<p class="m-more"><a href="{% url 'registry:coop_documents' %}">Voir les {{ documents_count }} documents</a></p>
-  {% elif documents %}<p class="m-more"><a href="{% url 'registry:coop_documents' %}">Ouvrir la page des documents</a></p>{% endif %}
+  {% if documents_count > documents|length %}<p class="m-more"><a href="{% url 'registry:coop_documents' %}">{% blocktranslate with count=documents_count %}Voir les {{ count }} documents{% endblocktranslate %}</a></p>
+  {% elif documents %}<p class="m-more"><a href="{% url 'registry:coop_documents' %}">{% translate "Ouvrir la page des documents" %}</a></p>{% endif %}
 </section>
 
 {% if CAN_MANAGE_ACCESS %}
-<p class="coop-link"><a href="{% url 'core:access' %}">{% icon "utilisateur" %}Membres et accès{% if PENDING_ACCESS %} ({{ PENDING_ACCESS }} demande{{ PENDING_ACCESS|pluriel }} en attente){% endif %}</a></p>
+<p class="coop-link"><a href="{% url 'core:access' %}">{% icon "utilisateur" %}{% translate "Membres et accès" %}{% if PENDING_ACCESS %}{% blocktranslate count counter=PENDING_ACCESS %} ({{ counter }} demande en attente){% plural %} ({{ counter }} demandes en attente){% endblocktranslate %}{% endif %}</a></p>
 {% endif %}
 
 <section class="m-card install-help" aria-labelledby="h-installer">
-  <h2 class="m-card-title" id="h-installer">Installer l'application sur ce téléphone</h2>
-  <button class="btn" type="button" data-install hidden>{% icon "telecharger" %}Installer l'application</button>
+  <h2 class="m-card-title" id="h-installer">{% translate "Installer l'application sur ce téléphone" %}</h2>
+  <button class="btn" type="button" data-install hidden>{% icon "telecharger" %}{% translate "Installer l'application" %}</button>
   <ul class="install-steps">
-    <li><b>Android</b>&nbsp;: dans Chrome, ouvrez le menu ⋮ puis touchez «&nbsp;Installer l'application&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;».</li>
-    <li><b>iPhone</b>&nbsp;: dans Safari, touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;».</li>
+    <li>{% translate "<b>Android</b>&nbsp;: dans Chrome, ouvrez le menu ⋮ puis touchez «&nbsp;Installer l'application&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;»." %}</li>
+    <li>{% translate "<b>iPhone</b>&nbsp;: dans Safari, touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;»." %}</li>
   </ul>
-  <p class="cmp-note">Les pages déjà ouvertes avec du réseau restent lisibles sans réseau.</p>
+  <p class="cmp-note">{% translate "Les pages déjà ouvertes avec du réseau restent lisibles sans réseau." %}</p>
 </section>
 {% endblock %}

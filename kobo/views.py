@@ -16,6 +16,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core.accounts import display_name
@@ -84,7 +85,7 @@ def _forms_status() -> list[dict]:
         in_kobo = MockSubmission.objects.filter(asset_uid=spec.mock_uid).count() if simulation_enabled() else None
         rows.append({
             "spec": spec,
-            "uid": spec.asset_uid or "à régler",
+            "uid": spec.asset_uid or gettext("à régler"),
             "in_kobo": in_kobo if in_kobo is not None else (last.received if last else None),
             "last": last,
             "summary": sync_summary(last) if last else "",
@@ -97,11 +98,11 @@ def sync_page(request):
     if request.method == "POST":
         runs = sync_all(triggered_by=request.user)
         if any(run.failed for run in runs):
-            messages.error(request, "Kobo n'a pas répondu pour au moins un formulaire : le détail est ci-dessous. Réessayez plus tard.")
+            messages.error(request, gettext("Kobo n'a pas répondu pour au moins un formulaire : le détail est ci-dessous. Réessayez plus tard."))
         elif any(run.errors for run in runs):
-            messages.warning(request, "Synchronisation terminée avec des soumissions à corriger dans Kobo : voir la liste ci-dessous.")
+            messages.warning(request, gettext("Synchronisation terminée avec des soumissions à corriger dans Kobo : voir la liste ci-dessous."))
         else:
-            messages.success(request, "Synchronisation terminée.")
+            messages.success(request, gettext("Synchronisation terminée."))
         clean = not any(run.failed or run.errors for run in runs)
         target = request.POST.get("next", "")
         if clean and target and url_has_allowed_host_and_scheme(target, {request.get_host()}, request.is_secure()):
@@ -126,8 +127,8 @@ def sync_page(request):
 
 def _mode_label() -> str:
     if settings.KOBO_MODE != "live":
-        return "Kobo simulé"
-    return "MoDa (API Ona)" if settings.KOBO_API == "ona" else "Kobo (API KoboToolbox)"
+        return gettext("Kobo simulé")
+    return gettext("MoDa (API Ona)") if settings.KOBO_API == "ona" else gettext("Kobo (API KoboToolbox)")
 
 
 @require_POST
@@ -146,17 +147,17 @@ def update_forms(request):
     try:
         done = provisioning.update_forms(request.user)
     except KoboError as error:
-        messages.error(request, f"Formulaires non mis à jour dans Kobo. {error}")
+        messages.error(request, gettext("Formulaires non mis à jour dans Kobo. %(error)s") % {"error": error})
         return redirect("kobo:sync")
     if not done:
-        messages.info(request, "Les formulaires de Kobo sont déjà à jour.")
+        messages.info(request, gettext("Les formulaires de Kobo sont déjà à jour."))
         return redirect("kobo:sync")
-    messages.success(request, f"{counted(len(done), '1 formulaire mis à jour', 'formulaires mis à jour')} dans Kobo. "
-                              "Dans KoboCollect, les agents téléchargent la nouvelle version pour voir les nouvelles listes.")
+    messages.success(request, gettext("%(forms)s dans Kobo. Dans KoboCollect, les agents téléchargent la nouvelle version pour voir les nouvelles listes.") % {
+        "forms": counted(len(done), gettext("1 formulaire mis à jour"), gettext("formulaires mis à jour"))})
     moved = [f"{item.form.live_setting}={item.uid}" for item in done if item.uid != item.form.live_uid]
     if moved:  # le formulaire réglé était celui d'un autre site : ce site vient de créer le sien
-        messages.warning(request, "Kobo a donné un nouvel identifiant : écrivez-le dans le fichier .env du site, puis "
-                                  f"rechargez le site. {' ; '.join(moved)}")
+        messages.warning(request, gettext("Kobo a donné un nouvel identifiant : écrivez-le dans le fichier .env du site, puis rechargez le site. %(settings)s") % {
+            "settings": " ; ".join(moved)})
     return redirect("kobo:sync")
 
 
@@ -166,7 +167,7 @@ def update_forms(request):
 @allowed(perms.can_simulate)
 def simulation(request):
     if not simulated_form_open():
-        raise Http404("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect.")
+        raise Http404(gettext("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect."))
     form = SimulationForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         try:
@@ -183,7 +184,7 @@ def simulation(request):
 @allowed(perms.can_simulate)
 def simulation_done(request, kobo_id: int):
     if not simulated_form_open():
-        raise Http404("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect.")
+        raise Http404(gettext("Formulaire simulé désactivé : sur le terrain, la saisie se fait dans KoboCollect."))
     submission = get_object_or_404(MockSubmission, kobo_id=kobo_id, asset_uid=get_form("suivi").mock_uid)
     from plans.models import Commitment
 
@@ -191,7 +192,7 @@ def simulation_done(request, kobo_id: int):
     commitment = Commitment.objects.filter(code=text(payload, "engagement")).select_related("plan__cooperative").first()
     in_scope = commitment is not None and perms.managed_cooperatives(request.user).filter(pk=commitment.plan.cooperative_id).exists()
     if not in_scope:
-        raise Http404("Soumission hors de votre périmètre.")
+        raise Http404(gettext("Soumission hors de votre périmètre."))
     return render(request, "kobo/simulation_envoyee.html", {
         "payload": payload,
         "kobo_id": kobo_id,
@@ -224,7 +225,7 @@ def validate_followup(request, kobo_id: int):
     followup = get_object_or_404(FollowUp.objects.select_related("commitment"), kobo_id=kobo_id)
     status = request.POST.get("statut", "")
     if status not in VALIDATION_ACTIONS:
-        messages.error(request, "Statut inconnu : choisissez Valider, Mettre en attente ou Refuser.")
+        messages.error(request, gettext("Statut inconnu : choisissez Valider, Mettre en attente ou Refuser."))
     else:
         try:
             set_followup_validation(request.user, followup, status)

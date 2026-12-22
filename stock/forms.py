@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core.templatetags.fr import date_fr
@@ -17,26 +18,26 @@ def items_for(cooperative):
 
 
 class MovementForm(forms.Form):
-    item = forms.ModelChoiceField(label="Article", queryset=StockItem.objects.none(), empty_label="Choisir l'article")
-    day = forms.DateField(label="Date", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
-    reason = forms.ChoiceField(label="Motif")
-    quantity = forms.DecimalField(label="Quantité", min_value=0.01, max_digits=12, decimal_places=2,
+    item = forms.ModelChoiceField(label=gettext_lazy("Article"), queryset=StockItem.objects.none(), empty_label=gettext_lazy("Choisir l'article"))
+    day = forms.DateField(label=gettext_lazy("Date"), widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    reason = forms.ChoiceField(label=gettext_lazy("Motif"))
+    quantity = forms.DecimalField(label=gettext_lazy("Quantité"), min_value=0.01, max_digits=12, decimal_places=2,
                                   widget=forms.NumberInput(attrs={"inputmode": "decimal", "step": "any"}))
-    document = forms.CharField(label="Pièce justificative", required=False, max_length=120,
-                               help_text="Numéro du bon, de la facture ou de la page du cahier de magasin.")
+    document = forms.CharField(label=gettext_lazy("Pièce justificative"), required=False, max_length=120,
+                               help_text=gettext_lazy("Numéro du bon, de la facture ou de la page du cahier de magasin."))
 
     def __init__(self, *args, cooperative, kind: str, **kwargs):
         super().__init__(*args, **kwargs)
         self.cooperative, self.kind = cooperative, kind
         self.fields["item"].queryset = items_for(cooperative)
-        self.fields["reason"].choices = [("", "Choisir le motif")] + [(reason, reason) for reason in REASONS[kind]]
+        self.fields["reason"].choices = [("", gettext("Choisir le motif"))] + [(reason, reason) for reason in REASONS[kind]]
         self.fields["day"].initial = dates.today()
-        self.fields["day"].help_text = f"Au plus tard le {date_fr(dates.today())}."
+        self.fields["day"].help_text = gettext("Au plus tard le %(date)s.") % {"date": date_fr(dates.today())}
 
     def clean_day(self):
         day = self.cleaned_data["day"]
         if day > dates.today():
-            raise forms.ValidationError(f"La date ne peut pas être après le {date_fr(dates.today())}.")
+            raise forms.ValidationError(gettext("La date ne peut pas être après le %(date)s.") % {"date": date_fr(dates.today())})
         return day
 
     def clean(self):
@@ -49,11 +50,11 @@ class MovementForm(forms.Form):
 
 
 class PeriodForm(forms.Form):
-    du = forms.DateField(label="Du", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
-    au = forms.DateField(label="Au", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    du = forms.DateField(label=gettext_lazy("Du"), required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    au = forms.DateField(label=gettext_lazy("Au"), required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
 
     def clean(self):
         data = super().clean()
         if data.get("du") and data.get("au") and data["du"] > data["au"]:
-            raise forms.ValidationError("La date de début doit précéder la date de fin.")
+            raise forms.ValidationError(gettext("La date de début doit précéder la date de fin."))
         return data

@@ -3,6 +3,7 @@ nombre affiché sur l'entrée « Contenus » du menu."""
 from __future__ import annotations
 
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core import review
@@ -29,17 +30,19 @@ def for_user(user) -> list[Todo]:
     url = reverse("sbcc:contents")
     if perms.can_review_content(user):
         waiting = _count(review.PENDING)
-        return [Todo(counted(waiting, "1 contenu à valider", "contenus à valider"), url, icon="message")] if waiting else []
+        return [Todo(counted(waiting, gettext("1 contenu à valider"), gettext("contenus à valider")),
+                     url, icon="message")] if waiting else []
     organization = perms.user_organization(user)
     items = []
     returned = _count(review.RETURNED, organization)
     if returned:
-        items.append(Todo(counted(returned, f"1 proposition renvoyée par la coordination{NBSP}: à corriger",
-                                  f"propositions renvoyées par la coordination{NBSP}: à corriger"), url, icon="retour"))
+        items.append(Todo(counted(returned, gettext("1 proposition renvoyée par la coordination\u00a0: à corriger"),
+                                  gettext("propositions renvoyées par la coordination\u00a0: à corriger")), url, icon="retour"))
     waiting = _count(review.PENDING, organization)
     if waiting:
-        items.append(Todo(counted(waiting, "1 proposition attend la validation de la coordination",
-                                  "propositions attendent la validation de la coordination"), url, action=False, icon="horloge"))
+        items.append(Todo(counted(waiting, gettext("1 proposition attend la validation de la coordination"),
+                                  gettext("propositions attendent la validation de la coordination")),
+                          url, action=False, icon="horloge"))
     return items
 
 

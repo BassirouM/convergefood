@@ -1,23 +1,26 @@
-{% load fr ui %}{% if CAN_SHARE %}<a href="{% url 'core:share' %}">{% icon "partager" %}Partager l'application</a>{% endif %}
-{% if CAN_MANAGE_ACCESS %}<a href="{% url 'core:access' %}">{% icon "utilisateur" %}{% if IS_COOP %}Membres et accès{% else %}Comptes et accès{% endif %}{% if PENDING_ACCESS %}<span class="badge">{{ PENDING_ACCESS }}<span class="visually-hidden"> demande{{ PENDING_ACCESS|pluriel }} en attente</span></span>{% endif %}</a>{% endif %}
-{% if CAN_CHANGE_PASSWORD %}<a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}Changer de mot de passe</a>{% endif %}
-{% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}Courriels</a>{% endif %}
-{% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}Réinitialiser les données</a>{% endif %}
-{% if CAN_BACKUP %}<a href="{% url 'core:backup' %}">{% icon "telecharger" %}Sauvegarde</a>{% endif %}
-{% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "reglages" %}Administration</a>{% endif %}
-<a href="{% url 'core:about' %}">{% icon "document" %}À propos et code source</a>
+{% load fr ui i18n %}{% if CAN_SHARE %}<a href="{% url 'core:share' %}">{% icon "partager" %}{% translate "Partager l'application" %}</a>{% endif %}
+{% if CAN_MANAGE_ACCESS %}<a href="{% url 'core:access' %}">{% icon "utilisateur" %}{% if IS_COOP %}{% translate "Membres et accès" %}{% else %}{% translate "Comptes et accès" %}{% endif %}{% if PENDING_ACCESS %}<span class="badge">{{ PENDING_ACCESS }}<span class="visually-hidden"> {% blocktranslate count counter=PENDING_ACCESS %}demande en attente{% plural %}demandes en attente{% endblocktranslate %}</span></span>{% endif %}</a>{% endif %}
+{% if CAN_CHANGE_PASSWORD %}<a href="{% url 'core:password' %}">{% icon "mot-de-passe" %}{% translate "Changer de mot de passe" %}</a>{% endif %}
+{% if CAN_SEE_EMAILS %}<a href="{% url 'digest:emails' %}">{% icon "courriel" %}{% translate "Courriels" %}</a>{% endif %}
+{% if CAN_RESET_DEMO %}<a href="{% url 'core:demo_reset' %}">{% icon "synchroniser" %}{% translate "Réinitialiser les données" %}</a>{% endif %}
+{% if CAN_BACKUP %}<a href="{% url 'core:backup' %}">{% icon "telecharger" %}{% translate "Sauvegarde" %}</a>{% endif %}
+{% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "reglages" %}{% translate "Administration" %}</a>{% endif %}
+<a href="{% url 'core:about' %}">{% icon "document" %}{% translate "À propos et code source" %}</a>
 {% if QUICK_LOGIN %}
 <hr>
-<div class="menu-title">Changer de profil</div>
+<div class="menu-title">{% translate "Changer de profil" %}</div>
 <div class="switch">
   {% for account in QUICK_ACCOUNTS %}
   <form method="post" action="{% url 'core:quick_login' account.username %}">{% csrf_token %}
-    <button type="submit"{% if account.username == user.username %} aria-current="true"{% endif %}>{% icon account.icon %}{{ account.label }}{% if account.username == user.username %}<small>actuel</small>{% endif %}</button>
+    <button type="submit"{% if account.username == user.username %} aria-current="true"{% endif %}>{% icon account.icon %}{{ account.label }}{% if account.username == user.username %}<small>{% translate "actuel" %}</small>{% endif %}</button>
   </form>
   {% endfor %}
 </div>
 {% endif %}
 <hr>
+<div class="menu-title">{% translate "Langue" %}</div>
+{% include "core/_langue.html" %}
+<hr>
 <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}
-  <button type="submit">{% icon "deconnexion" %}Se déconnecter</button>
+  <button type="submit">{% icon "deconnexion" %}{% translate "Se déconnecter" %}</button>
 </form>

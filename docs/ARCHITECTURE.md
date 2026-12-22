@@ -28,6 +28,7 @@ Le schéma et le dossier Word pour la direction (`docs/ARCHITECTURE.docx`) se re
 | Exports et documents | openpyxl (Excel), python-docx (Word) | Formats ouverts dans les bureaux. |
 | Images et QR code | Pillow, qrcode | Contrôle des images envoyées. QR code du lien à partager. |
 | JavaScript | Un seul petit fichier, `static/js/app.js`, sans cadre | Les filtres et les formulaires marchent aussi sans JavaScript. |
+| Langues | Catalogues de Django (`locale/`), écrits par `outils/traductions.py` | Français par défaut, anglais au choix. Les outils gettext, absents de Windows, ne sont pas nécessaires. |
 
 Dépendances : `requirements.txt` (neuf paquets, tous sur PyPI).
 
@@ -142,6 +143,7 @@ Pour MoDa : `KOBO_API=ona`, l'adresse de MoDa dans `KOBO_URL`, et le numéro de
 
 - Toutes les règles sont dans un seul fichier, `core/permissions.py`. Chaque page déclare la règle qui l'ouvre.
 - Le périmètre (les coopératives qu'un compte voit ou gère) est calculé au même endroit, pour les pages, les exports, les alertes et les photos.
+- Un compte de coopérative (administrateur ou membre) ne voit que sa coopérative, partout : tableau de bord, accueil, listes, exports, alertes, photos. Un test ouvre toutes les pages avec ces comptes et y cherche les autres coopératives (`core/tests/test_coop_isolation.py`).
 - Un compte en attente d'accès ne voit que la page d'attente, la déconnexion et le changement de mot de passe.
 - Mot de passe oublié ou premier accès : « Entrer un code » sur la page de connexion. Le code vient de l'administrateur de la coopérative (pour ses membres), du super administrateur (pour tout compte) ou d'un courriel (compte qui a une adresse). Personne n'a besoin de l'équipe informatique.
 - Nouveaux comptes : l'administrateur d'une coopérative ajoute ses membres ; le super administrateur crée tout compte, sauf super administrateur (`core/forms_accounts.py`, `access.create_account`). Le compte naît sans mot de passe : la personne le choisit avec le code de premier accès montré une seule fois. Un compte désactivé ne se connecte plus, session ouverte comprise ; rien n'est effacé et il peut être réactivé.
@@ -212,11 +214,19 @@ Cette version n'a pas d'interface de programmation publique en lecture : les ag
 - **Accessibilité** : contraste AA au moins, zones tactiles de 44 px, focus visible au clavier, textes de remplacement pour les images.
 - **Référence** : les maquettes du dossier `design/`.
 
+## Langues
+
+- **Français et anglais**, sur les deux sites. Le français est la langue par défaut. Le choix se fait par le bouton « Français / English » : page de connexion, pages de code et de demande d'accès, menu du compte.
+- **Où le choix est gardé** : dans le navigateur (témoin `django_language`) et, une fois connecté, dans le compte (`UserProfile.language`), qui l'emporte. Le réglage de langue du téléphone est ignoré (`core/language.py`, `LanguageMiddleware`).
+- **Courriels** : le courriel du lundi et le courriel du code partent dans la langue du compte, quelle que soit la page d'où vient la demande.
+- **Formats** : `core/templatetags/fr.py` écrit nombres, pourcentages, dates et heures selon la langue (« 1 500 », « 6,5 », « 42 % », « 19 avril 2027 », « 8 h 12 » ; en anglais « 1,500 », « 6.5 », « 42% », « 19 April 2027 », « 8:12 »). Les balises `dp`, `pc` et `pv` placent l'espace insécable devant « : », « % » et « ; » en français seulement.
+- **Ce qui reste en français** : les données saisies (noms, commentaires, fiches, messages des agences), les formulaires Kobo et leurs réponses, les documents Word, les colonnes des fichiers à importer et leurs messages de contrôle, le journal, les messages techniques de Kobo et de la console, les motifs de stock, les noms de ville et les noms des fichiers téléchargés.
+- **Catalogue** : `python outils/traductions.py` relit gabarits et code, puis écrit `locale/en/LC_MESSAGES/django.po` et le fichier compilé que lit le site. Le test `core/tests/test_translation_catalog.py` échoue s'il manque une traduction ou si le fichier compilé est en retard. 1 998 textes traduits le 22 décembre 2026.
+
 ## Limites connues
 
 - **Base de données** : SQLite convient à la démonstration et à un essai sur un seul serveur. La production utilise PostgreSQL : essayé ici sur PostgreSQL 16 embarqué, pas encore sur le serveur d'une organisation.
 - **Fichiers de déploiement** (`deploy/` : Docker, Caddy, service Linux) : écrits, mais pas exécutés sur l'ordinateur de démonstration. L'équipe informatique les valide sur son serveur.
-- **Vrai Kobo ou MoDa** : la liaison parle les deux dialectes (KoboToolbox et Ona), mais elle n'a été essayée qu'avec le serveur simulé livré avec l'application. Aucun compte réel n'était autorisé pour cette version. Ce qui reste à confirmer au premier essai réel est listé dans `docs/DEPLOIEMENT.md` (« Relier Kobo ou MoDa »).
+- **Vrai Kobo ou MoDa** : la liaison parle les deux dialectes (KoboToolbox et Ona). Le site de production est relié au KoboToolbox du programme depuis le 21 décembre 2026, avec un essai de bout en bout réussi. MoDa (Ona) n'a été essayé qu'avec le serveur simulé livré avec l'application ; ce qui reste à confirmer est listé dans `docs/DEPLOIEMENT.md` (« Relier Kobo ou MoDa »).
 - **Courriels** : en démonstration, ils sont écrits dans `instance/courriels/`. Les réglages SMTP sont prêts (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`).
 - **Courriel du lundi** : il faut une tâche planifiée qui lance `send_weekly_digest` chaque lundi à 7 h (voir `docs/DEPLOIEMENT.md`).
-- **Pas encore faits** : scripts de lancement pour Linux et macOS.

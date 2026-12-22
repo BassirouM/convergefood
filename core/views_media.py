@@ -17,6 +17,7 @@ from django.conf import settings
 from django.core.exceptions import SuspiciousFileOperation
 from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
 from django.utils._os import safe_join
+from django.utils.translation import gettext
 
 from core import modules
 from core.media_files import CONTENT_TYPES
@@ -81,16 +82,16 @@ def _ranged(request, path: Path, content_type: str):
 def media(request, path: str):
     name = PurePosixPath(path)
     if name.is_absolute() or ".." in name.parts or len(name.parts) < 2:
-        raise Http404("Fichier introuvable.")
+        raise Http404(gettext("Fichier introuvable."))
     guard = modules.media_rule(name.parts[0])
     if guard is None or not guard(request.user, str(name)):
-        raise Http404("Fichier introuvable.")
+        raise Http404(gettext("Fichier introuvable."))
     try:
         full_path = Path(safe_join(settings.MEDIA_ROOT, str(name)))
     except SuspiciousFileOperation as error:
-        raise Http404("Fichier introuvable.") from error
+        raise Http404(gettext("Fichier introuvable.")) from error
     if not full_path.is_file():
-        raise Http404("Fichier introuvable.")
+        raise Http404(gettext("Fichier introuvable."))
     content_type = _content_type(full_path)
     streamed = content_type in STREAMED_TYPES
     response = _ranged(request, full_path, content_type) if streamed else None

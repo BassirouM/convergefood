@@ -11,10 +11,14 @@ from functools import lru_cache
 
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
+from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
 from PIL import Image
 
 # Régions où le programme est mis en œuvre, et le sous-bureau qui suit chacune.
 PROJECT_REGIONS = {"Extrême-Nord": "Maroua", "Adamaoua": "Ngaoundéré", "Est": "Bertoua"}
+# Le nom affiché de chaque région ; les données gardent le nom officiel français.
+REGION_NAMES = {"Extrême-Nord": gettext_lazy("Extrême-Nord"), "Adamaoua": gettext_lazy("Adamaoua"),
+                "Est": pgettext_lazy("région", "Est")}
 # Départements de ces régions, écrits comme dans les textes officiels : un département tapé sans accent ni trait
 # d'union (« lom et djerem ») retrouve son nom (« Lom-et-Djérem »).
 DEPARTMENTS = {
@@ -38,14 +42,20 @@ class Partner:
     name: str  # nom complet : texte de remplacement du logo, info-bulle du sigle
 
 
-GOVERNMENT = (Partner("cameroun", "République du Cameroun", "République du Cameroun"),)
+GOVERNMENT = (Partner("cameroun", gettext_lazy("République du Cameroun"),
+                      gettext_lazy("République du Cameroun")),)
 DONORS = (Partner("joint-sdg-fund", "Joint SDG Fund", "Joint SDG Fund"),)
 
 
-def agencies() -> tuple[Partner, ...]:
-    from core.accounts import ORGANIZATION_NAMES  # import tardif : ce module se charge avant les modèles
+def region_name(name: str) -> str:
+    """Le nom d'une région dans la langue de la page (« Extrême-Nord », « Far North ») ; une autre garde le sien."""
+    return str(REGION_NAMES.get(name, name))
 
-    return tuple(Partner(code.lower(), code, ORGANIZATION_NAMES[code]) for code in sorted(AGENCY_CODES))
+
+def agencies() -> tuple[Partner, ...]:
+    from core.accounts import ORGANIZATION_NAMES, organization_label  # import tardif : ce module se charge avant les modèles
+
+    return tuple(Partner(code.lower(), organization_label(code), ORGANIZATION_NAMES[code]) for code in sorted(AGENCY_CODES))
 
 
 @lru_cache(maxsize=None)
@@ -91,6 +101,6 @@ def _shown(partner: Partner) -> dict:
 def groups() -> list[dict]:
     """Ce que montre le bandeau des partenaires : qui met en œuvre, puis qui finance."""
     return [
-        {"title": "Mise en œuvre", "partners": [_shown(partner) for partner in GOVERNMENT + agencies()]},
-        {"title": "Financement", "partners": [_shown(partner) for partner in DONORS]},
+        {"title": gettext("Mise en œuvre"), "partners": [_shown(partner) for partner in GOVERNMENT + agencies()]},
+        {"title": gettext("Financement"), "partners": [_shown(partner) for partner in DONORS]},
     ]

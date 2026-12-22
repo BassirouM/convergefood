@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from django.utils.translation import gettext_lazy
+
 from core.references import Reference, add_missing, csv_rows
 from stock.models import StockItem
 
@@ -15,4 +17,4 @@ def load_items() -> int:
 
 
 def references() -> list[Reference]:
-    return [Reference("articles de stock", StockItem.objects.count, load_items)]
+    return [Reference(gettext_lazy("articles de stock"), StockItem.objects.count, load_items)]

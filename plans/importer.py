@@ -12,6 +12,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
+from django.utils import translation
 
 from core import dates
 from plans.constants import DOMAINS, REGIONS, SECTORS
@@ -112,8 +113,10 @@ def parse_count(value) -> int:
 def _code_from_label(value: str, mapping: dict[str, str]) -> str | None:
     """Accepte le code (« volumes_qualite ») ou le libellé (« Volumes et qualité »)."""
     plain = _plain(value)
+    with translation.override("fr"):
+        french = {code: _plain(str(label)) for code, label in mapping.items()}
     for code, label in mapping.items():
-        if plain in (_plain(code), _plain(label)):
+        if plain in (_plain(code), french[code], _plain(str(label))):
             return code
     return None
 

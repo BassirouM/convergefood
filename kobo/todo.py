@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core.modules import Todo, counted
@@ -16,7 +17,8 @@ def _forms_to_update(user) -> list[Todo]:
     stale = len(forms_to_update())
     if not stale:
         return []
-    return [Todo(counted(stale, "1 formulaire Kobo à mettre à jour", "formulaires Kobo à mettre à jour"),
+    return [Todo(counted(stale, gettext("1 formulaire Kobo à mettre à jour"),
+                         gettext("formulaires Kobo à mettre à jour")),
                  reverse("kobo:sync"), icon="synchroniser")]
 
 
@@ -29,7 +31,8 @@ def _visits_to_validate(user) -> list[Todo]:
     waiting = visits_to_validate(user)
     if not waiting:
         return []
-    return [Todo(counted(waiting, "1 visite de suivi à valider", "visites de suivi à valider"),
+    return [Todo(counted(waiting, gettext("1 visite de suivi à valider"),
+                         gettext("visites de suivi à valider")),
                  reverse("kobo:validation"), icon="visites")]
 
 

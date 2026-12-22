@@ -1,8 +1,8 @@
-{% load fr ui %}<details class="filter-box" open data-fold-on-phone>
-<summary>{% icon "filtre" %}Filtres{% if filters.chips %}<span class="fcount-badge">{{ filters.chips|length }}</span><span class="visually-hidden"> actif{{ filters.chips|length|pluriel }}</span>{% endif %}</summary>
-<form method="get" class="filters" data-autosubmit data-clean-get role="search" aria-label="Filtres">
+{% load fr ui i18n %}<details class="filter-box" open data-fold-on-phone>
+<summary>{% icon "filtre" %}{% translate "Filtres" %}{% if filters.chips %}<span class="fcount-badge">{{ filters.chips|length }}</span><span class="visually-hidden"> {{ filters.chips|length|pluriel:_("actif,actifs") }}</span>{% endif %}</summary>
+<form method="get" class="filters" data-autosubmit data-clean-get role="search" aria-label="{% translate "Filtres" %}">
   {% for field in filters.fields %}
-  <label class="flt{% if field.value %} active{% endif %}">{% if forloop.first %}{% icon "filtre" %}{% endif %}{{ field.label }}&nbsp;:
+  <label class="flt{% if field.value %} active{% endif %}">{% if forloop.first %}{% icon "filtre" %}{% endif %}{{ field.label }}{% dp %}
     <select name="{{ field.key }}">
       <option value="">{{ field.default }}</option>
       {% for value, label in field.choices %}<option value="{{ value }}"{% if value == field.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -11,17 +11,17 @@
   </label>
   {% endfor %}
   {% if filters.has_search %}
-  <label class="flt{% if filters.values.q %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">Rechercher</span>
-    <input type="search" name="q" value="{{ filters.values.q|default:'' }}" placeholder="Coopérative, commune, engagement" maxlength="80">
+  <label class="flt{% if filters.values.q %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">{% translate "Rechercher" %}</span>
+    <input type="search" name="q" value="{{ filters.values.q|default:'' }}" placeholder="{% translate "Coopérative, commune, engagement" %}" maxlength="80">
   </label>
   {% endif %}
-  <button class="btn secondary" type="submit" data-nojs>Filtrer</button>
+  <button class="btn secondary" type="submit" data-nojs>{% translate "Filtrer" %}</button>
 </form>
 </details>
 {% if filters.chips %}
 <div class="chips-active">
-  <span class="visually-hidden">Filtres actifs&nbsp;:</span>
-  {% for chip in filters.chips %}<a class="fchip" href="{{ chip.remove_url }}"><span class="k">{{ chip.label }}&nbsp;:</span> {{ chip.value }}<span class="x" aria-hidden="true">{% icon "fermer" %}</span><span class="visually-hidden">(retirer ce filtre)</span></a>{% endfor %}
-  <a class="reset-link" href="{{ request.path }}">Réinitialiser</a>
+  <span class="visually-hidden">{% translate "Filtres actifs&nbsp;:" %}</span>
+  {% for chip in filters.chips %}<a class="fchip" href="{{ chip.remove_url }}"><span class="k">{{ chip.label }}{% dp %}</span> {{ chip.value }}<span class="x" aria-hidden="true">{% icon "fermer" %}</span><span class="visually-hidden">{% translate "(retirer ce filtre)" %}</span></a>{% endfor %}
+  <a class="reset-link" href="{{ request.path }}">{% translate "Réinitialiser" %}</a>
 </div>
 {% endif %}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from django import forms
 from django.conf import settings
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core import permissions as perms
@@ -15,26 +16,26 @@ from plans.models import Commitment, Cooperative
 
 class SimulationForm(forms.Form):
     cooperative = forms.ModelChoiceField(
-        Cooperative.objects.none(), to_field_name="code", label="Coopérative",
-        error_messages={"required": "Choisissez la coopérative.", "invalid_choice": "Coopérative hors de votre périmètre."},
+        Cooperative.objects.none(), to_field_name="code", label=gettext_lazy("Coopérative"),
+        error_messages={"required": gettext_lazy("Choisissez la coopérative."), "invalid_choice": gettext_lazy("Coopérative hors de votre périmètre.")},
     )
     engagement = forms.ModelChoiceField(
-        Commitment.objects.none(), to_field_name="code", label="Engagement",
-        error_messages={"required": "Choisissez l'engagement.", "invalid_choice": "Engagement inconnu ou hors de votre périmètre."},
+        Commitment.objects.none(), to_field_name="code", label=gettext_lazy("Engagement"),
+        error_messages={"required": "Choisissez l'engagement.", "invalid_choice": gettext_lazy("Engagement inconnu ou hors de votre périmètre.")},
     )
     date_visite = forms.DateField(
-        label="Date de la visite",
-        error_messages={"required": "Indiquez la date de la visite.", "invalid": "Date illisible."},
+        label=gettext_lazy("Date de la visite"),
+        error_messages={"required": gettext_lazy("Indiquez la date de la visite."), "invalid": gettext_lazy("Date illisible.")},
     )
     etat = forms.ChoiceField(
-        label="État", choices=list(STATES.items()), widget=forms.RadioSelect,
-        error_messages={"required": "Choisissez l'état de l'engagement."},
+        label=gettext_lazy("État"), choices=list(STATES.items()), widget=forms.RadioSelect,
+        error_messages={"required": gettext_lazy("Choisissez l'état de l'engagement.")},
     )
-    valeur_atteinte = forms.CharField(label="Valeur atteinte", required=False, max_length=20)
-    commentaire = forms.CharField(label="Commentaire", required=False, max_length=1000, widget=forms.Textarea)
+    valeur_atteinte = forms.CharField(label=gettext_lazy("Valeur atteinte"), required=False, max_length=20)
+    commentaire = forms.CharField(label=gettext_lazy("Commentaire"), required=False, max_length=1000, widget=forms.Textarea)
     photo = forms.ImageField(
-        label="Photo de preuve", required=False,
-        error_messages={"invalid_image": "Ce fichier n'est pas une image lisible."},
+        label=gettext_lazy("Photo de preuve"), required=False,
+        error_messages={"invalid_image": gettext_lazy("Ce fichier n'est pas une image lisible.")},
     )
 
     def __init__(self, *args, user, **kwargs):
@@ -56,22 +57,22 @@ class SimulationForm(forms.Form):
         try:
             value = parse_decimal(self.cleaned_data.get("valeur_atteinte"))
         except SubmissionError as error:
-            raise forms.ValidationError("Valeur illisible : écrivez un nombre, par exemple 6,5.") from error
+            raise forms.ValidationError(gettext("Valeur illisible : écrivez un nombre, par exemple 6,5.")) from error
         if value is not None and value < 0:
-            raise forms.ValidationError("La valeur ne peut pas être négative.")
+            raise forms.ValidationError(gettext("La valeur ne peut pas être négative."))
         return value
 
     def clean_photo(self):
         photo = self.cleaned_data.get("photo")
         if photo and photo.size > settings.MAX_IMAGE_UPLOAD_BYTES:
-            raise forms.ValidationError("Photo trop lourde : 5 Mo au plus.")
+            raise forms.ValidationError(gettext("Photo trop lourde : 5 Mo au plus."))
         return photo
 
     def clean(self):
         data = super().clean()
         cooperative, commitment = data.get("cooperative"), data.get("engagement")
         if cooperative and commitment and commitment.plan.cooperative_id != cooperative.pk:
-            self.add_error("engagement", "Cet engagement n'appartient pas à la coopérative choisie.")
+            self.add_error("engagement", gettext("Cet engagement n'appartient pas à la coopérative choisie."))
         return data
 
     def options(self) -> dict:

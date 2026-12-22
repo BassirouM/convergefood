@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from django.core.files.base import ContentFile
 from django.db import models
 from django.templatetags.static import static
+from django.utils.translation import gettext, gettext_lazy
 
 from core import images, review
 from core.media_files import size_text
@@ -19,24 +20,24 @@ from plans.constants import SECTORS
 from plans.models import Cooperative
 
 THEMES = {
-    "nutrition": "Nutrition",
-    "hygiene": "Hygiène",
-    "post_recolte": "Après la récolte",
-    "genre": "Femmes et décisions",
+    "nutrition": gettext_lazy("Nutrition"),
+    "hygiene": gettext_lazy("Hygiène"),
+    "post_recolte": gettext_lazy("Après la récolte"),
+    "genre": gettext_lazy("Femmes et décisions"),
 }
 THEME_ICONS = {"nutrition": "domaine-nutrition", "hygiene": "goutte", "post_recolte": "stock",
                "genre": "domaine-femmes-jeunes"}
 KINDS = {
-    "causerie": "Causerie",
-    "demonstration": "Démonstration culinaire",
-    "visite": "Visite à domicile",
-    "assemblee": "Séance en assemblée",
+    "causerie": gettext_lazy("Causerie"),
+    "demonstration": gettext_lazy("Démonstration culinaire"),
+    "visite": gettext_lazy("Visite à domicile"),
+    "assemblee": gettext_lazy("Séance en assemblée"),
 }
 FACILITATORS = {
-    "agent": "Agent du partenaire",
-    "animatrice": "Animatrice du partenaire",
-    "relais": "Relais communautaire",
-    "pam": "Équipe nutrition du programme",
+    "agent": gettext_lazy("Agent du partenaire"),
+    "animatrice": gettext_lazy("Animatrice du partenaire"),
+    "relais": gettext_lazy("Relais communautaire"),
+    "pam": gettext_lazy("Équipe nutrition du programme"),
 }
 MONTHS_ALL_YEAR = ""
 
@@ -47,16 +48,16 @@ VIDEO_FOLDER = "sbcc/video"
 ADVICE_IMAGE_FOLDER = "sbcc/conseils"
 # Langues des messages audio : le français et les langues parlées dans les trois régions du projet.
 LANGUAGES = {
-    "fr": "Français",
-    "ff": "Fulfulde",
-    "shu": "Arabe choa",
-    "tui": "Toupouri",
-    "mcn": "Massa",
-    "maf": "Mafa",
-    "kr": "Kanuri",
-    "gya": "Gbaya",
-    "mdd": "Mboum",
-    "autre": "Autre langue",
+    "fr": gettext_lazy("Français"),
+    "ff": gettext_lazy("Fulfulde"),
+    "shu": gettext_lazy("Arabe choa"),
+    "tui": gettext_lazy("Toupouri"),
+    "mcn": gettext_lazy("Massa"),
+    "maf": gettext_lazy("Mafa"),
+    "kr": gettext_lazy("Kanuri"),
+    "gya": gettext_lazy("Gbaya"),
+    "mdd": gettext_lazy("Mboum"),
+    "autre": gettext_lazy("Autre langue"),
 }
 # Formats acceptés pour l'image de l'équipe (noms donnés par Pillow ; « MPO » : photos de certains téléphones).
 ACCEPTED_IMAGE_FORMATS = ("JPEG", "MPO", "PNG", "WEBP")
@@ -85,27 +86,27 @@ def _commons(alt: str, author: str, file_name: str, licence: tuple[str, str] = C
 # Une photo par message, pour la démonstration. L'équipe nutrition la remplace par son image validée
 # (« Changer l'image ») avant un usage réel, notamment pour le consentement des personnes photographiées.
 PHOTOS = {
-    "NUT-01": _commons("Marché de Bafia, au Cameroun : plantains, légumes à feuilles et graines en vente.",
+    "NUT-01": _commons(gettext_lazy("Marché de Bafia, au Cameroun : plantains, légumes à feuilles et graines en vente."),
                        "Bediong", "Vegetable_Market_Scene_in_Bafia_-_Cameroon.jpg"),
-    "NUT-02": _commons("Une mère allaite ses deux bébés, entourée de femmes et d'enfants.",
+    "NUT-02": _commons(gettext_lazy("Une mère allaite ses deux bébés, entourée de femmes et d'enfants."),
                        "Lomoraronald", "A_mother_breastfeeding_her_twin_children_in_South_Sudan.jpg"),
-    "NUT-03": _commons("Deux tasses de bouillie épaisse de mil, avec une cuillère.",
+    "NUT-03": _commons(gettext_lazy("Deux tasses de bouillie épaisse de mil, avec une cuillère."),
                        "T.K. Naliaka", "Rouy_-_soungouf_millet_flour_porridge_5._with_fond%C3%A9_arraw_porridge.jpg"),
-    "NUT-04": _commons("Plateau d'œufs de poule.", "Kondah", "Eggs_1.jpg"),
-    "NUT-05": _commons("Sachet de sel iodé.", "Ethantrott", "Iodized_salt_packet.jpg"),
-    "NUT-06": _commons("Trois femmes préparent un repas ensemble, dehors.", "Sid Mbog", "La_cuisine_au_village_-_5.jpg"),
-    "HYG-01": _commons("Mains lavées au savon sous l'eau qui coule.",
+    "NUT-04": _commons(gettext_lazy("Plateau d'œufs de poule."), "Kondah", "Eggs_1.jpg"),
+    "NUT-05": _commons(gettext_lazy("Sachet de sel iodé."), "Ethantrott", "Iodized_salt_packet.jpg"),
+    "NUT-06": _commons(gettext_lazy("Trois femmes préparent un repas ensemble, dehors."), "Sid Mbog", "La_cuisine_au_village_-_5.jpg"),
+    "HYG-01": _commons(gettext_lazy("Mains lavées au savon sous l'eau qui coule."),
                        "Olivier Moukodi", "Lavage_des_mains_%C3%A0_de_l%27eau_courante.jpg"),
-    "HYG-02": _commons("Bidon d'eau fermé, muni d'un robinet, posé sur un tabouret.",
+    "HYG-02": _commons(gettext_lazy("Bidon d'eau fermé, muni d'un robinet, posé sur un tabouret."),
                        "SAgbley", "Veronica_Bucket_(gallon).jpg"),
-    "REC-01": _commons("Trois hommes étalent le maïs en couche mince pour le sécher au soleil.",
+    "REC-01": _commons(gettext_lazy("Trois hommes étalent le maïs en couche mince pour le sécher au soleil."),
                        "Cut angles", "Spreading_the_maize.jpg"),
-    "REC-02": _commons("Formation au stockage du grain : un groupe autour de sacs de stockage.",
+    "REC-02": _commons(gettext_lazy("Formation au stockage du grain : un groupe autour de sacs de stockage."),
                        "ICIPE", "Icipe_orientation_grain_traders_Africa.jpg",
                        ("CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/deed.fr")),
-    "REC-03": _commons("Une femme trie des grains de maïs sur un van.",
+    "REC-03": _commons(gettext_lazy("Une femme trie des grains de maïs sur un van."),
                        "IRAKOZE Juliette", "Triage_des_graines_de_ma%C3%AFs.jpg"),
-    "GEN-01": _commons("Une femme prend la parole au micro pendant une réunion publique.",
+    "GEN-01": _commons(gettext_lazy("Une femme prend la parole au micro pendant une réunion publique."),
                        "AMISOM Public Information", "2015_10_Karan_Community_Policing-15_(21284479792).jpg",
                        ("CC0", "https://creativecommons.org/publicdomain/zero/1.0/deed.fr")),
 }
@@ -124,24 +125,33 @@ def _size(stored) -> str:
 class MediaContent(review.Reviewed):
     """Ce qu'un message et un conseil ont en commun : la validation par la coordination et le message audio."""
 
-    audio = models.FileField("message audio", upload_to=AUDIO_FOLDER, blank=True, max_length=120)
-    audio_language = models.CharField("langue du message audio", max_length=10, choices=LANGUAGES.items(), blank=True)
+    audio = models.FileField(gettext_lazy("message audio"), upload_to=AUDIO_FOLDER, blank=True, max_length=120)
+    audio_language = models.CharField(gettext_lazy("langue du message audio"), max_length=10, choices=LANGUAGES.items(), blank=True)
 
     class Meta:
         abstract = True
 
     @property
     def _language(self) -> str:
-        return "" if self.audio_language in ("", "autre") else LANGUAGES.get(self.audio_language, "").lower()
+        if self.audio_language in ("", "autre") or self.audio_language not in LANGUAGES:
+            return ""
+        from core.templatetags.fr import english  # import tardif : les gabarits se chargent après les modèles
+
+        name = str(LANGUAGES[self.audio_language])
+        return name if english() else name.lower()  # « en fulfulde », « in Fulfulde »
 
     @property
     def audio_label(self) -> str:
         """« Message audio en fulfulde »."""
-        return f"Message audio en {self._language}" if self._language else "Message audio"
+        if not self._language:
+            return gettext("Message audio")
+        return gettext("Message audio en %(language)s") % {"language": self._language}
 
     @property
     def audio_short_label(self) -> str:
-        return f"Audio en {self._language}" if self._language else "Audio"
+        if not self._language:
+            return gettext("Audio")
+        return gettext("Audio en %(language)s") % {"language": self._language}
 
     @property
     def audio_size(self) -> str:
@@ -149,15 +159,15 @@ class MediaContent(review.Reviewed):
 
 
 class SbccMessage(MediaContent):
-    code = models.CharField("code", max_length=12, unique=True)
-    theme = models.CharField("thème", max_length=20, choices=THEMES.items())
-    title = models.CharField("titre", max_length=120)
-    text = models.TextField("message")
-    audience = models.CharField("public", max_length=80, blank=True)
-    status = models.CharField("statut", max_length=80, blank=True)
+    code = models.CharField(gettext_lazy("code"), max_length=12, unique=True)
+    theme = models.CharField(gettext_lazy("thème"), max_length=20, choices=THEMES.items())
+    title = models.CharField(gettext_lazy("titre"), max_length=120)
+    text = models.TextField(gettext_lazy("message"))
+    audience = models.CharField(gettext_lazy("public"), max_length=80, blank=True)
+    status = models.CharField(gettext_lazy("statut"), max_length=80, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
-    image = models.FileField("image de l'équipe", upload_to=IMAGE_FOLDER, blank=True, max_length=120)
-    image_small = models.FileField("image de l'équipe, version légère", upload_to=IMAGE_FOLDER, blank=True,
+    image = models.FileField(gettext_lazy("image de l'équipe"), upload_to=IMAGE_FOLDER, blank=True, max_length=120)
+    image_small = models.FileField(gettext_lazy("image de l'équipe, version légère"), upload_to=IMAGE_FOLDER, blank=True,
                                    max_length=120)
 
     class Meta:
@@ -223,20 +233,20 @@ class SbccMessage(MediaContent):
 
 class SbccSession(models.Model):
     """Une séance = une soumission du formulaire Kobo « Séance SBCC » (`kobo_id`)."""
-    day = models.DateField("date")
+    day = models.DateField(gettext_lazy("date"))
     cooperative = models.ForeignKey(Cooperative, on_delete=models.PROTECT, related_name="sbcc_sessions")
-    theme = models.CharField("thème", max_length=20, choices=THEMES.items())
-    kind = models.CharField("type", max_length=20, choices=KINDS.items())
-    messages = models.ManyToManyField(SbccMessage, related_name="sessions", blank=True, verbose_name="messages utilisés")
-    facilitator = models.CharField("animée par", max_length=20, choices=FACILITATORS.items())
+    theme = models.CharField(gettext_lazy("thème"), max_length=20, choices=THEMES.items())
+    kind = models.CharField(gettext_lazy("type"), max_length=20, choices=KINDS.items())
+    messages = models.ManyToManyField(SbccMessage, related_name="sessions", blank=True, verbose_name=gettext_lazy("messages utilisés"))
+    facilitator = models.CharField(gettext_lazy("animée par"), max_length=20, choices=FACILITATORS.items())
     women = models.PositiveIntegerField("participantes (femmes)", default=0)
     men = models.PositiveIntegerField("participants (hommes)", default=0)
-    youth = models.PositiveIntegerField("dont jeunes de 15 à 35 ans", default=0)
-    place = models.CharField("lieu", max_length=120, blank=True)
-    notes = models.TextField("notes", blank=True)
-    kobo_id = models.BigIntegerField("identifiant Kobo", unique=True, null=True, blank=True)
-    submitted_by = models.CharField("saisi par (compte Kobo)", max_length=60, blank=True)
-    entered_at = models.DateTimeField("saisi le", null=True, blank=True)
+    youth = models.PositiveIntegerField(gettext_lazy("dont jeunes de 15 à 35 ans"), default=0)
+    place = models.CharField(gettext_lazy("lieu"), max_length=120, blank=True)
+    notes = models.TextField(gettext_lazy("notes"), blank=True)
+    kobo_id = models.BigIntegerField(gettext_lazy("identifiant Kobo"), unique=True, null=True, blank=True)
+    submitted_by = models.CharField(gettext_lazy("saisi par (compte Kobo)"), max_length=60, blank=True)
+    entered_at = models.DateTimeField(gettext_lazy("saisi le"), null=True, blank=True)
 
     class Meta:
         ordering = ["-day", "-kobo_id"]
@@ -256,18 +266,18 @@ class CropAdvice(MediaContent):
     """Conseil pratique pour une filière, à une période de l'année (mois vides : toute l'année).
     Liens souples, par code, vers un article de stock et un produit suivi sur les marchés :
     le module fonctionne même si les modules Stocks ou Prix sont désactivés."""
-    code = models.CharField("code", max_length=12, unique=True)
-    sector = models.CharField("filière", max_length=20, choices=SECTORS.items())
-    months = models.CharField("mois (numéros séparés par des virgules)", max_length=40, blank=True)
-    title = models.CharField("titre", max_length=120)
-    text = models.TextField("conseil")
-    stock_item = models.CharField("article de stock lié", max_length=40, blank=True)
-    price_product = models.CharField("produit suivi sur les marchés", max_length=40, blank=True)
-    status = models.CharField("statut", max_length=80, blank=True)
+    code = models.CharField(gettext_lazy("code"), max_length=12, unique=True)
+    sector = models.CharField(gettext_lazy("filière"), max_length=20, choices=SECTORS.items())
+    months = models.CharField(gettext_lazy("mois (numéros séparés par des virgules)"), max_length=40, blank=True)
+    title = models.CharField(gettext_lazy("titre"), max_length=120)
+    text = models.TextField(gettext_lazy("conseil"))
+    stock_item = models.CharField(gettext_lazy("article de stock lié"), max_length=40, blank=True)
+    price_product = models.CharField(gettext_lazy("produit suivi sur les marchés"), max_length=40, blank=True)
+    status = models.CharField(gettext_lazy("statut"), max_length=80, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
-    image = models.FileField("photo", upload_to=ADVICE_IMAGE_FOLDER, blank=True, max_length=120)
-    image_small = models.FileField("photo, version légère", upload_to=ADVICE_IMAGE_FOLDER, blank=True, max_length=120)
-    video = models.FileField("vidéo", upload_to=VIDEO_FOLDER, blank=True, max_length=120)
+    image = models.FileField(gettext_lazy("photo"), upload_to=ADVICE_IMAGE_FOLDER, blank=True, max_length=120)
+    image_small = models.FileField(gettext_lazy("photo, version légère"), upload_to=ADVICE_IMAGE_FOLDER, blank=True, max_length=120)
+    video = models.FileField(gettext_lazy("vidéo"), upload_to=VIDEO_FOLDER, blank=True, max_length=120)
 
     picture_credit = None  # les photos d'un conseil viennent des agences : pas de crédit à écrire
 

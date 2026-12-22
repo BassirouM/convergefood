@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from django import forms
+from django.utils.text import format_lazy
+from django.utils.translation import gettext, gettext_lazy
 
 from core import identifiers
 from core import permissions as perms
@@ -36,8 +38,10 @@ IDENTIFIER_KIND = {
     perms.LECTEUR: identifiers.EMAIL,
     perms.AGENCY_ADMIN: identifiers.EMAIL,
 }
-KIND_NEEDED = {identifiers.PHONE: "Une coopérative se connecte avec un numéro de téléphone. " + PHONE_NEEDED,
-               identifiers.EMAIL: "Une agence ou une institution se connecte avec une adresse de courriel. " + EMAIL_NEEDED}
+KIND_NEEDED = {
+    identifiers.PHONE: format_lazy("{} {}", gettext_lazy("Une coopérative se connecte avec un numéro de téléphone."), PHONE_NEEDED),
+    identifiers.EMAIL: format_lazy("{} {}", gettext_lazy("Une agence ou une institution se connecte avec une adresse de courriel."), EMAIL_NEEDED),
+}
 
 
 @dataclass
@@ -62,23 +66,23 @@ class _IdentityForm(forms.Form):
     """Ce que tout nouveau compte demande : nom affiché, identifiant, adresse électronique facultative."""
 
     display_name = forms.CharField(
-        label="Nom ou fonction", max_length=80,
-        help_text="Ce que les autres comptes verront. Par exemple : Trésorerie, Secrétariat.",
-        error_messages={"required": "Écrivez le nom ou la fonction."},
+        label=gettext_lazy("Nom ou fonction"), max_length=80,
+        help_text=gettext_lazy("Ce que les autres comptes verront. Par exemple : Trésorerie, Secrétariat."),
+        error_messages={"required": gettext_lazy("Écrivez le nom ou la fonction.")},
     )
     username = forms.CharField(
-        label="Identifiant", max_length=identifiers.MAX_LENGTH,
-        help_text="Le numéro de téléphone pour une coopérative (6 99 11 22 33), l'adresse de courriel pour une agence "
-                  "ou une institution. La personne le tapera pour se connecter.",
+        label=gettext_lazy("Identifiant"), max_length=identifiers.MAX_LENGTH,
+        help_text=gettext_lazy("Le numéro de téléphone pour une coopérative (6 99 11 22 33), l'adresse de courriel pour une agence "
+                  "ou une institution. La personne le tapera pour se connecter."),
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "none", "spellcheck": "false"}),
-        error_messages={"required": "Écrivez le numéro de téléphone ou l'adresse de courriel."},
+        error_messages={"required": gettext_lazy("Écrivez le numéro de téléphone ou l'adresse de courriel.")},
     )
     email = forms.EmailField(
-        label="Adresse électronique (facultatif)", required=False, max_length=254,
-        help_text="Elle sert à recevoir un nouveau code si le mot de passe est oublié. Inutile si l'identifiant est "
-                  "déjà une adresse.",
+        label=gettext_lazy("Adresse électronique (facultatif)"), required=False, max_length=254,
+        help_text=gettext_lazy("Elle sert à recevoir un nouveau code si le mot de passe est oublié. Inutile si l'identifiant est "
+                  "déjà une adresse."),
         widget=forms.EmailInput(attrs={"autocomplete": "off"}),
-        error_messages={"invalid": "Écrivez une adresse électronique complète, par exemple tresorerie@exemple.org."},
+        error_messages={"invalid": gettext_lazy("Écrivez une adresse électronique complète, par exemple tresorerie@exemple.org.")},
     )
 
     def clean_display_name(self):
@@ -93,9 +97,9 @@ class MemberForm(_IdentityForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].label = "Numéro de téléphone"
-        self.fields["username"].help_text = "Ce sera son identifiant pour se connecter. Par exemple : 6 99 11 22 33."
-        self.fields["username"].error_messages["required"] = "Écrivez le numéro de téléphone."
+        self.fields["username"].label = gettext("Numéro de téléphone")
+        self.fields["username"].help_text = gettext("Ce sera son identifiant pour se connecter. Par exemple : 6 99 11 22 33.")
+        self.fields["username"].error_messages["required"] = gettext("Écrivez le numéro de téléphone.")
         self.fields["username"].widget.attrs.update({"inputmode": "tel"})
 
     def clean_username(self):
@@ -106,27 +110,27 @@ class AccountForm(_IdentityForm):
     """Le super administrateur crée un compte : profil, identité, puis les détails de ce profil."""
 
     role = forms.ChoiceField(
-        label="Profil du compte", widget=forms.RadioSelect(attrs={"class": "radios-long"}),
+        label=gettext_lazy("Profil du compte"), widget=forms.RadioSelect(attrs={"class": "radios-long"}),
         choices=[(code, label) for code, label in ROLES if code in CREATABLE_ROLES],
-        error_messages={"required": "Choisissez le profil du compte.",
-                        "invalid_choice": "Choisissez le profil dans la liste."},
+        error_messages={"required": gettext_lazy("Choisissez le profil du compte."),
+                        "invalid_choice": gettext_lazy("Choisissez le profil dans la liste.")},
     )
     cooperative = forms.ModelChoiceField(
-        label="Coopérative", queryset=None, required=False, empty_label="Aucune",
-        help_text="Pour un administrateur ou un membre de coopérative.",
+        label=gettext_lazy("Coopérative"), queryset=None, required=False, empty_label=gettext_lazy("Aucune"),
+        help_text=gettext_lazy("Pour un administrateur ou un membre de coopérative."),
     )
     partner = forms.ModelChoiceField(
-        label="Partenaire", queryset=None, required=False, empty_label="Aucun",
-        help_text="Pour un agent de terrain : il suivra les coopératives de ce partenaire.",
+        label=gettext_lazy("Partenaire"), queryset=None, required=False, empty_label=gettext_lazy("Aucun"),
+        help_text=gettext_lazy("Pour un agent de terrain : il suivra les coopératives de ce partenaire."),
     )
     kobo_username = forms.CharField(
-        label="Nom d'utilisateur Kobo ou MoDa (facultatif)", required=False, max_length=80,
-        help_text="Pour un agent : relie ses saisies sur le terrain à son compte.",
+        label=gettext_lazy("Nom d'utilisateur Kobo ou MoDa (facultatif)"), required=False, max_length=80,
+        help_text=gettext_lazy("Pour un agent : relie ses saisies sur le terrain à son compte."),
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "none", "spellcheck": "false"}),
     )
     organization = forms.ChoiceField(
-        label="Agence ou institution", required=False, choices=[("", "Aucune"), *ORGANIZATIONS],
-        help_text="Pour une agence ou une institution (par exemple le MINADER) ; obligatoire pour un administrateur d'agence.",
+        label=gettext_lazy("Agence ou institution"), required=False, choices=[("", gettext_lazy("Aucune")), *ORGANIZATIONS],
+        help_text=gettext_lazy("Pour une agence ou une institution (par exemple le MINADER) ; obligatoire pour un administrateur d'agence."),
     )
 
     field_order = ["role", "display_name", "username", "email", "cooperative", "partner", "kobo_username",
@@ -154,18 +158,17 @@ class AccountForm(_IdentityForm):
         self._check_identifier(role, cleaned)
         cooperative = cleaned.get("cooperative")
         if role == perms.AGENT and not cleaned.get("partner"):
-            self.add_error("partner", "Choisissez le partenaire de cet agent.")
+            self.add_error("partner", gettext("Choisissez le partenaire de cet agent."))
         if role == perms.AGENCY_ADMIN and cleaned.get("organization") in ("", "PAM"):
-            self.add_error("organization", "Choisissez l'agence de cet administrateur (pas celle de la coordination, qui valide).")
+            self.add_error("organization", gettext("Choisissez l'agence de cet administrateur (pas celle de la coordination, qui valide)."))
         if role in perms.COOP_ROLES and cooperative is None and "cooperative" not in self.errors:
-            self.add_error("cooperative", "Choisissez la coopérative de ce compte.")
+            self.add_error("cooperative", gettext("Choisissez la coopérative de ce compte."))
         if role == perms.COOPERATIVE and cooperative is not None:
             current = UserProfile.objects.filter(role=perms.COOPERATIVE, cooperative=cooperative).select_related("user")
             if current.exists():
-                self.add_error("cooperative", (
-                    f"La coopérative {cooperative.name} a déjà un administrateur ({current[0].user.username}). "
-                    "Pour le remplacer, créez un membre, puis choisissez « Nommer administrateur »."
-                ))
+                self.add_error("cooperative", gettext(
+                    "La coopérative %(name)s a déjà un administrateur (%(username)s). Pour le remplacer, créez un membre, puis choisissez « Nommer administrateur »."
+                ) % {"name": cooperative.name, "username": current[0].user.username})
         return cleaned
 
     def _check_identifier(self, role: str, cleaned: dict) -> None:
@@ -184,8 +187,8 @@ class AccountForm(_IdentityForm):
         qui demande des détails."""
         return [
             FieldGroup("", [self["role"]], list(self.non_field_errors())),
-            FieldGroup("Identité", [self["display_name"], self["username"], self["email"]]),
-            FieldGroup("Pour une coopérative", [self["cooperative"]]),
-            FieldGroup("Pour un agent de terrain", [self["partner"], self["kobo_username"]]),
-            FieldGroup("Pour une agence ou une institution", [self["organization"]]),
+            FieldGroup(gettext("Identité"), [self["display_name"], self["username"], self["email"]]),
+            FieldGroup(gettext("Pour une coopérative"), [self["cooperative"]]),
+            FieldGroup(gettext("Pour un agent de terrain"), [self["partner"], self["kobo_username"]]),
+            FieldGroup(gettext("Pour une agence ou une institution"), [self["organization"]]),
         ]

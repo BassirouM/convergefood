@@ -1,16 +1,16 @@
-{% extends BASE_TEMPLATE %}{% load ui %}
-{% block title %}{% if super_admin %}Créer un compte{% else %}Ajouter un membre{% endif %}{% endblock %}
-{% block head_title %}Membres et accès{% endblock %}
-{% block head_sub %}{% if own_cooperative %}Coopérative {{ own_cooperative.name }}{% endif %}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load ui i18n %}
+{% block title %}{% if super_admin %}{% translate "Créer un compte" %}{% else %}{% translate "Ajouter un membre" %}{% endif %}{% endblock %}
+{% block head_title %}{% translate "Membres et accès" %}{% endblock %}
+{% block head_sub %}{% if own_cooperative %}{% blocktranslate with name=own_cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endif %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     {% if super_admin %}
-    <h1>Créer un compte</h1>
-    <p class="sub">Le compte naît sans mot de passe&nbsp;: la page suivante montre un code de premier accès, à donner à la personne. Un compte de super administrateur ne se crée pas ici.</p>
+    <h1>{% translate "Créer un compte" %}</h1>
+    <p class="sub">{% translate "Le compte naît sans mot de passe&nbsp;: la page suivante montre un code de premier accès, à donner à la personne. Un compte de super administrateur ne se crée pas ici." %}</p>
     {% else %}
-    <h1>Ajouter un membre</h1>
-    <p class="sub">Le membre consultera la coopérative {{ own_cooperative.name }}, sans rien modifier. La page suivante montre son code de premier accès.</p>
+    <h1>{% translate "Ajouter un membre" %}</h1>
+    <p class="sub">{% blocktranslate with name=own_cooperative.name %}Le membre consultera la coopérative {{ name }}, sans rien modifier. La page suivante montre son code de premier accès.{% endblocktranslate %}</p>
     {% endif %}
   </div>
 </div>
@@ -28,8 +28,8 @@
     {% include "core/_champs.html" %}
     {% endif %}
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "ajouter" %}{% if super_admin %}Créer le compte{% else %}Ajouter le membre{% endif %}</button>
-      <a class="btn secondary" href="{% url 'core:access' %}">Annuler</a>
+      <button class="btn" type="submit">{% icon "ajouter" %}{% if super_admin %}{% translate "Créer le compte" %}{% else %}{% translate "Ajouter le membre" %}{% endif %}</button>
+      <a class="btn secondary" href="{% url 'core:access' %}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </div>

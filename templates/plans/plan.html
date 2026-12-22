@@ -1,6 +1,6 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Plan de la coopérative {{ cooperative.name }}{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% blocktranslate with name=cooperative.name %}Plan de la coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
 {% block content %}
 {% include "plans/_entete_cooperative.html" %}

@@ -1,0 +1,7 @@
+{% load ui i18n %}<div lang="{{ lang }}" data-lang="{{ lang }}">
+  <h1>{% translate "Envoi gardé sur ce téléphone" %}</h1>
+  <p>{% translate "Le réseau ne passe pas. Votre saisie n'est pas perdue&nbsp;: elle partira toute seule à la prochaine ouverture de l'application avec du réseau. Vous n'avez rien à refaire." %}</p>
+  <p>{% translate "Tant qu'elle attend, un bandeau le rappelle en haut des pages." %}</p>
+  <p><button type="button" class="btn" data-back>{% icon "retour" %}{% translate "Revenir à la page précédente" %}</button></p>
+  <p class="offline-links"><a href="{% url 'registry:coop_home' %}">{% translate "Ma coopérative" %}</a><a href="{% url 'plans:coop_home' %}">{% translate "Mon plan" %}</a><a href="{% url 'plans:dashboard' %}">{% translate "Tableau de bord" %}</a></p>
+</div>

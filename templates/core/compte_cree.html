@@ -1,19 +1,19 @@
-{% extends BASE_TEMPLATE %}{% load ui %}
-{% block title %}Compte créé{% endblock %}
-{% block head_title %}Membres et accès{% endblock %}
-{% block head_sub %}{% if own_cooperative %}Coopérative {{ own_cooperative.name }}{% endif %}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load ui i18n %}
+{% block title %}{% translate "Compte créé" %}{% endblock %}
+{% block head_title %}{% translate "Membres et accès" %}{% endblock %}
+{% block head_sub %}{% if own_cooperative %}{% blocktranslate with name=own_cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endif %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Compte créé pour {{ account.profile.display_name|default:account.username }}</h1>
+    <h1>{% blocktranslate with name=account.profile.display_name|default:account.username %}Compte créé pour {{ name }}{% endblocktranslate %}</h1>
     <p class="sub">{{ summary }}</p>
   </div>
 </div>
 <section class="card code-card" aria-labelledby="titre-code">
-  {% include "core/_code_contenu.html" with code_label="Code de premier accès" %}
+  {% include "core/_code_contenu.html" with code_label=_("Code de premier accès") %}
   <div class="form-actions">
-    <a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}{% if super_admin %}Créer un autre compte{% else %}Ajouter un autre membre{% endif %}</a>
-    <a class="btn secondary" href="{% url 'core:access' %}">{% icon "retour" %}{% if super_admin %}Retour aux comptes{% else %}Retour aux membres{% endif %}</a>
+    <a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}{% if super_admin %}{% translate "Créer un autre compte" %}{% else %}{% translate "Ajouter un autre membre" %}{% endif %}</a>
+    <a class="btn secondary" href="{% url 'core:access' %}">{% icon "retour" %}{% if super_admin %}{% translate "Retour aux comptes" %}{% else %}{% translate "Retour aux membres" %}{% endif %}</a>
   </div>
 </section>
 {% endblock %}

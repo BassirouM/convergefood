@@ -9,6 +9,8 @@ créé, désactivé ou réactivé ; code donné, envoyé par courriel ou utilis�
 from __future__ import annotations
 
 from django.db.models import Q
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from core import dates
 from core import permissions as perms
@@ -18,23 +20,22 @@ from core.text import fold
 LIMIT = 200
 DETAIL_MAX = 200
 SENTENCES = {
-    AuditEntry.ACCESS_REQUESTED: "{target} a demandé l'accès",
-    AuditEntry.ACCESS_GIVEN: "{actor} a donné l'accès à {target}",
-    AuditEntry.ACCESS_REFUSED: "{actor} a refusé la demande de {target}",
-    AuditEntry.ACCESS_REMOVED: "{actor} a retiré l'accès à {target}",
-    AuditEntry.ACCESS_ALL: "{actor} a donné à {target} l'accès à toutes les coopératives",
-    AuditEntry.ADMINISTRATOR_NAMED: "{actor} a nommé {target} administrateur de la coopérative",
-    AuditEntry.ACCOUNT_CREATED: "{actor} a créé le compte {target}",
-    AuditEntry.ACCOUNT_DISABLED: "{actor} a désactivé le compte {target}",
-    AuditEntry.ACCOUNT_ENABLED: "{actor} a réactivé le compte {target}",
-    AuditEntry.CODE_GIVEN: "{actor} a donné un code à {target}",
-    AuditEntry.CODE_MAILED: "Un code est parti par courriel pour {target}",
-    AuditEntry.CODE_USED: "{target} a choisi son mot de passe avec un code",
-    AuditEntry.PASSWORD_CHANGED: "{target} a changé son mot de passe",
-    AuditEntry.PRODUCTION_OPENED: "Production ouverte depuis la console du serveur : {target} est le premier super "
-                                  "administrateur",
-    AuditEntry.CONSOLE_CODE: "Un code a été créé pour {target} depuis la console du serveur",
-    AuditEntry.BACKUP_DOWNLOADED: "{actor} a téléchargé une sauvegarde",
+    AuditEntry.ACCESS_REQUESTED: _("{target} a demandé l'accès"),
+    AuditEntry.ACCESS_GIVEN: _("{actor} a donné l'accès à {target}"),
+    AuditEntry.ACCESS_REFUSED: _("{actor} a refusé la demande de {target}"),
+    AuditEntry.ACCESS_REMOVED: _("{actor} a retiré l'accès à {target}"),
+    AuditEntry.ACCESS_ALL: _("{actor} a donné à {target} l'accès à toutes les coopératives"),
+    AuditEntry.ADMINISTRATOR_NAMED: _("{actor} a nommé {target} administrateur de la coopérative"),
+    AuditEntry.ACCOUNT_CREATED: _("{actor} a créé le compte {target}"),
+    AuditEntry.ACCOUNT_DISABLED: _("{actor} a désactivé le compte {target}"),
+    AuditEntry.ACCOUNT_ENABLED: _("{actor} a réactivé le compte {target}"),
+    AuditEntry.CODE_GIVEN: _("{actor} a donné un code à {target}"),
+    AuditEntry.CODE_MAILED: _("Un code est parti par courriel pour {target}"),
+    AuditEntry.CODE_USED: _("{target} a choisi son mot de passe avec un code"),
+    AuditEntry.PASSWORD_CHANGED: _("{target} a changé son mot de passe"),
+    AuditEntry.PRODUCTION_OPENED: _("Production ouverte depuis la console du serveur : {target} est le premier super administrateur"),
+    AuditEntry.CONSOLE_CODE: _("Un code a été créé pour {target} depuis la console du serveur"),
+    AuditEntry.BACKUP_DOWNLOADED: _("{actor} a téléchargé une sauvegarde"),
 }
 
 
@@ -60,7 +61,8 @@ def record(action: str, *, actor=None, target=None, cooperative=None, detail: st
 def sentence(entry: AuditEntry) -> str:
     """La ligne en une phrase : « coop.esp a donné l'accès à membre.esp »."""
     pattern = SENTENCES.get(entry.action, entry.get_action_display())
-    return pattern.format(actor=entry.actor_name or "Un compte effacé", target=entry.target_name or "un compte effacé")
+    return pattern.format(actor=entry.actor_name or gettext("Un compte effacé"),
+                          target=entry.target_name or gettext("un compte effacé"))
 
 
 def entries_for(user, query: str = "", limit: int = LIMIT) -> list[AuditEntry]:

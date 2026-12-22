@@ -1,17 +1,17 @@
-{% load fr ui %}{% if back_url %}<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{{ back_label }}</a>{% endif %}
+{% load fr ui i18n %}{% if back_url %}<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{{ back_label }}</a>{% endif %}
 {% if not IS_COOP %}
 <div class="coop-head">
   <div>
-    <h1>Coopérative {{ cooperative.name }}</h1>
+    <h1>{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}</h1>
     <div class="coop-facts">
       <span>{% icon "lieu" %}{{ cooperative.commune }} ({{ cooperative.department }})</span>
-      <span>{% icon "cooperative" %}Filière {{ cooperative.get_sector_display }}</span>
-      <span>{% icon "utilisateur" %}{{ cooperative.members|nombre }} membres dont {{ cooperative.women_members|nombre }} femmes</span>
-      {% if cooperative.partner %}<span>{% icon "verifie" %}Suivie par le {{ cooperative.partner.name|initiale_minuscule }}</span>{% endif %}
+      <span>{% icon "cooperative" %}{% blocktranslate with sector=cooperative.get_sector_display %}Filière {{ sector }}{% endblocktranslate %}</span>
+      <span>{% icon "utilisateur" %}{% blocktranslate with members=cooperative.members|nombre women=cooperative.women_members|nombre %}{{ members }} membres dont {{ women }} femmes{% endblocktranslate %}</span>
+      {% if cooperative.partner %}<span>{% icon "verifie" %}{% blocktranslate with partner=cooperative.partner.name|initiale_minuscule %}Suivie par le {{ partner }}{% endblocktranslate %}</span>{% endif %}
     </div>
   </div>
 </div>
 {% endif %}
-<nav class="tabs" aria-label="Rubriques de la coopérative">
+<nav class="tabs" aria-label="{% translate "Rubriques de la coopérative" %}">
   {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.on %} class="on" aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
 </nav>

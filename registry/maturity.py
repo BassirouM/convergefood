@@ -9,21 +9,24 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from django.utils import translation
+from django.utils.translation import gettext, gettext_lazy
+
 from core import dates
 from core import permissions as perms
 from core.text import fold
 
 DOMAINS = (
-    ("gouvernance", "Gouvernance"),
-    ("gestion", "Gestion"),
-    ("production", "Production"),
-    ("commercialisation", "Commercialisation"),
-    ("transformation", "Transformation"),
-    ("post_recolte", "Post-récolte et qualité"),
-    ("inclusion", "Inclusion"),
-    ("climat", "Climat et environnement"),
-    ("nutrition", "Nutrition"),
-    ("digitalisation", "Digitalisation"),
+    ("gouvernance", gettext_lazy("Gouvernance")),
+    ("gestion", gettext_lazy("Gestion")),
+    ("production", gettext_lazy("Production")),
+    ("commercialisation", gettext_lazy("Commercialisation")),
+    ("transformation", gettext_lazy("Transformation")),
+    ("post_recolte", gettext_lazy("Post-récolte et qualité")),
+    ("inclusion", gettext_lazy("Inclusion")),
+    ("climat", gettext_lazy("Climat et environnement")),
+    ("nutrition", gettext_lazy("Nutrition")),
+    ("digitalisation", gettext_lazy("Digitalisation")),
 )
 DOMAIN_LABELS = dict(DOMAINS)
 SHOWN = 3  # atouts et points à renforcer : les trois domaines les mieux et les moins bien notés
@@ -33,7 +36,9 @@ def _plain(label: str) -> str:
     return " ".join(fold(label).replace("/", " ").replace("-", " ").replace("&", " ").split())
 
 
-ALIASES = {_plain(label): key for key, label in DOMAINS} | {
+with translation.override("fr"):  # les fiches du diagnostic sont en français
+    _FRENCH = {_plain(str(label)): key for key, label in DOMAINS}
+ALIASES = _FRENCH | {
     "post recolte qualite": "post_recolte", "post recolte": "post_recolte", "climat environnement": "climat",
     "climat": "climat", "digital": "digitalisation", "numerique": "digitalisation",
 }
@@ -125,17 +130,18 @@ def can_record(user) -> bool:
 
 def _check(cooperative, assessed_on: date, scores: dict, current=None) -> None:
     if assessed_on > dates.today():
-        raise MaturityError("La date ne peut pas être dans le futur.")
-    missing = [label for key, label in DOMAINS if scores.get(key) is None]
+        raise MaturityError(gettext("La date ne peut pas être dans le futur."))
+    missing = [str(label) for key, label in DOMAINS if scores.get(key) is None]
     if missing:
-        raise MaturityError("Notez chaque domaine, de 0 à 100. Manque : " + ", ".join(missing) + ".")
+        raise MaturityError(gettext("Notez chaque domaine, de 0 à 100. Manque : %(missing)s.") % {
+            "missing": ", ".join(missing)})
     if any(not 0 <= value <= 100 for value in scores.values()):
-        raise MaturityError("Chaque note va de 0 à 100.")
+        raise MaturityError(gettext("Chaque note va de 0 à 100."))
     reference = cooperative.maturity.filter(is_reference=True).first()
     is_reference = current is not None and current.is_reference
     if reference is not None and not is_reference and assessed_on <= reference.assessed_on:
-        raise MaturityError(f"Une évaluation de suivi vient après la situation de référence "
-                            f"({reference.assessed_on:%d/%m/%Y}).")
+        raise MaturityError(gettext("Une évaluation de suivi vient après la situation de référence (%(date)s).") % {
+            "date": f"{reference.assessed_on:%d/%m/%Y}"})
 
 
 def record(cooperative, data: dict, by):
@@ -143,7 +149,7 @@ def record(cooperative, data: dict, by):
     from registry.models import MaturityAssessment
 
     if not can_record(by):
-        raise MaturityError("Seule la coordination tient le profil de maturité.")
+        raise MaturityError(gettext("Seule la coordination tient le profil de maturité."))
     scores = {key: data[key] for key, _label in DOMAINS if data.get(key) is not None}
     _check(cooperative, data["assessed_on"], scores)
     first = not cooperative.maturity.exists()
@@ -155,7 +161,7 @@ def record(cooperative, data: dict, by):
 def correct(assessment, data: dict, by):
     """Corrige une évaluation, la situation de référence comprise : elle reste la référence."""
     if not can_record(by):
-        raise MaturityError("Seule la coordination corrige le profil de maturité.")
+        raise MaturityError(gettext("Seule la coordination corrige le profil de maturité."))
     scores = {key: data[key] for key, _label in DOMAINS if data.get(key) is not None}
     _check(assessment.cooperative, data["assessed_on"], scores, current=assessment)
     assessment.assessed_on, assessment.source = data["assessed_on"], data["source"].strip()

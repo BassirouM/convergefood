@@ -1,14 +1,14 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block head_title %}{{ title }}{% endblock %}
 {% block content %}
 {% if not IS_COOP %}<div class="page-head"><div><h1>{{ title }}</h1></div></div>{% endif %}
 <section class="{% if IS_COOP %}m-card{% else %}card{% endif %}">
   <div class="empty">
-    <p>La liste des {{ what }} n'est pas encore chargée&nbsp;: ce formulaire ne peut pas s'ouvrir.</p>
-    {% if can_load %}<p><a href="{% url 'core:modules' %}#referentiels">Charger les listes de référence</a> depuis la page Modules.</p>
-    {% else %}<p>La coordination du programme la charge une seule fois pour tous. Prévenez votre sous-bureau.</p>{% endif %}
-    <p><a class="btn secondary" href="{{ back_url }}">{% icon "retour" %}Retour</a></p>
+    <p>{% blocktranslate %}La liste des {{ what }} n'est pas encore chargée&nbsp;: ce formulaire ne peut pas s'ouvrir.{% endblocktranslate %}</p>
+    {% if can_load %}{% url 'core:modules' as modules_url %}<p>{% blocktranslate %}<a href="{{ modules_url }}#referentiels">Charger les listes de référence</a> depuis la page Modules.{% endblocktranslate %}</p>
+    {% else %}<p>{% translate "La coordination du programme la charge une seule fois pour tous. Prévenez votre sous-bureau." %}</p>{% endif %}
+    <p><a class="btn secondary" href="{{ back_url }}">{% icon "retour" %}{% translate "Retour" %}</a></p>
   </div>
 </section>
 {% endblock %}

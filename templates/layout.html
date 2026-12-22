@@ -1,27 +1,27 @@
-{% load static fr ui %}<!doctype html>
-<html lang="fr">
+{% load static fr ui i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if TEST_SITE %}{{ TEST_SITE }}&nbsp;: {% endif %}{% block title %}Accueil{% endblock %} – ConvergeFood</title>
+<title>{% if TEST_SITE %}{% blocktranslate %}{{ TEST_SITE }}&nbsp;: {% endblocktranslate %}{% endif %}{% block title %}{% translate "Accueil" %}{% endblock %} – ConvergeFood</title>
 <meta name="theme-color" content="{{ THEME_COLOR|default:"#006BA6" }}">
 <meta name="robots" content="noindex, nofollow">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest{% if LANGUAGE_CODE == 'en' %}?lang=en{% endif %}">
 <link rel="icon" type="image/png" sizes="48x48" href="{% static 'icons/favicon-48'|add:ICON_SUFFIX|add:'.png' %}">
 <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon'|add:ICON_SUFFIX|add:'.png' %}">
 <meta name="apple-mobile-web-app-title" content="{{ APP_SHORT_NAME|default:"ConvergeFood" }}">
 <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ STATIC_VERSION }}">
-<script src="{% static 'js/app.js' %}?v={{ STATIC_VERSION }}" defer></script>
+{% textes_js %}<script src="{% static 'js/app.js' %}?v={{ STATIC_VERSION }}" defer></script>
 </head>
 <body class="{% if TEST_SITE %}is-test {% endif %}{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
-<a class="skip" href="#contenu">Aller au contenu</a>
-{% if TEST_SITE %}<p class="test-site"><b>{{ TEST_SITE }}</b>&nbsp;: {{ TEST_SITE_USE }}</p>{% endif %}
+<a class="skip" href="#contenu">{% translate "Aller au contenu" %}</a>
+{% if TEST_SITE %}<p class="test-site">{% blocktranslate with site=TEST_SITE use=TEST_SITE_USE %}<b>{{ site }}</b>&nbsp;: {{ use }}{% endblocktranslate %}</p>{% endif %}
 <div class="install-bar" data-install-bar hidden>
-  <p><b>Installer l'application sur ce téléphone</b> <span data-install-how data-iphone="Touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;»." hidden></span></p>
+  <p><b>{% translate "Installer l'application sur ce téléphone" %}</b> <span data-install-how data-iphone="{% translate "Touchez le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;»." %}" hidden></span></p>
   <div class="install-actions">
-    <button class="btn" type="button" data-install hidden>{% icon "telecharger" %}Installer</button>
-    <button class="btn secondary" type="button" data-install-later>Plus tard</button>
+    <button class="btn" type="button" data-install hidden>{% icon "telecharger" %}{% translate "Installer" %}</button>
+    <button class="btn secondary" type="button" data-install-later>{% translate "Plus tard" %}</button>
   </div>
 </div>
 {% block layout %}{% endblock %}

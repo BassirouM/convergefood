@@ -1,8 +1,10 @@
 """Le socle : l'accueil, les comptes, les droits et le partage. Toujours actif."""
+from django.utils.translation import gettext_lazy as _
+
 from core.modules import ModuleSpec, NavEntry
 
 MODULE = ModuleSpec(
-    "socle", "Socle de la plateforme", "Accueil, comptes, droits, partage et réglages.", "accueil",
+    "socle", _("Socle de la plateforme"), _("Accueil, comptes, droits, partage et réglages."), "accueil",
     order=0, urls="core.urls", listed=False,
-    nav=(NavEntry("home", "Accueil", "accueil", "core:home", order=10, prefixes=("/modules/",), group="suivi"),),
+    nav=(NavEntry("home", _("Accueil"), "accueil", "core:home", order=10, prefixes=("/modules/",), group="suivi"),),
 )

@@ -116,7 +116,6 @@ KOBO_SUBMISSION_URL = env_str("KOBO_SUBMISSION_URL", kobo_submission_default(KOB
 KOBO_WEBHOOK_TOKEN = env_str("KOBO_WEBHOOK_TOKEN")
 
 SITE_URL = env_str("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
-COOP_DASHBOARD_SCOPE = env_str("COOP_DASHBOARD_SCOPE", "all")
 APP_VERSION = env_str("APP_VERSION", "1.0.0")
 
 # Modules actifs. « tous » (ou rien) : tous les modules installés. Sinon, les noms à garder, séparés par des virgules
@@ -193,6 +192,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Langue de la page : celle du compte, sinon celle choisie sur ce navigateur, sinon le français.
+    "core.language.LanguageMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "core.middleware.AccessGateMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -212,6 +213,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.app",
@@ -307,7 +309,15 @@ SECURE_CSP = {
 }
 
 # --- Langue, fuseau ------------------------------------------------------------
+# Le site parle français et anglais (core/language.py) ; le français reste la langue de départ. Les traductions
+# anglaises sont dans locale/en/LC_MESSAGES (mises à jour par outils/traductions.py).
 LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", "Français"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SECURE = PUBLIC_URL.startswith("https://")
 TIME_ZONE = "Africa/Douala"
 USE_I18N = True
 USE_TZ = True

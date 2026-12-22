@@ -6,12 +6,13 @@ Le solde n'est jamais stocké : il se recalcule à partir des mouvements.
 from __future__ import annotations
 
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 from core.text_db import Plain
 from plans.models import Cooperative
 
 IN, OUT = "entree", "sortie"
-KINDS = {IN: "Entrée", OUT: "Sortie"}
+KINDS = {IN: gettext_lazy("Entrée"), OUT: gettext_lazy("Sortie")}
 IN_REASONS = ("Apport des membres", "Achat", "Usinage du paddy", "Production", "Ajustement d'inventaire")
 OUT_REASONS = ("Vente", "Livraison aux cantines scolaires (PAM)", "Envoi à l'usinage", "Perte",
                "Utilisation au magasin", "Consommation (élevage)", "Ajustement d'inventaire")
@@ -19,9 +20,9 @@ REASONS = {IN: IN_REASONS, OUT: OUT_REASONS}
 
 
 class StockItem(models.Model):
-    code = models.CharField("code", max_length=30, unique=True)
-    label = models.CharField("libellé", max_length=80)
-    unit = models.CharField("unité", max_length=30)
+    code = models.CharField(gettext_lazy("code"), max_length=30, unique=True)
+    label = models.CharField(gettext_lazy("libellé"), max_length=80)
+    unit = models.CharField(gettext_lazy("unité"), max_length=30)
     position = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
 
     class Meta:
@@ -34,9 +35,9 @@ class StockItem(models.Model):
 
 
 class StockThreshold(models.Model):
-    cooperative = models.ForeignKey(Cooperative, verbose_name="coopérative", on_delete=models.CASCADE,
+    cooperative = models.ForeignKey(Cooperative, verbose_name=gettext_lazy("coopérative"), on_delete=models.CASCADE,
                                     related_name="stock_thresholds")
-    item = models.ForeignKey(StockItem, verbose_name="article", on_delete=models.CASCADE, related_name="thresholds")
+    item = models.ForeignKey(StockItem, verbose_name=gettext_lazy("article"), on_delete=models.CASCADE, related_name="thresholds")
     threshold = models.DecimalField("seuil d'alerte", max_digits=12, decimal_places=2)
 
     class Meta:
@@ -50,17 +51,17 @@ class StockThreshold(models.Model):
 
 
 class StockMovement(models.Model):
-    kobo_id = models.BigIntegerField("_id Kobo", unique=True)
-    cooperative = models.ForeignKey(Cooperative, verbose_name="coopérative", on_delete=models.CASCADE,
+    kobo_id = models.BigIntegerField(gettext_lazy("_id Kobo"), unique=True)
+    cooperative = models.ForeignKey(Cooperative, verbose_name=gettext_lazy("coopérative"), on_delete=models.CASCADE,
                                     related_name="stock_movements")
-    item = models.ForeignKey(StockItem, verbose_name="article", on_delete=models.PROTECT, related_name="movements")
-    day = models.DateField("date")
-    kind = models.CharField("type", max_length=10, choices=list(KINDS.items()))
-    reason = models.CharField("motif", max_length=60)
-    quantity = models.DecimalField("quantité", max_digits=12, decimal_places=2)
-    document = models.CharField("pièce justificative", max_length=120, blank=True)
-    submitted_by = models.CharField("saisi par (compte Kobo)", max_length=60, blank=True)
-    entered_at = models.DateTimeField("saisi le", null=True, blank=True)
+    item = models.ForeignKey(StockItem, verbose_name=gettext_lazy("article"), on_delete=models.PROTECT, related_name="movements")
+    day = models.DateField(gettext_lazy("date"))
+    kind = models.CharField(gettext_lazy("type"), max_length=10, choices=list(KINDS.items()))
+    reason = models.CharField(gettext_lazy("motif"), max_length=60)
+    quantity = models.DecimalField(gettext_lazy("quantité"), max_digits=12, decimal_places=2)
+    document = models.CharField(gettext_lazy("pièce justificative"), max_length=120, blank=True)
+    submitted_by = models.CharField(gettext_lazy("saisi par (compte Kobo)"), max_length=60, blank=True)
+    entered_at = models.DateTimeField(gettext_lazy("saisi le"), null=True, blank=True)
 
     class Meta:
         # Le même jour, les entrées passent avant les sorties (« entree » < « sortie »).

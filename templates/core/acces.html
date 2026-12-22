@@ -1,41 +1,41 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}{% if super_admin %}Comptes et accès{% else %}Membres et accès{% endif %}{% endblock %}
-{% block head_title %}Membres et accès{% endblock %}
-{% block head_sub %}{% if own_cooperative %}Coopérative {{ own_cooperative.name }}{% endif %}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% if super_admin %}{% translate "Comptes et accès" %}{% else %}{% translate "Membres et accès" %}{% endif %}{% endblock %}
+{% block head_title %}{% translate "Membres et accès" %}{% endblock %}
+{% block head_sub %}{% if own_cooperative %}{% blocktranslate with name=own_cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endif %}{% endblock %}
 {% block content %}
 {% if super_admin %}
 <div class="page-head">
   <div>
-    <h1>Comptes et accès</h1>
-    <p class="sub">Tous les comptes, par profil. Vous seul créez un compte hors coopérative, le désactivez, donnez l'accès à toutes les coopératives ou nommez l'administrateur d'une coopérative.</p>
+    <h1>{% translate "Comptes et accès" %}</h1>
+    <p class="sub">{% translate "Tous les comptes, par profil. Vous seul créez un compte hors coopérative, le désactivez, donnez l'accès à toutes les coopératives ou nommez l'administrateur d'une coopérative." %}</p>
   </div>
   <div class="actions">
-    <a class="btn secondary" href="{% url 'core:access_journal' %}">{% icon "horloge" %}Journal des accès</a>
-    <a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}Créer un compte</a>
+    <a class="btn secondary" href="{% url 'core:access_journal' %}">{% icon "horloge" %}{% translate "Journal des accès" %}</a>
+    <a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}{% translate "Créer un compte" %}</a>
   </div>
 </div>
-<form method="get" class="filters acc-search" role="search" aria-label="Chercher un compte">
-  <label class="flt{% if query %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">Chercher un compte</span>
-    <input type="search" name="q" value="{{ query }}" placeholder="Identifiant, nom ou coopérative" maxlength="80">
+<form method="get" class="filters acc-search" role="search" aria-label="{% translate "Chercher un compte" %}">
+  <label class="flt{% if query %} active{% endif %}">{% icon "rechercher" %}<span class="visually-hidden">{% translate "Chercher un compte" %}</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Identifiant, nom ou coopérative" %}" maxlength="80">
   </label>
-  <button class="btn secondary" type="submit">Chercher</button>
-  {% if query %}<a class="reset-link" href="{% url 'core:access' %}">Tout afficher</a>{% endif %}
+  <button class="btn secondary" type="submit">{% translate "Chercher" %}</button>
+  {% if query %}<a class="reset-link" href="{% url 'core:access' %}">{% translate "Tout afficher" %}</a>{% endif %}
 </form>
-{% if nothing_found %}<p class="acc-empty">Aucun compte ne correspond à «&nbsp;{{ query }}&nbsp;». Cherchez une partie de l'identifiant, du nom ou de la coopérative.</p>{% endif %}
+{% if nothing_found %}<p class="acc-empty">{% blocktranslate %}Aucun compte ne correspond à «&nbsp;{{ query }}&nbsp;». Cherchez une partie de l'identifiant, du nom ou de la coopérative.{% endblocktranslate %}</p>{% endif %}
 {% else %}
-<p class="m-lead">Vous administrez la coopérative&nbsp;: vous êtes le seul compte qui modifie ses informations et qui donne l'accès aux membres. Les membres consultent, sans rien changer.</p>
-<p class="acc-add"><a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}Ajouter un membre</a></p>
+<p class="m-lead">{% translate "Vous administrez la coopérative&nbsp;: vous êtes le seul compte qui modifie ses informations et qui donne l'accès aux membres. Les membres consultent, sans rien changer." %}</p>
+<p class="acc-add"><a class="btn" href="{% url 'core:add_account' %}">{% icon "ajouter" %}{% translate "Ajouter un membre" %}</a></p>
 {% endif %}
 
 {% if not query or pending_rows %}
 <section class="acc-section" aria-labelledby="titre-demandes">
-  <h2 id="titre-demandes">Demandes en attente <span class="count-num">{{ pending_rows|length }}</span></h2>
+  <h2 id="titre-demandes">{% translate "Demandes en attente" %} <span class="count-num">{{ pending_rows|length }}</span></h2>
   {% if pending_rows %}
   <ul class="acc-list">
     {% for row in pending_rows %}{% include "core/_acces_ligne.html" %}{% endfor %}
   </ul>
   {% else %}
-  <p class="acc-empty">Aucune demande en attente. Un membre qui ouvre le lien de l'application choisit «&nbsp;Demander un accès&nbsp;» puis sa coopérative&nbsp;: sa demande apparaît ici.</p>
+  <p class="acc-empty">{% translate "Aucune demande en attente. Un membre qui ouvre le lien de l'application choisit «&nbsp;Demander un accès&nbsp;» puis sa coopérative&nbsp;: sa demande apparaît ici." %}</p>
   {% endif %}
 </section>
 {% endif %}
@@ -51,7 +51,7 @@
 
 {% if not query or member_rows %}
 <section class="acc-section" aria-labelledby="titre-membres">
-  <h2 id="titre-membres">{% if super_admin %}Coopératives&nbsp;: administrateurs et membres{% else %}Membres{% endif %} <span class="count-num">{{ member_rows|length }}</span></h2>
+  <h2 id="titre-membres">{% if super_admin %}{% translate "Coopératives&nbsp;: administrateurs et membres" %}{% else %}{% translate "Membres" %}{% endif %} <span class="count-num">{{ member_rows|length }}</span></h2>
   <ul class="acc-list">
     {% for row in member_rows %}{% include "core/_acces_ligne.html" %}{% endfor %}
   </ul>
@@ -60,7 +60,7 @@
 
 {% if disabled_rows %}
 <section class="acc-section" aria-labelledby="titre-desactives">
-  <h2 id="titre-desactives">Comptes désactivés <span class="count-num">{{ disabled_rows|length }}</span></h2>
+  <h2 id="titre-desactives">{% translate "Comptes désactivés" %} <span class="count-num">{{ disabled_rows|length }}</span></h2>
   <ul class="acc-list">
     {% for row in disabled_rows %}{% include "core/_acces_ligne.html" %}{% endfor %}
   </ul>
@@ -68,12 +68,12 @@
 {% endif %}
 
 {% if not super_admin %}
-<p class="coop-link"><a href="{% url 'core:access_journal' %}">{% icon "horloge" %}Journal des accès de la coopérative</a></p>
+<p class="coop-link"><a href="{% url 'core:access_journal' %}">{% icon "horloge" %}{% translate "Journal des accès de la coopérative" %}</a></p>
 {% endif %}
 
 {% if closed_rows %}
 <details class="acc-section acc-history">
-  <summary>Réponses passées ({{ closed_rows|length }})</summary>
+  <summary>{% blocktranslate with count=closed_rows|length %}Réponses passées ({{ count }}){% endblocktranslate %}</summary>
   <ul class="acc-list">
     {% for row in closed_rows %}{% include "core/_acces_ligne.html" %}{% endfor %}
   </ul>

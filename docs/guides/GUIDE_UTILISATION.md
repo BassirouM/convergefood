@@ -84,6 +84,22 @@ Un nouveau compte n'a pas encore de mot de passe. La personne reçoit un code de
 
 *La demande d'accès d'un membre.*
 
+### Choisir la langue : français ou anglais
+
+Le site s'affiche en français ou en anglais. Le français est la langue de départ.
+
+1. Sur la page de connexion, touchez « English » : la page passe en anglais.
+2. Une fois connecté, le même choix se trouve dans le menu du compte.
+3. Touchez « Français » pour revenir au français.
+
+> Le choix suit le compte sur tous ses appareils. Les courriels (code de premier accès, résumé du lundi) arrivent dans la langue choisie.
+
+> Les données saisies (noms, commentaires, messages des agences) et les formulaires Kobo restent en français.
+
+![La page de connexion en anglais.](images/connexion-anglais-telephone.png)
+
+*La page de connexion en anglais.*
+
 ### Le numéro vert
 
 Une plainte, une suggestion, une question : appelez le numéro vert du PAM, le 8099. L'appel est gratuit. Le numéro est sur la page de connexion et, pour les coopératives, dans « Plus ».
@@ -147,7 +163,7 @@ La coordination suit toutes les coopératives. Elle confirme ce que les coopéra
 1. Dans le menu, ouvrez « Tableau de bord ».
 2. Choisissez les filtres : région, partenaire, filière, coopérative, domaine, mois.
 3. Lisez la part des engagements réalisés, ce qui est à surveiller, puis la ligne de chaque coopérative : une case par engagement.
-4. Touchez « Télécharger (Excel) » pour emporter les chiffres.
+4. Touchez « Télécharger les données (Excel) » pour emporter les chiffres.
 
 ![Le tableau de bord.](images/tableau-de-bord-ordinateur.png)
 
@@ -155,7 +171,7 @@ La coordination suit toutes les coopératives. Elle confirme ce que les coopéra
 
 ### Le plan d'une coopérative
 
-1. Ouvrez « Plans d'engagement », puis une coopérative.
+1. Dans le menu, ouvrez « Coopératives », puis une coopérative.
 2. Chaque case est un engagement : réalisé, en cours, en retard ou pas commencé.
 3. Ouvrez un engagement pour voir ses visites, ses photos et ses déclarations.
 4. Les onglets en haut mènent aux visites, au stock, à la nutrition, à la fiche et au profil de la coopérative.
@@ -246,7 +262,7 @@ Le profil vient des fiches du diagnostic des coopératives : dix domaines noté
 
 ### Importer les plans et les fiches du diagnostic
 
-1. Ouvrez « Import ».
+1. Dans le menu, ouvrez « Coopératives », puis touchez « Importer des plans ».
 2. Pour les plans : téléchargez le modèle Excel, remplissez-le, puis importez-le.
 3. Pour les fiches du diagnostic : touchez « Importer les fiches du diagnostic » et choisissez le document Word des fiches.
 4. Lisez l'aperçu : chaque fiche, la coopérative qu'elle met à jour ou crée. Puis confirmez.
@@ -366,7 +382,7 @@ Les agences des Nations unies, le MINADER et les autres institutions voient les 
 
 1. Connectez-vous avec votre adresse de courriel.
 2. L'accueil résume chaque module ; le tableau de bord a les mêmes filtres que pour la coordination.
-3. Touchez « Télécharger (Excel) » pour emporter les chiffres.
+3. Touchez « Télécharger les données (Excel) » pour emporter les chiffres.
 
 ![L'accueil d'une agence.](images/agence-accueil-ordinateur.png)
 
@@ -375,6 +391,18 @@ Les agences des Nations unies, le MINADER et les autres institutions voient les 
 ![Le tableau de bord, en lecture.](images/agence-tableau-de-bord-ordinateur.png)
 
 *Le tableau de bord, en lecture.*
+
+### Lire le site en anglais
+
+1. Sur la page de connexion, ou dans le menu du compte, touchez « English ».
+2. Menus, tableaux, graphiques, exports Excel et courriels passent en anglais.
+3. Le choix suit votre compte sur tous vos appareils ; « Français » revient au français.
+
+> Les données saisies (noms, commentaires, messages) et les formulaires Kobo restent en français.
+
+![Le tableau de bord en anglais.](images/agence-tableau-de-bord-anglais-ordinateur.png)
+
+*Le tableau de bord en anglais.*
 
 ### Le profil d'une coopérative
 
@@ -444,6 +472,14 @@ L'administrateur de la coopérative (une personne désignée) met à jour les in
 ![L'accueil d'une coopérative.](images/coop-accueil-telephone.png)
 
 *L'accueil d'une coopérative.*
+
+### Votre coopérative, et elle seule
+
+Le compte d'une coopérative, administrateur ou membre, ne montre que cette coopérative : accueil, plan, stocks, prix, alertes, documents et tableau de bord. Les autres coopératives n'y apparaissent jamais.
+
+![Le tableau de bord du compte d'une coopérative : sa coopérative seulement.](images/coop-tableau-de-bord-telephone.png)
+
+*Le tableau de bord du compte d'une coopérative : sa coopérative seulement.*
 
 ### Mon plan
 

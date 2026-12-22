@@ -1,19 +1,19 @@
-{% extends "base.html" %}{% load ui %}
-{% block title %}Réinitialiser les données{% endblock %}
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Réinitialiser les données" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Réinitialiser les données</h1>
-    <p class="sub">À faire après une présentation, pour la suivante.</p>
+    <h1>{% translate "Réinitialiser les données" %}</h1>
+    <p class="sub">{% translate "À faire après une présentation, pour la suivante." %}</p>
   </div>
 </div>
 <section class="card form-card">
-  <p>Toutes les données reviennent à leur état du lundi 19 avril 2027&nbsp;: plans et visites, fiches et documents des coopératives, stocks, prix, séances, courriels et comptes de test.</p>
-  <p>Ce qui a été saisi pendant la présentation est effacé. Les comptes créés à la main sont gardés. Comptez une vingtaine de secondes.</p>
+  <p>{% translate "Toutes les données reviennent à leur état du lundi 19 avril 2027&nbsp;: plans et visites, fiches et documents des coopératives, stocks, prix, séances, courriels et comptes de test." %}</p>
+  <p>{% translate "Ce qui a été saisi pendant la présentation est effacé. Les comptes créés à la main sont gardés. Comptez une vingtaine de secondes." %}</p>
   <form method="post" class="form-actions">
     {% csrf_token %}
-    <button class="btn danger" type="submit">{% icon "synchroniser" %}Réinitialiser les données</button>
-    <a class="btn secondary" href="{% url 'core:home' %}">Annuler</a>
+    <button class="btn danger" type="submit">{% icon "synchroniser" %}{% translate "Réinitialiser les données" %}</button>
+    <a class="btn secondary" href="{% url 'core:home' %}">{% translate "Annuler" %}</a>
   </form>
 </section>
 {% endblock %}

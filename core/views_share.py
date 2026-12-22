@@ -17,6 +17,7 @@ from django.core.validators import URLValidator
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext
 
 from core import permissions as perms
 
@@ -86,10 +87,10 @@ def qr_svg(text: str) -> str:
                 x += 1
             runs.append(f"M{start} {y}h{x - start}v1h-{x - start}z")
     return format_html(
-        '<svg class="qr" viewBox="0 0 {0} {0}" role="img" aria-label="QR code du lien {1}" '
+        '<svg class="qr" viewBox="0 0 {0} {0}" role="img" aria-label="{4} {1}" '
         'xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
         '<rect width="{0}" height="{0}" fill="#fff"/><path d="{2}" fill="{3}"/></svg>',
-        size, text, "".join(runs), QR_COLOR,
+        size, text, "".join(runs), QR_COLOR, gettext("QR code du lien"),
     )
 
 

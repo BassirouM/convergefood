@@ -1,5 +1,6 @@
 """Les pages du module « Convergence » : la vue d'ensemble et la note de situation en Word."""
 from django.http import HttpResponse
+from django.utils import translation
 from django.utils.http import content_disposition_header
 from django.shortcuts import render
 
@@ -25,7 +26,8 @@ def home(request):
 @perms.allowed(perms.can_view_modules)
 def note(request):
     cooperatives = perms.scope_cooperatives(request.user)
-    content = build_note(services.build(cooperatives), dashboard_data(cooperatives))
+    with translation.override("fr"):  # la note de situation (Word) reste en français, comme les guides Word
+        content = build_note(services.build(cooperatives), dashboard_data(cooperatives))
     response = HttpResponse(content, content_type=DOCX)
     response["Content-Disposition"] = content_disposition_header(as_attachment=True, filename=filename())
     return response

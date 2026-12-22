@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy, ngettext, pgettext
 
 from core import permissions as perms
 from core import review
@@ -28,13 +29,20 @@ from sbcc.models import FACILITATORS, KINDS, THEME_ICONS, THEMES, SbccMessage, S
 
 NBSP = "\u00a0"
 KEYS = ("cooperative", "periode", "theme", "type")
-EXPORT_HEADERS = ["Date", "Coopérative", "Code", "Commune", "Partenaire", "Thème", "Type de séance",
-                  "Messages utilisés", "Animée par", "Participantes (femmes)", "Participants (hommes)",
-                  "Dont jeunes (15 à 35 ans)", "Lieu", "Notes", "Saisi par (compte Kobo)", "Identifiant Kobo"]
+EXPORT_HEADERS = [gettext_lazy("Date"), gettext_lazy("Coopérative"), gettext_lazy("Code"), gettext_lazy("Commune"),
+                  gettext_lazy("Partenaire"), gettext_lazy("Thème"), gettext_lazy("Type de séance"),
+                  gettext_lazy("Messages utilisés"), gettext_lazy("Animée par"),
+                  gettext_lazy("Participantes (femmes)"), gettext_lazy("Participants (hommes)"),
+                  gettext_lazy("Dont jeunes (15 à 35 ans)"), gettext_lazy("Lieu"), gettext_lazy("Notes"),
+                  gettext_lazy("Saisi par (compte Kobo)"), gettext_lazy("Identifiant Kobo")]
 
 
-def _plural(count: int, word: str) -> str:
-    return f"{nombre(count)} {word}{'s' if count > 1 else ''}"
+def _sessions(count: int) -> str:
+    return ngettext("%(count)s séance", "%(count)s séances", count) % {"count": nombre(count)}
+
+
+def _participants(count: int) -> str:
+    return ngettext("%(count)s participant", "%(count)s participants", count) % {"count": nombre(count)}
 
 
 def message_groups() -> list[dict]:
@@ -46,10 +54,11 @@ def message_groups() -> list[dict]:
 
 
 def _theme_chart(stats, filters, path: str):
-    rows = [CountBar(row.label, row.count, f"{_plural(row.count, 'séance')}, {_plural(row.people, 'participant')}",
+    rows = [CountBar(row.label, row.count, f"{_sessions(row.count)}, {_participants(row.people)}",
                      url=path + filters.querystring(theme=row.code)) for row in stats.by_theme]
-    desc = "Séances par thème : " + ", ".join(f"{row.label} {row.count}" for row in stats.by_theme) + "."
-    return count_bars(rows, "Séances par thème", desc, uid="g-sbcc-themes")
+    desc = gettext("Séances par thème : %(values)s.") % {
+        "values": ", ".join(f"{row.label} {row.count}" for row in stats.by_theme)}
+    return count_bars(rows, gettext("Séances par thème"), desc, uid="g-sbcc-themes")
 
 
 def _export(sessions):
@@ -58,7 +67,7 @@ def _export(sessions):
              ", ".join(message.code for message in item.messages.all()), FACILITATORS[item.facilitator],
              item.women, item.men, item.youth, item.place, item.notes, item.submitted_by, item.kobo_id]
             for item in sessions]
-    return xlsx_response("seances_sbcc.xlsx", EXPORT_HEADERS, rows, title="Séances SBCC")
+    return xlsx_response("seances_sbcc.xlsx", EXPORT_HEADERS, rows, title=gettext("Séances SBCC"))
 
 
 @perms.requires_module("sbcc")
@@ -68,10 +77,10 @@ def sbcc_home(request):
         return redirect("sbcc:coop_tab")
     base = perms.scope_cooperatives(user)
     filters = CoopFilters.from_request(request, base, KEYS, extra={
-        "periode": ExtraFilter("Période", "toutes", tuple(services.session_months(
+        "periode": ExtraFilter(gettext("Période"), pgettext("filtre", "toutes"), tuple(services.session_months(
             SbccSession.objects.filter(cooperative__in=base)))),
-        "theme": ExtraFilter("Thème", "tous", tuple(THEMES.items())),
-        "type": ExtraFilter("Type", "tous", tuple(KINDS.items())),
+        "theme": ExtraFilter(gettext("Thème"), pgettext("filtre", "tous"), tuple(THEMES.items())),
+        "type": ExtraFilter(gettext("Type"), pgettext("filtre", "tous"), tuple(KINDS.items())),
     })
     sessions = services.filter_sessions(SbccSession.objects.filter(cooperative__in=filters.cooperatives),
                                         filters.values)
@@ -103,18 +112,19 @@ def message_image(request, code: str):
     back = reverse("sbcc:messages") + f"#message-{message.code.lower()}"
     if request.POST.get("retirer"):
         message.remove_image()
-        messages.success(request, "La photo d'origine est remise.")
+        messages.success(request, gettext("La photo d'origine est remise."))
         return redirect(back)
     form = MessageImageForm(request.POST, request.FILES)
     if not form.is_valid():
-        messages.error(request, "Image refusée : " + " ".join(form.errors.get("image", ["fichier illisible."])))
+        messages.error(request, gettext("Image refusée : %(reason)s") % {
+            "reason": " ".join(form.errors.get("image", [gettext("fichier illisible.")]))})
         return redirect(back)
     try:
         message.replace_image(form.cleaned_data["image"])
     except ValueError:
-        messages.error(request, "Image refusée : ce fichier est abîmé ou trop grand.")
+        messages.error(request, gettext("Image refusée : ce fichier est abîmé ou trop grand."))
         return redirect(back)
-    messages.success(request, "Image enregistrée.")
+    messages.success(request, gettext("Image enregistrée."))
     return redirect(back)
 
 
@@ -159,7 +169,7 @@ def cooperative_sbcc(request, code: str):
     sessions = _sessions_of(cooperative)
     return render(request, "sbcc/cooperative.html", {
         "cooperative": cooperative, "tabs": cooperative_tabs(cooperative, "sbcc", user),
-        "back_url": reverse("sbcc:home"), "back_label": "Toutes les séances SBCC",
+        "back_url": reverse("sbcc:home"), "back_label": gettext("Toutes les séances SBCC"),
         "advice": services.advice_for(cooperative), "sessions": list(sessions),
         "stats": services.session_stats(sessions), "can_add": perms.can_add_sbcc(user, cooperative),
         "stock_url": _stock_url(user, cooperative),
@@ -173,7 +183,7 @@ def coop_tab(request):
         return redirect("sbcc:home")
     cooperative = perms.scope_cooperatives(user).first()
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     sessions = _sessions_of(cooperative)
     return render(request, "sbcc/onglet.html", {
         "cooperative": cooperative, "advice": services.advice_for(cooperative), "sessions": list(sessions),
@@ -193,7 +203,7 @@ def _entry_fields(data: dict) -> dict:
 def session_add(request):
     user = request.user
     if not perms.can_add_sbcc(user):
-        raise PermissionDenied("Seule la coordination enregistre une séance ici ; sur le terrain, elle se saisit dans KoboCollect.")
+        raise PermissionDenied(gettext("Seule la coordination enregistre une séance ici ; sur le terrain, elle se saisit dans KoboCollect."))
     if not message_choices():
         return render(request, "sbcc/seance_sans_message.html", {"back_url": reverse("sbcc:home")})
     initial = {"cooperative": request.GET.get("cooperative", "").upper()[:10]}
@@ -204,11 +214,15 @@ def session_add(request):
         try:
             result = record_entry("sbcc", user, _entry_fields(data))
         except (SubmissionError, KoboError) as error:
-            form.add_error(None, f"Séance non enregistrée{NBSP}: {error}")
+            form.add_error(None, gettext("Séance non enregistrée\u00a0: %(error)s") % {"error": error})
         else:
-            verb = "envoyée à Kobo" if result == SENT else "enregistrée dans Kobo"
             people = data["women"] + data["men"]
-            messages.success(request, f"Séance {verb}{NBSP}: {KINDS[data['kind']].lower()} à {cooperative.name}, "
-                                      f"{date_fr(data['day'])} ({_plural(people, 'participant')}).")
+            values = {"kind": KINDS[data["kind"]].lower(), "coop": cooperative.name, "date": date_fr(data["day"]),
+                      "people": _participants(people)}
+            if result == SENT:
+                text = gettext("Séance envoyée à Kobo\u00a0: %(kind)s à %(coop)s, %(date)s (%(people)s).")
+            else:
+                text = gettext("Séance enregistrée dans Kobo\u00a0: %(kind)s à %(coop)s, %(date)s (%(people)s).")
+            messages.success(request, text % values)
             return redirect("sbcc:home")
     return render(request, "sbcc/seance.html", {"form": form, "back_url": reverse("sbcc:home")})

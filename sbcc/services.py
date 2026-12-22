@@ -6,10 +6,11 @@ from datetime import date
 
 from django.db.models import Count, Max, Min, Sum
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core import dates
 from core import permissions as perms
-from core.templatetags.fr import MONTHS, mois_fr
+from core.templatetags.fr import english, mois_fr, month_name
 from plans.constants import SECTORS
 
 MAX_PEOPLE = 2000
@@ -22,9 +23,10 @@ def participants_error(women: int, men: int, youth: int) -> str:
     """Règle : jeunes ≤ femmes + hommes ; une séance compte au moins un participant."""
     total = women + men
     if total < 1:
-        return f"aucun participant{NBSP}: indiquez le nombre de femmes et d'hommes présents"
+        return gettext("aucun participant\u00a0: indiquez le nombre de femmes et d'hommes présents")
     if youth > total:
-        return f"le nombre de jeunes ({youth}) ne peut pas dépasser le nombre de participants ({total})"
+        return gettext("le nombre de jeunes (%(youth)s) ne peut pas dépasser le nombre de participants (%(total)s)") % {
+            "youth": youth, "total": total}
     return ""
 
 
@@ -116,7 +118,7 @@ def filter_sessions(sessions, values: dict):
 def months_text(months: list[int]) -> str:
     """[3, 4, 5] → « de mars à mai » ; [9, 10] → « septembre et octobre » ; [11, 12, 1] → « de novembre à janvier »."""
     if not months or len(set(months)) == 12:
-        return "toute l'année"
+        return gettext("toute l'année")
     runs: list[list[int]] = []
     for month in sorted(set(months)):
         if runs and month == runs[-1][-1] + 1:
@@ -127,11 +129,13 @@ def months_text(months: list[int]) -> str:
         runs = [runs[-1] + runs[0]] + runs[1:-1]
     parts = []
     for run in runs:
-        names = [MONTHS[month - 1] for month in run]
+        names = [month_name(month) for month in run]
         if len(names) == 1:
             parts.append(names[0])
         elif len(names) == 2:
-            parts.append(f"{names[0]} et {names[1]}")
+            parts.append(gettext("%(names)s et %(last)s") % {"names": names[0], "last": names[1]})
+        elif english():
+            parts.append(f"from {names[0]} to {names[-1]}")
         else:
             start = f"d'{names[0]}" if names[0][0] in "aeiou" else f"de {names[0]}"
             parts.append(f"{start} à {names[-1]}")
@@ -187,11 +191,13 @@ class AdviceSet:
 
     @property
     def month_label(self) -> str:
-        return MONTHS[self.month - 1]
+        return month_name(self.month)
 
     @property
     def sector_phrase(self) -> str:
         """« le riz », « l'oignon », « les œufs »."""
+        if english():
+            return str(self.sector_label)
         return SECTOR_PHRASES.get(self.sector, self.sector_label)
 
 
@@ -210,8 +216,9 @@ def _card(advice, cooperative, lows: dict) -> AdviceCard:
         from stock.services import of_label, quantity_text
 
         unit = line.item.unit
-        note = (f"Stock {of_label(line.item)} bas{NBSP}: {quantity_text(line.balance, unit)}, "
-                f"seuil {quantity_text(line.threshold, unit)}.")
+        note = gettext("Stock %(item)s bas\u00a0: %(balance)s, seuil %(threshold)s.") % {
+            "item": line.item.label if english() else of_label(line.item),
+            "balance": quantity_text(line.balance, unit), "threshold": quantity_text(line.threshold, unit)}
     price_url = ""
     if advice.price_product and perms.module_enabled("prix"):
         price_url = reverse("prices:product", args=[advice.price_product])
@@ -243,7 +250,9 @@ def advice_for(cooperative=None, month: int | None = None, sector: str | None = 
 # --- points d'extension du catalogue de modules ---------------------------------------------------------
 
 def _plural(count: int, singular: str, plural: str) -> str:
-    return singular if count <= 1 else plural
+    from core.modules import plural as agreed
+
+    return agreed(count, singular, plural)
 
 
 def home_summary(user):
@@ -251,11 +260,13 @@ def home_summary(user):
     from sbcc.models import SbccSession
 
     stats = session_stats(SbccSession.objects.filter(cooperative__in=perms.scope_cooperatives(user)))
-    note = f"Dont {stats.youth} jeunes de 15 à 35 ans." if stats.sessions else "Aucune séance reçue de Kobo."
+    note = (gettext("Dont %(youth)s jeunes de 15 à 35 ans.") % {"youth": stats.youth}
+            if stats.sessions else gettext("Aucune séance reçue de Kobo."))
     return Summary(url=reverse("sbcc:home"), note=note, figures=(
-        Figure(stats.sessions, _plural(stats.sessions, "séance de sensibilisation", "séances de sensibilisation")),
-        Figure(stats.women, _plural(stats.women, "femme", "femmes")),
-        Figure(stats.men, _plural(stats.men, "homme", "hommes")),
+        Figure(stats.sessions, _plural(stats.sessions, gettext("séance de sensibilisation"),
+                                       gettext("séances de sensibilisation"))),
+        Figure(stats.women, _plural(stats.women, gettext("femme"), gettext("femmes"))),
+        Figure(stats.men, _plural(stats.men, gettext("homme"), gettext("hommes"))),
     ))
 
 
@@ -266,8 +277,11 @@ def coop_summary(cooperative):
     stats = session_stats(SbccSession.objects.filter(cooperative=cooperative))
     advice = advice_for(cooperative)
     count = len(advice.now)
-    return Summary(url=reverse("sbcc:coop_tab"), label="Conseils", note=f"Filière {advice.sector_label}.", figures=(
-        Figure(count, _plural(count, f"conseil pour {advice.month_label}", f"conseils pour {advice.month_label}")),
-        Figure(stats.sessions, _plural(stats.sessions, "séance SBCC", "séances SBCC")),
-        Figure(stats.participants, _plural(stats.participants, "participant", "participants")),
+    month = {"month": advice.month_label}
+    return Summary(url=reverse("sbcc:coop_tab"), label=gettext("Conseils"),
+                   note=gettext("Filière %(sector)s.") % {"sector": advice.sector_label}, figures=(
+        Figure(count, _plural(count, gettext("conseil pour %(month)s") % month,
+                              gettext("conseils pour %(month)s") % month)),
+        Figure(stats.sessions, _plural(stats.sessions, gettext("séance SBCC"), gettext("séances SBCC"))),
+        Figure(stats.participants, _plural(stats.participants, gettext("participant"), gettext("participants"))),
     ))

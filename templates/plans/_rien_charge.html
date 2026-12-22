@@ -1,1 +1,1 @@
-<div class="empty"><p>Aucun plan d'engagement chargé pour l'instant.</p><p>Les plans arrivent par Kobo ou par l'import Excel.</p>{% if CAN_IMPORT %}<p><a href="{% url 'plans:import' %}">Importer les plans</a></p>{% endif %}</div>
+{% load i18n %}<div class="empty"><p>{% translate "Aucun plan d'engagement chargé pour l'instant." %}</p><p>{% translate "Les plans arrivent par Kobo ou par l'import Excel." %}</p>{% if CAN_IMPORT %}<p><a href="{% url 'plans:import' %}">{% translate "Importer les plans" %}</a></p>{% endif %}</div>

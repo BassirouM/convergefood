@@ -1,21 +1,21 @@
-{% extends "layout.html" %}{% load fr ui %}
+{% extends "layout.html" %}{% load fr ui i18n %}
 {% block body_class %}{% if COOP_TABS %}has-tabbar{% endif %}{% endblock %}
 {% block layout %}
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="{% url 'core:home' %}">{% brand_mark %}<span>ConvergeFood</span></a>
     <div class="topbar-right">
-      <span class="situation">{% icon "calendrier" %}Situation au {{ TODAY|date_fr }}</span>
+      <span class="situation">{% icon "calendrier" %}{% blocktranslate with date=TODAY|date_fr %}Situation au {{ date }}{% endblocktranslate %}</span>
       {% if user.is_authenticated %}
-      {% for item in NAV %}{% if item.key == "alerts" %}<a class="bell" href="{{ item.url }}" aria-label="{{ item.badge }} alerte{{ item.badge|pluriel }}" title="{{ item.badge }} alerte{{ item.badge|pluriel }}">{% icon "alertes" %}{% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}</a>{% endif %}{% endfor %}
+      {% for item in NAV %}{% if item.key == "alerts" %}<a class="bell" href="{{ item.url }}" aria-label="{{ item.badge }} {{ item.badge|pluriel:_("alerte,alertes") }}" title="{{ item.badge }} {{ item.badge|pluriel:_("alerte,alertes") }}">{% icon "alertes" %}{% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}</a>{% endif %}{% endfor %}
       <details class="usermenu">
-        <summary aria-label="Menu de l'utilisateur"><span class="who"><b>{{ USER_NAME }}</b><small>{{ USER_ROLE }}</small></span>{% icon "chevron-bas" %}</summary>
+        <summary aria-label="{% translate "Menu de l'utilisateur" %}"><span class="who"><b>{{ USER_NAME }}</b><small>{{ USER_ROLE }}</small></span>{% icon "chevron-bas" %}</summary>
         <div class="menu-pop">{% include "core/_menu_utilisateur.html" %}</div>
       </details>
       <details class="phone-menu">
-        <summary>{% icon "menu" %}<span class="phone-menu-label">Menu</span></summary>
+        <summary>{% icon "menu" %}<span class="phone-menu-label">{% translate "Menu" %}</span></summary>
         <div class="menu-pop">
-          <nav aria-label="Navigation principale">
+          <nav aria-label="{% translate "Navigation principale" %}">
             {% for item in NAV %}{% if item.group_label %}<div class="menu-group">{{ item.group_label }}</div>{% endif %}<a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% icon item.icon %}{{ item.label }}{% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}</a>{% endfor %}
           </nav>
           <hr>
@@ -27,9 +27,9 @@
     </div>
   </div>
   {% if user.is_authenticated and NAV %}
-  <nav class="mainnav" aria-label="Navigation principale">
+  <nav class="mainnav" aria-label="{% translate "Navigation principale" %}">
     <div class="mainnav-in">
-      {% for item in NAV %}{% if item.group_label and not forloop.first %}<span class="nav-sep" aria-hidden="true"></span>{% endif %}<a href="{{ item.url }}"{% if item.active %} class="on" aria-current="page"{% endif %}>{% icon item.icon %}{{ item.label }}{% if item.badge %}<span class="badge" title="{% if item.key == 'alerts' %}{{ item.badge }} alerte{{ item.badge|pluriel }}{% else %}{{ item.badge }} en attente{% endif %}">{{ item.badge }}</span>{% endif %}</a>{% endfor %}
+      {% for item in NAV %}{% if item.group_label and not forloop.first %}<span class="nav-sep" aria-hidden="true"></span>{% endif %}<a href="{{ item.url }}"{% if item.active %} class="on" aria-current="page"{% endif %}>{% icon item.icon %}{{ item.label }}{% if item.badge %}<span class="badge" title="{% if item.key == 'alerts' %}{{ item.badge }} {{ item.badge|pluriel:_("alerte,alertes") }}{% else %}{% blocktranslate with count=item.badge %}{{ count }} en attente{% endblocktranslate %}{% endif %}">{{ item.badge }}</span>{% endif %}</a>{% endfor %}
     </div>
   </nav>
   {% endif %}

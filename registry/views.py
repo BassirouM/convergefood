@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
+from django.utils.translation import gettext
 
 from core import modules, permissions as perms
 from core.overview import coop_module_lines
@@ -44,9 +45,9 @@ def coop_home(request):
 def sheet_edit(request):
     cooperative = services.own_cooperative(request.user)
     if cooperative is None or not perms.can_edit_sheet(request.user, cooperative):
-        raise PermissionDenied("Seul l'administrateur de la coopérative met sa fiche à jour.")
+        raise PermissionDenied(gettext("Seul l'administrateur de la coopérative met sa fiche à jour."))
     if services.pending_update(cooperative) is not None:
-        messages.warning(request, "Une mise à jour attend déjà la confirmation de la coordination.")
+        messages.warning(request, gettext("Une mise à jour attend déjà la confirmation de la coordination."))
         return redirect("registry:coop_home")
     form = SheetForm(request.POST or None, initial=services.form_initial(cooperative))
     if request.method == "POST" and form.is_valid():
@@ -55,7 +56,7 @@ def sheet_edit(request):
         except services.UpdateError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Mise à jour envoyée à la coordination. Elle compte dès sa confirmation.")
+            messages.success(request, gettext("Mise à jour envoyée à la coordination. Elle compte dès sa confirmation."))
             return redirect("registry:coop_home")
     return render(request, "registry/fiche_modifier.html", {
         "form": form, "cooperative": cooperative, "partner_label": services.partner_label(cooperative),
@@ -80,7 +81,7 @@ def updates(request):
 def _update_in_scope(user, pk: int) -> SheetUpdate:
     update = services.scoped_updates(user).filter(pk=pk).first()
     if update is None:
-        raise Http404("Mise à jour introuvable.")
+        raise Http404(gettext("Mise à jour introuvable."))
     return update
 
 

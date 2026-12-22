@@ -6,12 +6,15 @@ from decimal import Decimal
 from io import BytesIO
 
 from django.http import HttpResponse
+from django.utils.functional import Promise
 from django.utils.http import content_disposition_header
 
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _cell_value(value):
+    if isinstance(value, Promise):  # libellé traduit au moment de l'export
+        return str(value)
     if isinstance(value, Decimal):
         return int(value) if value == value.to_integral_value() else float(value)
     if isinstance(value, datetime) and value.tzinfo is not None:
@@ -23,7 +26,8 @@ def add_sheet(workbook, title: str, headers: list[str], rows, widths: dict[int, 
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
-    sheet = workbook.create_sheet(title[:31])
+    sheet = workbook.create_sheet(str(title)[:31])
+    headers = [str(header) for header in headers]
     sheet.append(headers)
     for cell in sheet[1]:
         cell.font = Font(bold=True)

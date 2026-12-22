@@ -1,6 +1,6 @@
-{% extends "base_mobile.html" %}{% load fr registre ui %}
-{% block title %}Mon plan{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% extends "base_mobile.html" %}{% load fr registre ui i18n %}
+{% block title %}{% translate "Mon plan" %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
 {% block content %}
 {% include "core/_statut_coop.html" %}
@@ -9,25 +9,25 @@
 {% diagnostic_hints cooperative %}
 {% if comparison %}
 <section class="m-card compare" aria-labelledby="h-comparaison">
-  <h2 class="m-card-title" id="h-comparaison">Comparaison avec la filière</h2>
+  <h2 class="m-card-title" id="h-comparaison">{% translate "Comparaison avec la filière" %}</h2>
   <div class="cmp">
-    <div class="cmp-label"><span>Votre coopérative</span><b>{{ comparison.own }}&nbsp;%</b></div>
+    <div class="cmp-label"><span>{% translate "Votre coopérative" %}</span><b>{{ comparison.own }}{% pc %}</b></div>
     <div class="cmp-bar" aria-hidden="true"><span style="width:{{ comparison.own }}%"></span></div>
   </div>
   <div class="cmp avg">
-    <div class="cmp-label"><span>Moyenne des {{ comparison.count }} coopératives de la filière {{ comparison.sector }}</span><b>{{ comparison.average }}&nbsp;%</b></div>
+    <div class="cmp-label"><span>{% blocktranslate with count=comparison.count sector=comparison.sector %}Moyenne des {{ count }} coopératives de la filière {{ sector }}{% endblocktranslate %}</span><b>{{ comparison.average }}{% pc %}</b></div>
     <div class="cmp-bar" aria-hidden="true"><span style="width:{{ comparison.average }}%"></span></div>
   </div>
-  <p class="cmp-note">Part des engagements réalisés au {{ at|date_fr }}. Aucune autre coopérative n'est nommée.</p>
+  <p class="cmp-note">{% blocktranslate with date=at|date_fr %}Part des engagements réalisés au {{ date }}. Aucune autre coopérative n'est nommée.{% endblocktranslate %}</p>
 </section>
 {% endif %}
 <section class="m-section" aria-labelledby="h-visites">
-  <h2 class="grp" id="h-visites">{% icon "visites" %}Dernières visites</h2>
+  <h2 class="grp" id="h-visites">{% icon "visites" %}{% translate "Dernières visites" %}</h2>
   {% if visits %}
   <ol class="timeline">{% for visit in visits %}{% include "plans/_visite.html" with show_commitment=True %}{% endfor %}</ol>
-  <a class="more-link" href="{{ visits_url }}">Voir toutes les visites</a>
+  <a class="more-link" href="{{ visits_url }}">{% translate "Voir toutes les visites" %}</a>
   {% else %}
-  <div class="empty"><p>Aucune visite reçue de Kobo pour le moment.</p></div>
+  <div class="empty"><p>{% translate "Aucune visite reçue de Kobo pour le moment." %}</p></div>
   {% endif %}
 </section>
 {% endblock %}

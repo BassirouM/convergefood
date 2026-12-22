@@ -6,6 +6,7 @@ from datetime import timedelta
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core import permissions as perms
@@ -23,7 +24,9 @@ from plans.display import PLOT_ORDER, plot_fill
 from plans.services import DROPPED, ONGOING, commitments_of, dashboard_data, statuses_for
 
 STATE_ORDER = ("realise", "en_cours", "en_retard", "pas_commence", "abandonne")
-LATE_HEADERS = ["Coopérative", "Commune", "Code", "Engagement", "Domaine", "Échéance", "Jours de retard"]
+LATE_HEADERS = [gettext_lazy("Coopérative"), gettext_lazy("Commune"), gettext_lazy("Code"),
+                gettext_lazy("Engagement"), gettext_lazy("Domaine"), gettext_lazy("Échéance"),
+                gettext_lazy("Jours de retard")]
 
 
 def url_or_empty(name: str, *args) -> str:
@@ -86,7 +89,7 @@ def _names(names) -> str:
     names = list(dict.fromkeys(names))
     if len(names) <= 1:
         return "".join(names)
-    return ", ".join(names[:-1]) + " et " + names[-1]
+    return gettext("%(names)s et %(last)s") % {"names": ", ".join(names[:-1]), "last": names[-1]}
 
 
 def _evolution_note(points) -> str:
@@ -94,17 +97,18 @@ def _evolution_note(points) -> str:
     if len(points) < 2:
         return ""
     last, before = points[-1], points[-2]
-    return (f"{pct_text(last.pct)} au {date_fr(last.at, 'court')}, "
-            f"contre {pct_text(before.pct)} au {date_fr(before.at, 'court')}.")
+    return gettext("%(pct)s au %(date)s, contre %(before)s au %(before_date)s.") % {
+        "pct": pct_text(last.pct), "date": date_fr(last.at, "court"), "before": pct_text(before.pct),
+        "before_date": date_fr(before.at, "court")}
 
 
 def _weight_note(field_rows) -> str:
     """Le pourcentage compte chaque engagement une fois ; on le dit, avec l'écart réel entre les plans."""
     sizes = [row["total"] for row in field_rows if row["total"]]
-    note = "Chaque engagement compte une fois."
+    note = gettext("Chaque engagement compte une fois.")
     if sizes and min(sizes) != max(sizes):
-        note += (f" Les coopératives en ont de {min(sizes)} à {max(sizes)}{NBSP}: celle qui en a le plus pèse le plus "
-                 "dans ce pourcentage.")
+        note += gettext(" Les coopératives en ont de %(fewest)s à %(most)s\u00a0: celle qui en a le plus pèse le plus "
+                        "dans ce pourcentage.") % {"fewest": min(sizes), "most": max(sizes)}
     return note
 
 
@@ -113,7 +117,7 @@ def _watch(data) -> dict:
     return {
         "late_names": _names(row.cooperative.name for row in data.late_rows),
         "no_visit_names": ", ".join(
-            f"{row.cooperative.name} ({jours(row.days) if row.days is not None else 'aucune visite'})"
+            f"{row.cooperative.name} ({jours(row.days) if row.days is not None else gettext('aucune visite')})"
             for row in data.no_visit_rows),
         "near_count": len(data.near_rows),
         "near_names": _names(row.cooperative.name for row in data.near_rows),
@@ -128,10 +132,12 @@ def _no_visit_note(data) -> str:
     if not both:
         return ""
     if total == 1:
-        return "Cette coopérative a aussi des engagements en retard."
+        return gettext("Cette coopérative a aussi des engagements en retard.")
     if both == total:
-        return f"{'Ces deux' if total == 2 else f'Ces {total}'} coopératives ont aussi des engagements en retard."
-    return f"{both} de ces coopératives ont aussi des engagements en retard."
+        if total == 2:
+            return gettext("Ces deux coopératives ont aussi des engagements en retard.")
+        return gettext("Ces %(count)s coopératives ont aussi des engagements en retard.") % {"count": total}
+    return gettext("%(count)s de ces coopératives ont aussi des engagements en retard.") % {"count": both}
 
 
 def _last_sync():
@@ -142,23 +148,25 @@ def _export_dashboard(data, filters) -> object:
     """Données filtrées du tableau de bord : une feuille par bloc de la page."""
     workbook = new_workbook()
     counts = data.by_category
-    add_sheet(workbook, "Synthèse", ["Indicateur", "Valeur"], [
-        ["Situation au", data.at],
-        ["Filtres", filters.describe()],
-        ["Coopératives", data.coops_total],
-        ["Plans chargés", data.plans_loaded],
-        ["Engagements", data.engagements],
+    add_sheet(workbook, gettext("Synthèse"), [gettext("Indicateur"), gettext("Valeur")], [
+        [gettext("Situation au"), data.at],
+        [gettext("Filtres"), filters.describe()],
+        [gettext("Coopératives"), data.coops_total],
+        [gettext("Plans chargés"), data.plans_loaded],
+        [gettext("Engagements"), data.engagements],
         *[[CATEGORY_PLURALS[key], counts.get(key, 0)] for key in STATE_ORDER],
-        ["Engagements réalisés (%)", data.progress_pct],
-        ["Coopératives avec un retard", data.late_coops],
-        ["Coopératives sans visite depuis plus de 30 jours", len(data.no_visit_rows)],
-        ["Membres", data.members],
-        ["dont femmes", data.women_members],
-        ["Part des femmes (%)", data.women_pct],
+        [gettext("Engagements réalisés (%)"), data.progress_pct],
+        [gettext("Coopératives avec un retard"), data.late_coops],
+        [gettext("Coopératives sans visite depuis plus de 30 jours"), len(data.no_visit_rows)],
+        [gettext("Membres"), data.members],
+        [gettext("dont femmes"), data.women_members],
+        [gettext("Part des femmes (%)"), data.women_pct],
     ], widths={1: 48, 2: 40})
-    add_sheet(workbook, "Coopératives", [
-        "Code", "Coopérative", "Commune", "Département", "Filière", "Partenaire", "Membres", "dont femmes",
-        "Engagements", "Réalisés", "En cours", "En retard", "Pas commencés", "Avancement (%)", "Dernière visite",
+    add_sheet(workbook, gettext("Coopératives"), [
+        gettext("Code"), gettext("Coopérative"), gettext("Commune"), gettext("Département"), gettext("Filière"),
+        gettext("Partenaire"), gettext("Membres"), gettext("dont femmes"), gettext("Engagements"), gettext("Réalisés"),
+        gettext("En cours"), gettext("En retard"), gettext("Pas commencés"), gettext("Avancement (%)"),
+        gettext("Dernière visite"),
     ], [[row.cooperative.code, row.cooperative.name, row.cooperative.commune, row.cooperative.department,
          SECTORS.get(row.cooperative.sector, row.cooperative.sector),
          row.cooperative.partner.name if row.cooperative.partner_id else "",
@@ -167,16 +175,19 @@ def _export_dashboard(data, filters) -> object:
          row.pct, row.last_visit] for row in data.by_coop])
     items = list(commitments_of(filters.cooperatives, filters.domain).select_related("plan__cooperative"))
     statuses = statuses_for(items, data.at)
-    add_sheet(workbook, "Engagements", [
-        "Code", "Coopérative", "Domaine", "Engagement", "Responsable", "Échéance", "Situation", "Dernier état déclaré",
-        "Valeur atteinte", "Cible", "Unité", "Dernière visite",
+    add_sheet(workbook, gettext("Engagements"), [
+        gettext("Code"), gettext("Coopérative"), gettext("Domaine"), gettext("Engagement"), gettext("Responsable"),
+        gettext("Échéance"), gettext("Situation"), gettext("Dernier état déclaré"),
+        gettext("Valeur atteinte"), gettext("Cible"), gettext("Unité"), gettext("Dernière visite"),
     ], [[item.code, item.plan.cooperative.name, DOMAINS.get(item.domain, item.domain), item.text, item.owner_role,
          item.due_date, CATEGORIES[statuses[item.pk].category], STATES.get(statuses[item.pk].state, ""),
          statuses[item.pk].value, item.target, item.unit, statuses[item.pk].last_visit] for item in items])
-    add_sheet(workbook, "Retards", LATE_HEADERS, _late_xlsx_rows(data.late_rows))
-    add_sheet(workbook, "Domaines", ["Domaine", "Engagements", "Réalisés", "Avancement (%)"],
+    add_sheet(workbook, gettext("Retards"), LATE_HEADERS, _late_xlsx_rows(data.late_rows))
+    add_sheet(workbook, gettext("Domaines"), [gettext("Domaine"), gettext("Engagements"), gettext("Réalisés"),
+                                         gettext("Avancement (%)")],
               [[row.label, row.total, row.done, row.pct] for row in data.by_domain])
-    add_sheet(workbook, "Évolution", ["Fin du mois", "Réalisés", "Engagements", "Avancement (%)"],
+    add_sheet(workbook, gettext("Évolution"), [gettext("Fin du mois"), gettext("Réalisés"),
+                                           gettext("Engagements"), gettext("Avancement (%)")],
               [[point.at, point.done, point.total, point.pct] for point in data.monthly])
     return workbook_response(workbook, f"tableau_de_bord_{data.at:%Y-%m-%d}.xlsx")
 
@@ -189,7 +200,7 @@ def dashboard(request):
     can_export = perms.can_view_late_list(user)
     if request.GET.get("format") == "xlsx":
         if not can_export:
-            raise PermissionDenied("Export réservé aux profils qui voient la liste des retards.")
+            raise PermissionDenied(gettext("Export réservé aux profils qui voient la liste des retards."))
         return _export_dashboard(data, filters)
     visible = set(perms.scope_cooperatives(user).values_list("pk", flat=True))
     region = filters.values.get("region")
@@ -203,7 +214,8 @@ def dashboard(request):
         "empty_region": empty_region,
         "is_today": filters.at == dates.today(),
         "state_parts": _state_parts(data),
-        "states_text": f"{nombre(data.engagements)} engagements{NBSP}: {_states_text(data.by_category)}.",
+        "states_text": gettext("%(count)s engagements\u00a0: %(states)s.") % {
+            "count": nombre(data.engagements), "states": _states_text(data.by_category)},
         "field_rows": field_rows,
         "any_plan_link": any(row["url"] for row in field_rows),
         "weight_note": _weight_note(field_rows),
@@ -230,7 +242,7 @@ def late_list(request):
     data = dashboard_data(filters.cooperatives, at=at, domain=filters.domain)
     if request.GET.get("format") == "xlsx":
         return xlsx_response(f"engagements_en_retard_{at:%Y-%m-%d}.xlsx", LATE_HEADERS, _late_xlsx_rows(data.late_rows),
-                             title="Engagements en retard")
+                             title=gettext("Engagements en retard"))
     return render(request, "plans/retards.html", {
         "filters": filters,
         "data": data,

@@ -1,3 +1,3 @@
-{% load fr ui %}<nav class="{{ tabbar_class }}" aria-label="Rubriques de la coopérative">
-  {% for tab in COOP_TABS %}<a class="tab{% if tab.active %} on{% endif %}" href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}>{% icon tab.icon %}<span>{{ tab.label }}</span>{% if tab.badge %}<span class="badge">{{ tab.badge }}<span class="visually-hidden"> alerte{{ tab.badge|pluriel }}</span></span>{% endif %}</a>{% endfor %}
+{% load fr ui i18n %}<nav class="{{ tabbar_class }}" aria-label="{% translate "Rubriques de la coopérative" %}">
+  {% for tab in COOP_TABS %}<a class="tab{% if tab.active %} on{% endif %}" href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}>{% icon tab.icon %}<span>{{ tab.label }}</span>{% if tab.badge %}<span class="badge">{{ tab.badge }}<span class="visually-hidden"> {{ tab.badge|pluriel:_("alerte,alertes") }}</span></span>{% endif %}</a>{% endfor %}
 </nav>

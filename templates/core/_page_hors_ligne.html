@@ -1,0 +1,6 @@
+{% load i18n %}<div lang="{{ lang }}" data-lang="{{ lang }}">
+  <h1>{% translate "Vous êtes hors ligne" %}</h1>
+  <p>{% translate "Cette page n'est pas encore gardée sur cet appareil. Les pages déjà ouvertes avec du réseau restent lisibles sans réseau." %}</p>
+  <p><a class="btn" href="">{% translate "Réessayer" %}</a></p>
+  <p class="offline-links"><a href="{% url 'registry:coop_home' %}">{% translate "Ma coopérative" %}</a><a href="{% url 'plans:coop_home' %}">{% translate "Mon plan" %}</a><a href="{% url 'plans:dashboard' %}">{% translate "Tableau de bord" %}</a></p>
+</div>

@@ -1,25 +1,25 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Visites à valider{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Visites à valider" %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{% url 'kobo:sync' %}">{% icon "retour" %}Kobo : synchronisation</a>
+<a class="backlink" href="{% url 'kobo:sync' %}">{% icon "retour" %}{% translate "Kobo : synchronisation" %}</a>
 <div class="page-head">
   <div>
-    <h1>Visites à valider</h1>
-    <p class="sub">{{ total|nombre }} visite{{ total|pluriel }} reçue{{ total|pluriel }} de Kobo. Le statut choisi est écrit dans Kobo ; une visite refusée ne compte plus dans les chiffres.</p>
+    <h1>{% translate "Visites à valider" %}</h1>
+    <p class="sub">{% blocktranslate with number=total|nombre count counter=total %}{{ number }} visite reçue de Kobo.{% plural %}{{ number }} visites reçues de Kobo.{% endblocktranslate %} {% translate "Le statut choisi est écrit dans Kobo ; une visite refusée ne compte plus dans les chiffres." %}</p>
   </div>
 </div>
 <div class="card">
   {% if rows %}
   <div class="table-wrap">
     <table class="table compact">
-      <thead><tr><th scope="col">Visite</th><th scope="col">Coopérative</th><th scope="col">Engagement</th><th scope="col">État et commentaire</th><th scope="col">Statut</th><th scope="col">Décision</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Visite" %}</th><th scope="col">{% translate "Coopérative" %}</th><th scope="col">{% translate "Engagement" %}</th><th scope="col">{% translate "État et commentaire" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Décision" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}
         <tr>
-          <td>{{ row.visit_date|date_fr }}<br><span class="muted">Soumission {{ row.kobo_id }}</span></td>
+          <td>{{ row.visit_date|date_fr }}<br><span class="muted">{% blocktranslate with id=row.kobo_id %}Soumission {{ id }}{% endblocktranslate %}</span></td>
           <td>{{ row.commitment.plan.cooperative.name }}</td>
           <td><a href="/engagements/{{ row.commitment.code }}/">{{ row.commitment.code }}</a> {{ row.commitment.text|truncatechars:60 }}</td>
-          <td>{{ row.state_label }}{% if row.value is not None %} : {{ row.value|nombre }}{% if row.commitment.unit %} {{ row.commitment.unit }}{% endif %}{% endif %}{% if row.comment %}<br><span class="muted">{{ row.comment|truncatechars:80 }}</span>{% endif %}</td>
+          <td>{{ row.state_label }}{% if row.value is not None %}{% dp %} {{ row.value|nombre }}{% if row.commitment.unit %} {{ row.commitment.unit }}{% endif %}{% endif %}{% if row.comment %}<br><span class="muted">{{ row.comment|truncatechars:80 }}</span>{% endif %}</td>
           <td>{% include "kobo/_statut_validation.html" with status=row.validation_status %}</td>
           <td>
             <div class="row-actions">
@@ -34,7 +34,7 @@
     </table>
   </div>
   {% else %}
-  <div class="empty"><p>Aucune visite à valider : tout ce qui est arrivé de Kobo a été vu par le sous-bureau.</p></div>
+  <div class="empty"><p>{% translate "Aucune visite à valider : tout ce qui est arrivé de Kobo a été vu par le sous-bureau." %}</p></div>
   {% endif %}
 </div>
 {% endblock %}

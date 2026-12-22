@@ -1,19 +1,19 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Coopératives{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Coopératives" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Coopératives</h1>
-    <p class="sub">{% if rows %}{{ rows|length }} coopérative{{ rows|length|pluriel }}, {{ data.engagements|nombre }} engagement{{ data.engagements|pluriel }}, triées de la plus avancée à la moins avancée. Situation au {{ data.at|date_fr }}.{% else %}Situation au {{ data.at|date_fr }}.{% endif %}</p>
+    <h1>{% translate "Coopératives" %}</h1>
+    <p class="sub">{% if rows %}{% blocktranslate count counter=rows|length %}{{ counter }} coopérative{% plural %}{{ counter }} coopératives{% endblocktranslate %}{% blocktranslate with number=data.engagements|nombre count counter=data.engagements %}, {{ number }} engagement, triées de la plus avancée à la moins avancée.{% plural %}, {{ number }} engagements, triées de la plus avancée à la moins avancée.{% endblocktranslate %} {% endif %}{% blocktranslate with date=data.at|date_fr %}Situation au {{ date }}.{% endblocktranslate %}</p>
   </div>
-  {% if rows or can_import %}<div class="actions">{% if can_import %}<a class="btn secondary" href="{% url 'plans:import' %}">{% icon "import" %}Importer des plans</a>{% endif %}{% if rows %}<a class="btn secondary" href="{{ export_url }}">{% icon "excel" %}Exporter (Excel)</a>{% endif %}</div>{% endif %}
+  {% if rows or can_import %}<div class="actions">{% if can_import %}<a class="btn secondary" href="{% url 'plans:import' %}">{% icon "import" %}{% translate "Importer des plans" %}</a>{% endif %}{% if rows %}<a class="btn secondary" href="{{ export_url }}">{% icon "excel" %}{% translate "Exporter (Excel)" %}</a>{% endif %}</div>{% endif %}
 </div>
 {% if not filters.nothing_loaded %}{% include "core/_filtres.html" %}{% endif %}
 <div class="card">
   {% if rows %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">Coopérative</th><th scope="col">Commune</th><th scope="col">Filière</th><th scope="col">Partenaire</th><th scope="col">Avancement</th><th scope="col">Engagements par état</th><th scope="col">Dernière visite</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Coopérative" %}</th><th scope="col">{% translate "Commune" %}</th><th scope="col">{% translate "Filière" %}</th><th scope="col">{% translate "Partenaire" %}</th><th scope="col">{% translate "Avancement" %}</th><th scope="col">{% translate "Engagements par état" %}</th><th scope="col">{% translate "Dernière visite" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}
         <tr>
@@ -23,17 +23,17 @@
           <td class="nowrap">{{ row.cooperative.partner.name|default:"" }}</td>
           <td><div class="progress"><span class="track"><span class="fill{% if row.pct < 25 %} low{% endif %}" style="width:{{ row.pct }}%"></span></span><b>{{ row.pct|pct }}</b></div></td>
           <td><ul class="counts">{% for key, label in states %}{% with count=row.counts|get_item:key %}{% if count or key != "abandonne" %}<li class="{{ key|state_class }}" title="{{ label }}">{% glyph key %}{{ count|default:0 }}<span class="visually-hidden"> {{ label|lower }}</span></li>{% endif %}{% endwith %}{% endfor %}</ul></td>
-          <td class="nowrap">{% if row.last_visit %}{{ row.last_visit|date_fr:"court" }}{% with days=stale|get_item:row.cooperative.pk %}{% if days %} <span class="late-days">{{ days|jours }}</span>{% endif %}{% endwith %}{% else %}aucune{% endif %}</td>
+          <td class="nowrap">{% if row.last_visit %}{{ row.last_visit|date_fr:"court" }}{% with days=stale|get_item:row.cooperative.pk %}{% if days %} <span class="late-days">{{ days|jours }}</span>{% endif %}{% endwith %}{% else %}{% translate "aucune" %}{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  <p class="note-sm">États&nbsp;: {% for key, label in states %}{% if key != "abandonne" %}<span class="legend-item {{ key|state_class }}">{% glyph key %}{{ label|lower }}</span>{% endif %}{% endfor %}. En rouge&nbsp;: le nombre de jours sans visite, quand il dépasse 30.</p>
+  <p class="note-sm">{% translate "États&nbsp;:" %} {% for key, label in states %}{% if key != "abandonne" %}<span class="legend-item {{ key|state_class }}">{% glyph key %}{{ label|lower }}</span>{% endif %}{% endfor %}. {% translate "En rouge&nbsp;: le nombre de jours sans visite, quand il dépasse 30." %}</p>
   {% elif filters.nothing_loaded %}
   {% include "plans/_rien_charge.html" %}
   {% else %}
-  <div class="empty"><p>Aucun résultat avec ces filtres.</p><p><a href="{{ request.path }}">Réinitialiser les filtres</a></p></div>
+  <div class="empty"><p>{% translate "Aucun résultat avec ces filtres." %}</p><p><a href="{{ request.path }}">{% translate "Réinitialiser les filtres" %}</a></p></div>
   {% endif %}
 </div>
 {% endblock %}

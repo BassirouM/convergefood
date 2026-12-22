@@ -1,4 +1,4 @@
-<section class="partners" aria-label="Partenaires du programme">
+{% load i18n %}<section class="partners" aria-label="{% translate "Partenaires du programme" %}">
   {% for group in groups %}
   <div class="partners-group">
     <h2 class="partners-title">{{ group.title }}</h2>

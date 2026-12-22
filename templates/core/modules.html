@@ -1,28 +1,28 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Modules{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Modules" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Modules</h1>
-    <p class="sub">ConvergeFood grandit module par module. Kobo reste la source des données&nbsp;; chaque module ajoute un domaine de travail sans toucher aux autres.</p>
+    <h1>{% translate "Modules" %}</h1>
+    <p class="sub">{% translate "ConvergeFood grandit module par module. Kobo reste la source des données&nbsp;; chaque module ajoute un domaine de travail sans toucher aux autres." %}</p>
   </div>
 </div>
 
 <section class="card" aria-labelledby="h-actifs">
-  <h2 id="h-actifs">En service</h2>
+  <h2 id="h-actifs">{% translate "En service" %}</h2>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">Module</th><th scope="col">Ce qu'il fait</th><th scope="col">Pour qui</th><th scope="col">Formulaire Kobo</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Module" %}</th><th scope="col">{% translate "Ce qu'il fait" %}</th><th scope="col">{% translate "Pour qui" %}</th><th scope="col">{% translate "Formulaire Kobo" %}</th></tr></thead>
       <tbody>{% for row in active %}<tr><th scope="row">{{ row.module.label }}</th><td>{{ row.module.summary }}</td><td>{{ row.module.audience }}</td><td>{% if row.forms %}{{ row.forms|join:", " }}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
     </table>
   </div>
 </section>
 
 <section class="card" aria-labelledby="h-prevus">
-  <h2 id="h-prevus">Prévus</h2>
+  <h2 id="h-prevus">{% translate "Prévus" %}</h2>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">Module</th><th scope="col">Ce qu'il fera</th><th scope="col">Pour qui</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Module" %}</th><th scope="col">{% translate "Ce qu'il fera" %}</th><th scope="col">{% translate "Pour qui" %}</th></tr></thead>
       <tbody>{% for row in planned %}<tr><th scope="row">{{ row.module.label }}</th><td>{{ row.module.summary }}</td><td>{{ row.module.audience }}</td></tr>{% endfor %}</tbody>
     </table>
   </div>
@@ -30,28 +30,28 @@
 
 {% if lists %}
 <section class="card" id="referentiels" aria-labelledby="h-listes">
-  <h2 id="h-listes">Listes de référence</h2>
-  <p class="sub">Les listes dont les formulaires ont besoin dès le premier jour. Le bouton ajoute celles qui manquent&nbsp;; il ne change rien à ce que vous avez corrigé dans l'administration.</p>
+  <h2 id="h-listes">{% translate "Listes de référence" %}</h2>
+  <p class="sub">{% translate "Les listes dont les formulaires ont besoin dès le premier jour. Le bouton ajoute celles qui manquent&nbsp;; il ne change rien à ce que vous avez corrigé dans l'administration." %}</p>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">Liste</th><th scope="col" class="num">Éléments</th></tr></thead>
-      <tbody>{% for row in lists %}<tr><th scope="row">{{ row.label|capfirst }}</th><td class="num">{% if row.count %}{{ row.count|nombre }}{% else %}vide{% endif %}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th scope="col">{% translate "Liste" %}</th><th scope="col" class="num">{% translate "Éléments" %}</th></tr></thead>
+      <tbody>{% for row in lists %}<tr><th scope="row">{{ row.label|capfirst }}</th><td class="num">{% if row.count %}{{ row.count|nombre }}{% else %}{% translate "vide" %}{% endif %}</td></tr>{% endfor %}</tbody>
     </table>
   </div>
   <form method="post" action="{% url 'core:load_references' %}">{% csrf_token %}
-    <button type="submit" class="btn">{% icon "telecharger" %}Charger les listes de référence</button>
+    <button type="submit" class="btn">{% icon "telecharger" %}{% translate "Charger les listes de référence" %}</button>
   </form>
 </section>
 {% endif %}
 
 <section class="card" aria-labelledby="h-ajout">
-  <h2 id="h-ajout">Ajouter un module</h2>
+  <h2 id="h-ajout">{% translate "Ajouter un module" %}</h2>
   <ol class="steps">
-    <li>Créer le module avec la commande <code>python manage.py nouveau_module</code>&nbsp;: sa page, son entrée de menu et ses tests sont prêts.</li>
-    <li>Décrire dans son fichier <code>module.py</code> ce qu'il apporte&nbsp;: formulaire Kobo, pages, alertes, chiffres de l'accueil.</li>
-    <li>Vérifier le branchement avec <code>python manage.py check</code>, puis lancer ses tests.</li>
-    <li>L'activer ou le couper avec le réglage <code>MODULES</code>. Les autres modules ne changent pas.</li>
+    <li>{% translate "Créer le module avec la commande <code>python manage.py nouveau_module</code>&nbsp;: sa page, son entrée de menu et ses tests sont prêts." %}</li>
+    <li>{% translate "Décrire dans son fichier <code>module.py</code> ce qu'il apporte&nbsp;: formulaire Kobo, pages, alertes, chiffres de l'accueil." %}</li>
+    <li>{% translate "Vérifier le branchement avec <code>python manage.py check</code>, puis lancer ses tests." %}</li>
+    <li>{% translate "L'activer ou le couper avec le réglage <code>MODULES</code>. Les autres modules ne changent pas." %}</li>
   </ol>
-  <p class="note-sm">Guide détaillé pour l'équipe informatique&nbsp;: <code>docs/MODULES.md</code>, dans le code source.</p>
+  <p class="note-sm">{% translate "Guide détaillé pour l'équipe informatique&nbsp;: <code>docs/MODULES.md</code>, dans le code source." %}</p>
 </section>
 {% endblock %}

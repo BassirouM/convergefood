@@ -4,10 +4,11 @@ from __future__ import annotations
 from datetime import date
 
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core import dates
 from core import permissions as perms
-from core.templatetags.fr import date_fr, jours
+from core.templatetags.fr import date_fr, english, jours
 from plans.constants import CATEGORIES, DOMAINS
 from plans.services import NEAR_DUE_DAYS, NO_VISIT_DAYS, dashboard_data
 
@@ -15,7 +16,7 @@ NBSP = "\u00a0"
 
 
 def _quoted(text: str) -> str:
-    return f"«{NBSP}{text}{NBSP}»"
+    return f"\u201c{text}\u201d" if english() else f"«{NBSP}{text}{NBSP}»"
 
 
 def _late(row) -> object:
@@ -24,9 +25,12 @@ def _late(row) -> object:
     item, status = row.commitment, row.status
     return Alert(
         type="engagement_en_retard", level=HIGH,
-        title=f"{row.cooperative.name}{NBSP}: {_quoted(item.text)} est en retard de {jours(status.days_late)}.",
-        detail=(f"Échéance le {date_fr(item.due_date)}, domaine {DOMAINS.get(item.domain, item.domain).lower()}. "
-                + (f"Dernière visite le {date_fr(status.last_visit)}." if status.last_visit else "Aucune visite.")),
+        title=gettext("%(coop)s\u00a0: %(item)s est en retard de %(days)s.") % {
+            "coop": row.cooperative.name, "item": _quoted(item.text), "days": jours(status.days_late)},
+        detail=(gettext("Échéance le %(date)s, domaine %(domain)s. ") % {
+            "date": date_fr(item.due_date), "domain": DOMAINS.get(item.domain, item.domain).lower()}
+                + (gettext("Dernière visite le %(date)s.") % {"date": date_fr(status.last_visit)}
+                   if status.last_visit else gettext("Aucune visite."))),
         url=reverse("plans:commitment", args=[item.code]), cooperative=row.cooperative,
         sort_key=(-status.days_late, row.cooperative.name, item.code),
     )
@@ -38,9 +42,10 @@ def _near(row) -> object:
     item, status = row.commitment, row.status
     return Alert(
         type="echeance_proche", level=MEDIUM,
-        title=(f"{row.cooperative.name}{NBSP}: {_quoted(item.text)} arrive à échéance le "
-               f"{date_fr(item.due_date, 'court')} (dans {jours(status.days_left)})."),
-        detail=f"État actuel{NBSP}: {CATEGORIES.get(status.category, status.category).lower()}.",
+        title=gettext("%(coop)s\u00a0: %(item)s arrive à échéance le %(date)s (dans %(days)s).") % {
+            "coop": row.cooperative.name, "item": _quoted(item.text), "date": date_fr(item.due_date, "court"),
+            "days": jours(status.days_left)},
+        detail=gettext("État actuel\u00a0: %(state)s.") % {"state": CATEGORIES.get(status.category, status.category).lower()},
         url=reverse("plans:commitment", args=[item.code]), cooperative=row.cooperative,
         sort_key=(status.days_left, row.cooperative.name, item.code),
     )
@@ -50,13 +55,14 @@ def _no_visit(row) -> object:
     from core.modules import HIGH, Alert
 
     if row.last_visit is None:
-        title = f"{row.cooperative.name} n'a encore reçu aucune visite."
+        title = gettext("%(coop)s n'a encore reçu aucune visite.") % {"coop": row.cooperative.name}
     else:
-        title = (f"{row.cooperative.name} n'a pas reçu de visite depuis {jours(row.days)} "
-                 f"(dernière visite le {date_fr(row.last_visit, 'court')}).")
+        title = gettext("%(coop)s n'a pas reçu de visite depuis %(days)s (dernière visite le %(date)s).") % {
+            "coop": row.cooperative.name, "days": jours(row.days), "date": date_fr(row.last_visit, "court")}
     return Alert(
         type="sans_visite", level=HIGH, title=title,
-        detail=f"Une visite au moins tous les {NO_VISIT_DAYS} jours. Partenaire{NBSP}: {row.cooperative.partner.name}.",
+        detail=gettext("Une visite au moins tous les %(days)s jours. Partenaire\u00a0: %(partner)s.") % {
+            "days": NO_VISIT_DAYS, "partner": row.cooperative.partner.name},
         url=reverse("plans:plan", args=[row.cooperative.code]), cooperative=row.cooperative,
         sort_key=(-(row.days if row.days is not None else 10**6), row.cooperative.name),
     )

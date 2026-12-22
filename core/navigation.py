@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext_lazy
 
 from core import access, modules
 from core import permissions as perms
@@ -20,8 +21,8 @@ from core.modules import NavEntry
 TAB_LIMIT = 5
 
 # Groupes du menu des équipes, dans l'ordre des rangs : un module range ses entrées dans l'un d'eux (NavEntry.group).
-GROUPS = {"suivi": "Suivre", "activites": "Activités", "verifier": "Vérifier", "kobo": "Kobo",
-          "autres": "Autres rubriques"}
+GROUPS = {"suivi": gettext_lazy("Suivre"), "activites": gettext_lazy("Activités"),
+          "verifier": gettext_lazy("Vérifier"), "kobo": "Kobo", "autres": gettext_lazy("Autres rubriques")}
 DEFAULT_GROUP = "autres"  # entrée d'un module qui ne dit pas son groupe
 
 
@@ -119,7 +120,7 @@ def _phone_tabs(tabs: list[NavItem], path: str) -> tuple[list[NavItem], list[Nav
     on_plus = path.startswith(url)
     if on_plus:  # la page « Plus » est sous /ma-cooperative/ : seul « Plus » s'allume
         kept = [replace(item, active=False) for item in kept]
-    plus = NavItem(key="more", label="Plus", icon="autres", url=url, prefixes=(url,),
+    plus = NavItem(key="more", label=gettext_lazy("Plus"), icon="autres", url=url, prefixes=(url,),
                    active=on_plus or any(item.active for item in more),
                    badge=sum(item.badge for item in more))
     return [*kept, plus], more

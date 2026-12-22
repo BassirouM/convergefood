@@ -9,6 +9,7 @@ from pathlib import Path
 from django.conf import settings
 
 from django.contrib.auth import get_user_model
+from django.utils import translation
 
 from core import dates, review
 from kobo.demo import demo_payload, store_submissions
@@ -20,8 +21,9 @@ from sbcc.models import FACILITATORS, KINDS, CropAdvice, SbccMessage, SbccSessio
 MESSAGES_FILE = "sbcc_messages.csv"
 SESSIONS_FILE = "sbcc_seances_demo.csv"
 ADVICE_FILE = Path(__file__).resolve().parent / "data" / "conseils_filieres.csv"
-KIND_CODES = {label: code for code, label in KINDS.items()}
-FACILITATOR_CODES = {label: code for code, label in FACILITATORS.items()}
+with translation.override("fr"):
+    KIND_CODES = {str(label): code for code, label in KINDS.items()}
+    FACILITATOR_CODES = {str(label): code for code, label in FACILITATORS.items()}
 
 
 def _rows(path) -> list[dict]:

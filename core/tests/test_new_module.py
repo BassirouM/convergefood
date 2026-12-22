@@ -11,6 +11,7 @@ from django.conf import settings
 from django.core.management import CommandError, call_command
 from django.db import connection
 from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.utils import translation
 
 from convergefood.urls import root_patterns
 from core import checks, modules
@@ -132,6 +133,15 @@ class NewModuleTests(GeneratedModule, TestCase):
         self.assertEqual((created.label, created.icon, created.status), ("Formations", "utilisateur", modules.ACTIVE))
         self.assertIn("attestations", created.summary)
         self.assertNotIn("formations", [module.key for module in modules.planned_modules()])
+
+    def test_a_planned_module_is_written_in_french_even_from_an_english_session(self):
+        with translation.override("en"):
+            self.create("formations")
+
+        written = (self.folder / "formations" / "module.py").read_text(encoding="utf-8")
+
+        self.assertIn('"Formations"', written)
+        self.assertIn("attestations", written)
 
     def test_a_name_with_quotes_and_accents_is_written_safely(self):
         self.create(KEY, 'Récoltes « bis » d\'essai "x"')

@@ -32,6 +32,7 @@ class ModuleLine:
 
 def region_rows(cooperatives) -> list[RegionRow]:
     """Une ligne par région du projet (même vide), puis les autres régions trouvées dans les données."""
+    from core.programme import region_name
     from plans.constants import PROJECT_REGIONS
 
     stats = {row["region"]: row for row in cooperatives.values("region").annotate(
@@ -43,7 +44,7 @@ def region_rows(cooperatives) -> list[RegionRow]:
     for name in names:
         row = stats.get(name, {})
         rows.append(RegionRow(
-            name=name, office=PROJECT_REGIONS.get(name, ""), cooperatives=row.get("coops", 0),
+            name=region_name(name), office=PROJECT_REGIONS.get(name, ""), cooperatives=row.get("coops", 0),
             plans=with_plan.get(name, 0), members=row.get("members_sum") or 0, women_members=row.get("women_sum") or 0,
         ))
     return rows

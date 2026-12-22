@@ -14,18 +14,19 @@ from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext, gettext_lazy
 
 from core import access, audit, codes, network, throttle
 from core import permissions as perms
 from core.forms import AccessRequestForm
 from core.forms_accounts import EMPTY_DETAILS, AccountForm, MemberForm
 from core.models import AccessRequest, AuditEntry
+from core.templatetags.fr import english
 
 LIMIT_SECONDS = 3600
 ACCESS_SCOPE = "demande-acces"
 SEARCH_MAX = 80
-CREATION_FAILED = ("Ce compte n'a pas pu être créé : l'identifiant, ou l'administrateur de cette coopérative, "
-                   "vient d'être pris. Vérifiez, puis recommencez.")
+CREATION_FAILED = gettext_lazy("Ce compte n'a pas pu être créé : l'identifiant, ou l'administrateur de cette coopérative, vient d'être pris. Vérifiez, puis recommencez.")
 
 
 def _too_many(request) -> bool:
@@ -79,9 +80,9 @@ def _where(profile, access_request) -> str:
     if profile is None:
         return ""
     if profile.cooperative_id:
-        return f"coopérative {profile.cooperative.name}"
+        return gettext("coopérative %(name)s") % {"name": profile.cooperative.name}
     if profile.role == perms.MEMBRE and access_request is not None:
-        return f"coopérative {access_request.cooperative.name}"
+        return gettext("coopérative %(name)s") % {"name": access_request.cooperative.name}
     if profile.role == perms.AGENT and profile.partner_id:
         return profile.partner.name
     return profile.get_organization_display() if profile.organization else ""
@@ -91,19 +92,21 @@ def account_summary(profile) -> str:
     """Une phrase sur le compte créé : son profil et ce qu'il voit."""
     if profile.role in perms.COOP_ROLES and profile.cooperative_id:
         if profile.role == perms.COOPERATIVE:
-            return f"Administrateur de la coopérative {profile.cooperative.name}."
-        return f"Membre de la coopérative {profile.cooperative.name}, en lecture seule."
+            return gettext("Administrateur de la coopérative %(name)s.") % {"name": profile.cooperative.name}
+        return gettext("Membre de la coopérative %(name)s, en lecture seule.") % {
+            "name": profile.cooperative.name}
     if profile.role == perms.AGENT and profile.partner_id:
         partner = profile.partner.name
-        return f"Agent de terrain du {partner[:1].lower()}{partner[1:]}, en consultation."
+        partner = partner if english() else partner[:1].lower() + partner[1:]
+        return gettext("Agent de terrain du %(partner)s, en consultation.") % {"partner": partner}
     if profile.role == perms.LECTEUR:
         agency = f" ({profile.get_organization_display()})" if profile.organization else ""
-        return f"Agence ou institution{agency}, en lecture seule."
+        return gettext("Agence ou institution%(agency)s, en lecture seule.") % {"agency": agency}
     if profile.role == perms.AGENCY_ADMIN:
-        return (f"Administrateur des contenus de l'agence {profile.get_organization_display()}, "
-                "publiés après validation de la coordination.")
+        return gettext("Administrateur des contenus de l'agence %(agency)s, publiés après validation de la coordination.") % {
+            "agency": profile.get_organization_display()}
     if profile.role == perms.AGENT:
-        return "Agent de terrain, en consultation."
+        return gettext("Agent de terrain, en consultation.")
     return f"{profile.get_role_display()}."
 
 
@@ -211,10 +214,10 @@ def journal(request):
 def account_state(request, user_id: int, state: str):
     """« Désactiver » ou « Réactiver » un compte : super administrateur seulement, jamais son propre compte."""
     if state not in access.ACCOUNT_STATES:
-        raise Http404("Action inconnue.")
+        raise Http404(gettext("Action inconnue."))
     target = get_object_or_404(get_user_model().objects.select_related("profile"), pk=user_id)
     if target.pk == request.user.pk:
-        raise Http404("Compte introuvable.")
+        raise Http404(gettext("Compte introuvable."))
     messages.success(request, access.set_active(target, access.ACCOUNT_STATES[state], request.user))
     return _back_to_access(request)
 
@@ -223,16 +226,16 @@ def account_state(request, user_id: int, state: str):
 @perms.allowed(perms.can_manage_access)
 def access_action(request, user_id: int, action: str):
     if action not in access.ACTIONS:
-        raise Http404("Action inconnue.")
+        raise Http404(gettext("Action inconnue."))
     if action in access.SUPER_ADMIN_ACTIONS and not perms.can_grant_all_cooperatives(request.user):
-        raise PermissionDenied("Seul le super administrateur peut le faire.")
+        raise PermissionDenied(gettext("Seul le super administrateur peut le faire."))
     target = get_object_or_404(get_user_model().objects.select_related("profile"), pk=user_id, is_active=True)
     cooperative = access.target_cooperative(target)
     profile = getattr(target, "profile", None)
     # Hors de son périmètre, ou un compte qui n'est pas un membre (soi-même, un administrateur) : 404.
     if (cooperative is None or profile is None or profile.role != perms.MEMBRE
             or not perms.can_manage_access(request.user, cooperative)):
-        raise Http404("Compte introuvable.")
+        raise Http404(gettext("Compte introuvable."))
     try:
         messages.success(request, access.apply(action, target, request.user))
     except access.AccessError as error:
@@ -247,7 +250,7 @@ def give_code(request, user_id: int):
     """« Donner un code » : valable 7 jours, affiché une seule fois, à remettre de vive voix ou par téléphone."""
     account = get_object_or_404(get_user_model().objects.select_related("profile"), pk=user_id, is_active=True)
     if not perms.can_give_code(request.user, account):
-        raise Http404("Compte introuvable.")
+        raise Http404(gettext("Compte introuvable."))
     code = codes.issue(account, by=request.user)
     audit.record(AuditEntry.CODE_GIVEN, actor=request.user, target=account)
     return render(request, "core/code_donne.html", {

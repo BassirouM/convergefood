@@ -1,20 +1,20 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Corriger le diagnostic&nbsp;: coopérative {{ cooperative.name }}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% blocktranslate with name=cooperative.name %}Corriger le diagnostic&nbsp;: coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Profil et diagnostic</a>
-<div class="page-head"><div><h1>Corriger le diagnostic</h1><p class="sub">Coopérative {{ cooperative.name }}. La coopérative lit ces informations telles quelles&nbsp;: corrigez seulement ce qui est faux ou manque.</p></div></div>
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% translate "Profil et diagnostic" %}</a>
+<div class="page-head"><div><h1>{% translate "Corriger le diagnostic" %}</h1><p class="sub">{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}. La coopérative lit ces informations telles quelles&nbsp;: corrigez seulement ce qui est faux ou manque.{% endblocktranslate %}</p></div></div>
 <section class="card form-card">
   <form method="post" novalidate>
     {% csrf_token %}{% envoi_unique %}
     {% for field in form.visible_fields %}{% if field.name == "constraints" or field.name == "findings" %}{% include "core/_champ.html" %}{% endif %}{% endfor %}
-    <h2 class="form-part">Besoins spécifiques et programmation proposée</h2>
+    <h2 class="form-part">{% translate "Besoins spécifiques et programmation proposée" %}</h2>
     {% for row in form.priority_rows %}
-    <fieldset class="priority-row"><legend>Priorité P{{ forloop.counter }}</legend>{% for field in row %}{% include "core/_champ.html" %}{% endfor %}</fieldset>
+    <fieldset class="priority-row"><legend>{% blocktranslate with number=forloop.counter %}Priorité P{{ number }}{% endblocktranslate %}</legend>{% for field in row %}{% include "core/_champ.html" %}{% endfor %}</fieldset>
     {% endfor %}
     {% for field in form.visible_fields %}{% if field.name == "training_needs" %}{% include "core/_champ.html" %}{% endif %}{% endfor %}
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer la correction</button>
-      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% translate "Enregistrer la correction" %}</button>
+      <a class="btn secondary" href="{{ back_url }}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

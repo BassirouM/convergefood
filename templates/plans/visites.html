@@ -1,18 +1,18 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Visites de la coopérative {{ cooperative.name }}{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% blocktranslate with name=cooperative.name %}Visites de la coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block head_sub %}{{ cooperative.commune }}, {{ cooperative.get_sector_display }}{% endblock %}
 {% block content %}
 {% include "plans/_entete_cooperative.html" %}
 <div class="plan-layout">
   <div>{% include "plans/_carte_plan.html" with wide=True %}</div>
   <section aria-labelledby="h-visites">
-    <h2 class="sec" id="h-visites">Visites reçues de Kobo</h2>
-    <p class="muted">{{ visits|length }} visite{{ visits|length|pluriel }}, de la plus récente à la plus ancienne. Une visite refusée par le sous-bureau ne compte pas dans l'avancement.</p>
+    <h2 class="sec" id="h-visites">{% translate "Visites reçues de Kobo" %}</h2>
+    <p class="muted">{% blocktranslate count counter=visits|length %}{{ counter }} visite, de la plus récente à la plus ancienne.{% plural %}{{ counter }} visites, de la plus récente à la plus ancienne.{% endblocktranslate %} {% translate "Une visite refusée par le sous-bureau ne compte pas dans l'avancement." %}</p>
     {% if visits %}
     <ol class="timeline">{% for visit in visits %}{% include "plans/_visite.html" with show_commitment=True %}{% endfor %}</ol>
     {% else %}
-    <div class="empty"><p>Aucune visite reçue de Kobo pour cette coopérative.</p></div>
+    <div class="empty"><p>{% translate "Aucune visite reçue de Kobo pour cette coopérative." %}</p></div>
     {% endif %}
   </section>
 </div>

@@ -4,6 +4,7 @@ from __future__ import annotations
 from django.http import Http404
 from django.shortcuts import render
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core import permissions as perms
@@ -17,8 +18,10 @@ from plans.models import Commitment, FollowUp
 from plans.services import dashboard_data, plan_view, statuses_for
 
 STALE_VISIT_DAYS = 30
-LIST_HEADERS = ["Code", "Coopérative", "Commune", "Filière", "Partenaire", "Engagements", "Réalisés", "En cours",
-                "En retard", "Pas commencés", "Abandonnés", "Avancement (%)", "Dernière visite"]
+LIST_HEADERS = [gettext_lazy("Code"), gettext_lazy("Coopérative"), gettext_lazy("Commune"), gettext_lazy("Filière"),
+                gettext_lazy("Partenaire"), gettext_lazy("Engagements"), gettext_lazy("Réalisés"), gettext_lazy("En cours"),
+                gettext_lazy("En retard"), gettext_lazy("Pas commencés"), gettext_lazy("Abandonnés"),
+                gettext_lazy("Avancement (%)"), gettext_lazy("Dernière visite")]
 
 
 def _url(name: str, *args) -> str:
@@ -64,8 +67,8 @@ def plan_list(request):
 def _back_link(user, cooperative) -> tuple[str, str]:
     if perms.is_cooperative(user):
         url = _url("plans:coop_home")
-        return (url, "Mon plan") if url else (reverse("plans:dashboard"), "Tableau de bord")
-    return reverse("plans:list"), "Tous les plans"
+        return (url, gettext("Mon plan")) if url else (reverse("plans:dashboard"), gettext("Tableau de bord"))
+    return reverse("plans:list"), gettext("Tous les plans")
 
 
 def _plan_context(request, code: str, tab: str) -> dict:
@@ -106,7 +109,7 @@ def commitment_detail(request, code: str):
     commitment = (Commitment.objects.select_related("plan__cooperative__partner")
                   .filter(code=str(code).upper()).first())
     if commitment is None or not perms.can_view_cooperative(request.user, commitment.plan.cooperative):
-        raise Http404("Engagement introuvable.")
+        raise Http404(gettext("Engagement introuvable."))
     cooperative = commitment.plan.cooperative
     status = statuses_for([commitment])[commitment.pk]
     visits = display.visit_views(commitment.followups.all(), {commitment.pk: commitment})

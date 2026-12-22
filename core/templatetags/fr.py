@@ -1,10 +1,17 @@
-"""Filtres de typographie française : 42 %, 1 500, 6,5, 19 avril 2027, 1er mars, 19 jours, 8 h 12."""
+"""Nombres, dates et accords dans la langue de la page.
+
+Français : 42 %, 1 500, 6,5, 19 avril 2027, 1er mars, 19 jours, 8 h 12.
+Anglais : 42%, 1,500, 6.5, 19 April 2027, 1 March, 19 days, 8:12.
+"""
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
+from django.utils import translation
+from django.utils.safestring import mark_safe
 
 from core.dates import DOUALA
 
@@ -21,6 +28,61 @@ MONTHS_SHORT = [
     "juil.", "août", "sept.", "oct.", "nov.", "déc.",
 ]
 WEEKDAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MONTHS_EN = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]
+MONTHS_SHORT_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+WEEKDAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+@register.simple_tag
+def dp():
+    """Deux-points après un libellé : « Région&nbsp;: » en français, « Region: » en anglais."""
+    return mark_safe(":" if english() else "&nbsp;:")
+
+
+@register.filter
+def rang(value) -> str:
+    """Rang ordinal : « 1<sup>re</sup> », « 2<sup>e</sup> » ; en anglais « 1st », « 2nd », « 3rd », « 11th »."""
+    if value is None or value == "":
+        return ""
+    number = int(value)
+    if english():
+        suffix = "th" if 10 <= number % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+        return mark_safe(f"{number}{suffix}")
+    return mark_safe(f"{number}<sup>{'re' if number == 1 else 'e'}</sup>")
+
+
+@register.simple_tag
+def textes_js():
+    """Bloc JSON des textes du script traduits, pour une page anglaise ; rien pour une page française."""
+    from core.language import js_texts
+
+    texts = js_texts()
+    if not texts:
+        return ""
+    data = json.dumps(texts, ensure_ascii=False, separators=(",", ":")).translate(_JSON_ESCAPES)
+    return mark_safe(f'<script id="textes" type="application/json">{data}</script>')
+
+
+_JSON_ESCAPES = {ord(">"): "\\u003E", ord("<"): "\\u003C", ord("&"): "\\u0026"}
+
+
+@register.simple_tag
+def pv():
+    """Point-virgule entre deux éléments d'une liste : « A&nbsp;; B » en français, « A; B » en anglais."""
+    return mark_safe(";" if english() else "&nbsp;;")
+
+
+@register.simple_tag
+def pc():
+    """Signe pour cent après un nombre : « 42&nbsp;% » en français, « 42% » en anglais."""
+    return mark_safe("%" if english() else "&nbsp;%")
+
+
+def english() -> bool:
+    return (translation.get_language() or "fr").startswith("en")
 
 
 def _as_date(value) -> date | None:
@@ -41,6 +103,8 @@ def _as_date(value) -> date | None:
 
 
 def _day_label(day: date) -> str:
+    if english():
+        return str(day.day)
     return "1er" if day.day == 1 else str(day.day)
 
 
@@ -50,35 +114,44 @@ def date_fr(value, style: str = "") -> str:
     day = _as_date(value)
     if day is None:
         return ""
-    text = f"{_day_label(day)} {MONTHS[day.month - 1]}"
+    months, weekdays = (MONTHS_EN, WEEKDAYS_EN) if english() else (MONTHS, WEEKDAYS)
+    text = f"{_day_label(day)} {months[day.month - 1]}"
     if style == "court":
         return text
     text = f"{text} {day.year}"
     if style == "long":
-        return f"{WEEKDAYS[day.weekday()]} {text}"
+        return f"{weekdays[day.weekday()]} {text}"
     return text
 
 
 @register.filter
 def mois_fr(value, style: str = "") -> str:
-    """« avril 2027 » ; style « court » : « avr. »."""
+    """« avril 2027 » ; style « court » : « avr. » ; « seul » : « avril »."""
     day = _as_date(value)
     if day is None:
         return ""
+    months, short = (MONTHS_EN, MONTHS_SHORT_EN) if english() else (MONTHS, MONTHS_SHORT)
     if style == "court":
-        return MONTHS_SHORT[day.month - 1]
+        return short[day.month - 1]
     if style == "seul":
-        return MONTHS[day.month - 1]
-    return f"{MONTHS[day.month - 1]} {day.year}"
+        return months[day.month - 1]
+    return f"{months[day.month - 1]} {day.year}"
+
+
+def month_name(number: int) -> str:
+    """Le nom d'un mois (1 à 12) dans la langue de la page : « avril », « April »."""
+    return (MONTHS_EN if english() else MONTHS)[number - 1]
 
 
 @register.filter
 def heure_fr(value) -> str:
-    """« 8 h 12 », « 7 h 00 »."""
+    """« 8 h 12 », « 7 h 00 » ; en anglais « 8:12 »."""
     if not isinstance(value, datetime):
         return ""
     if value.tzinfo is not None:
         value = value.astimezone(DOUALA)
+    if english():
+        return f"{value.hour}:{value.minute:02d}"
     return f"{value.hour} h {value.minute:02d}"
 
 
@@ -87,7 +160,7 @@ def date_heure_fr(value, style: str = "") -> str:
     """« 19 avril 2027 à 8 h 12 » (style « court » : « 19 avril à 8 h 12 »)."""
     if not isinstance(value, datetime):
         return ""
-    return f"{date_fr(value, style)} à {heure_fr(value)}"
+    return f"{date_fr(value, style)} {'at' if english() else 'à'} {heure_fr(value)}"
 
 
 def _group_thousands(digits: str) -> str:
@@ -96,12 +169,12 @@ def _group_thousands(digits: str) -> str:
         parts.insert(0, digits[-3:])
         digits = digits[:-3]
     parts.insert(0, digits)
-    return NBSP.join(parts)
+    return ("," if english() else NBSP).join(parts)
 
 
 @register.filter
 def nombre(value, decimals=None) -> str:
-    """« 1 500 », « 6,5 », « 10 » (zéros inutiles retirés)."""
+    """« 1 500 », « 6,5 », « 10 » (zéros inutiles retirés) ; en anglais « 1,500 », « 6.5 »."""
     if value is None or value == "":
         return ""
     try:
@@ -116,16 +189,16 @@ def nombre(value, decimals=None) -> str:
     fraction = fraction.rstrip("0")
     result = sign + _group_thousands(integer)
     if fraction:
-        result += "," + fraction
+        result += ("." if english() else ",") + fraction
     return result
 
 
 @register.filter
 def pct(value) -> str:
-    """« 42 % » avec espace insécable."""
+    """« 42 % » avec espace insécable ; en anglais « 42% »."""
     if value is None or value == "":
         return ""
-    return f"{nombre(value)}{NBSP}%"
+    return f"{nombre(value)}{_percent()}"
 
 
 @register.filter
@@ -135,32 +208,40 @@ def signe_pct(value) -> str:
         return ""
     number = int(value)
     if number > 0:
-        return f"+{number}{NBSP}%"
+        return f"+{number}{_percent()}"
     if number < 0:
-        return f"{MINUS}{abs(number)}{NBSP}%"
-    return f"0{NBSP}%"
+        return f"{MINUS}{abs(number)}{_percent()}"
+    return f"0{_percent()}"
+
+
+def _percent() -> str:
+    return "%" if english() else f"{NBSP}%"
 
 
 @register.filter
 def jours(value) -> str:
-    """« 1 jour », « 19 jours » (0 et 1 au singulier)."""
+    """« 1 jour », « 19 jours » (0 et 1 au singulier) ; en anglais « 1 day », « 0 days »."""
     if value is None or value == "":
         return ""
     number = int(value)
+    if english():
+        return f"{number} day" if abs(number) == 1 else f"{number} days"
     return f"{number} jour" if abs(number) <= 1 else f"{number} jours"
 
 
 @register.filter
 def pluriel(value, forms: str = ",s") -> str:
-    """Accord simple : {{ n|pluriel:"engagement,engagements" }} renvoie le mot accordé."""
+    """Accord simple : {{ n|pluriel:_("engagement,engagements") }} renvoie le mot accordé. En français, 0 et 1 sont
+    au singulier ; en anglais, seul 1 l'est (« 0 commitments »)."""
     singular, _, plural = forms.partition(",")
     try:
         number = int(value)
     except (TypeError, ValueError):
         number = 0
+    one = abs(number) == 1 if english() else abs(number) <= 1
     if "," not in forms:
-        return forms if abs(number) <= 1 else forms + "s"
-    return singular if abs(number) <= 1 else plural
+        return forms if one else forms + "s"
+    return singular if one else plural
 
 
 @register.filter

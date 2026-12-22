@@ -1,17 +1,17 @@
-{% load fr %}{% autoescape off %}{{ region }}, semaine du {{ week_start|date_fr }}.
+{% load fr i18n %}{% autoescape off %}{% blocktranslate with region=region week=week_start|date_fr %}{{ region }}, semaine du {{ week }}.{% endblocktranslate %}
 
-{{ late_count }} {{ late_count|pluriel:"engagement,engagements" }} en retard
-{{ no_visit|length }} {{ no_visit|length|pluriel:"coopérative,coopératives" }} sans visite depuis plus de 30 jours
+{{ late_count }} {% blocktranslate count counter=late_count %}engagement en retard{% plural %}engagements en retard{% endblocktranslate %}
+{{ no_visit|length }} {% blocktranslate count counter=no_visit|length %}coopérative sans visite depuis plus de 30 jours{% plural %}coopératives sans visite depuis plus de 30 jours{% endblocktranslate %}
 
-Engagements en retard
-{% for row in late_rows %}- {{ row.cooperative.name }} ({{ row.cooperative.commune }}) : {{ row.commitment.text }}, {{ row.status.days_late }} j de retard
-{% empty %}Aucun engagement en retard cette semaine.
+{% translate "Engagements en retard" %}
+{% for row in late_rows %}- {{ row.cooperative.name }} ({{ row.cooperative.commune }}){% translate " : " %}{{ row.commitment.text }}, {% blocktranslate count counter=row.status.days_late %}{{ counter }} j de retard{% plural %}{{ counter }} j de retard{% endblocktranslate %}
+{% empty %}{% translate "Aucun engagement en retard cette semaine." %}
 {% endfor %}
-Sans visite depuis plus de 30 jours
-{% for row in no_visit %}- {{ row.name }}, {{ row.commune }} : {% if row.last_visit %}dernière visite le {{ row.last_visit }}{% else %}aucune visite reçue{% endif %}
-{% empty %}Toutes les coopératives ont reçu une visite depuis moins de 30 jours.
+{% translate "Sans visite depuis plus de 30 jours" %}
+{% for row in no_visit %}- {{ row.name }}, {{ row.commune }}{% translate " : " %}{% if row.last_visit %}{% blocktranslate with date=row.last_visit %}dernière visite le {{ date }}{% endblocktranslate %}{% else %}{% translate "aucune visite reçue" %}{% endif %}
+{% empty %}{% translate "Toutes les coopératives ont reçu une visite depuis moins de 30 jours." %}
 {% endfor %}
-Ouvrir le tableau de bord : {{ dashboard_url }}
+{% blocktranslate with url=dashboard_url %}Ouvrir le tableau de bord : {{ url }}{% endblocktranslate %}
 
-Envoyé chaque lundi par le tableau de bord ConvergeFood.
+{% translate "Envoyé chaque lundi par le tableau de bord ConvergeFood." %}
 {% endautoescape %}

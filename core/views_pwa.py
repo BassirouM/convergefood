@@ -11,11 +11,13 @@ from django.contrib.staticfiles import finders
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.templatetags.static import static
+from django.utils import translation
 from django.utils.cache import get_conditional_response
 from django.utils.http import quote_etag
 from django.views.decorators.http import require_GET
 
 from core import brand, pwa
+from core.language import FRENCH, SUPPORTED
 
 BACKGROUND_COLOR = "#F2F4F0"
 
@@ -23,14 +25,19 @@ BACKGROUND_COLOR = "#F2F4F0"
 @login_not_required
 @require_GET
 def manifest(request):
-    name, short_name = brand.app_names(settings.DEMO_MODE)
+    """Un manifeste par langue (?lang=en) : le navigateur le demande sans cookie, la page dit lequel."""
+    language = request.GET.get("lang", FRENCH)
+    language = language if language in SUPPORTED else FRENCH
+    with translation.override(language):
+        name, short_name = brand.app_names(settings.DEMO_MODE)
+        description = f"ConvergeFood. {translation.gettext(brand.SLOGAN)}"
     suffix = brand.icon_suffix(settings.DEMO_MODE)
     data = {
         "id": "/",
         "name": name,
         "short_name": short_name,
-        "description": f"ConvergeFood. {brand.SLOGAN}",
-        "lang": "fr",
+        "description": description,
+        "lang": language,
         "dir": "ltr",
         "start_url": "/",
         "scope": "/",

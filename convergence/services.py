@@ -9,11 +9,13 @@ from dataclasses import dataclass
 
 from django.utils.html import escape
 from django.utils.safestring import SafeString
+from django.utils.translation import gettext
 
 from core import modules
 from core.charts import TRACK, UN, _fit, _n, _svg
 from core.coverage import ACTIVE, MISSING, WATCH, Cell, Coverage
 from core.modules import counted
+from core.programme import region_name
 from core.text_db import french_order
 from plans.constants import PROJECT_REGIONS
 from plans.models import Cooperative
@@ -84,6 +86,11 @@ class Region:
     rows: list[Row]
 
     @property
+    def label(self) -> str:
+        """Le nom de la région dans la langue de la page."""
+        return region_name(self.name)
+
+    @property
     def complete(self) -> int:
         return sum(1 for row in self.rows if row.complete)
 
@@ -122,17 +129,19 @@ class Convergence:
     def headline(self) -> str:
         """« 5 coopératives sur 16 reçoivent toutes les interventions suivies. »"""
         if not self.total or not self.columns:
-            return "Aucune coopérative ni intervention à montrer pour l'instant."
+            return gettext("Aucune coopérative ni intervention à montrer pour l'instant.")
         if self.complete == 1:
-            return f"1 coopérative sur {self.total} reçoit toutes les interventions suivies."
-        return f"{self.complete} coopératives sur {self.total} reçoivent toutes les interventions suivies."
+            return gettext("1 coopérative sur %(total)s reçoit toutes les interventions suivies.") % {
+                "total": self.total}
+        return gettext("%(done)s coopératives sur %(total)s reçoivent toutes les interventions suivies.") % {
+            "done": self.complete, "total": self.total}
 
     @property
     def headline_label(self) -> str:
         """Ce qui suit le grand nombre « 10 sur 16 »."""
         if self.complete == 1:
-            return "coopérative reçoit toutes les interventions suivies"
-        return "coopératives reçoivent toutes les interventions suivies"
+            return gettext("coopérative reçoit toutes les interventions suivies")
+        return gettext("coopératives reçoivent toutes les interventions suivies")
 
     @property
     def priorities(self) -> list[Row]:
@@ -171,17 +180,22 @@ def coverage_chart(totals: list[ColumnTotal], uid: str = "g-convergence") -> Saf
         y = top + index * pitch
         scale = width / (total.total or 1)
         active_w, watch_w = total.active * scale, total.watch * scale
-        summary = (f"{total.label} : {counted(total.active, '1 en place', 'en place')}, "
-                   f"{counted(total.watch, '1 à suivre', 'à suivre')}, {counted(total.missing, '1 absente', 'absentes')}")
+        summary = gettext("%(label)s : %(active)s, %(watch)s, %(missing)s") % {
+            "label": total.label,
+            "active": counted(total.active, gettext("1 en place"), gettext("en place")),
+            "watch": counted(total.watch, gettext("1 à suivre"), gettext("à suivre")),
+            "missing": counted(total.missing, gettext("1 absente"), gettext("absentes"))}
+        out_of = gettext("%(done)s sur %(total)s") % {"done": total.active, "total": total.total}
         parts.append(
             f"<g><title>{escape(summary)}</title>"
             f'<text x="0" y="{y + 13}" class="ct2">{escape(_fit(total.label, 30))}</text>'
-            f'<text x="{width}" y="{y + 13}" text-anchor="end" class="cv2">{total.active} sur {total.total}</text>'
+            f'<text x="{width}" y="{y + 13}" text-anchor="end" class="cv2">{escape(out_of)}</text>'
             f'<rect x="0" y="{y + 20}" width="{width}" height="{bar}" rx="3" fill="{TRACK}"/>'
             f'<rect x="0" y="{y + 20}" width="{_n(active_w)}" height="{bar}" rx="3" fill="{UN}"/>'
             f'<rect x="{_n(active_w)}" y="{y + 20}" width="{_n(watch_w)}" height="{bar}" fill="{WATCH_COLOR}"/></g>'
         )
-    desc = "Coopératives où chaque intervention est en place : " + "; ".join(
-        f"{total.label}, {total.active} sur {total.total}" for total in totals) + "."
+    desc = gettext("Coopératives où chaque intervention est en place : %(values)s.") % {
+        "values": "; ".join(gettext("%(label)s, %(done)s sur %(total)s") % {
+            "label": total.label, "done": total.active, "total": total.total} for total in totals)}
     height = max(top + pitch * len(totals) - 10, 30)
-    return _svg(uid, width, height, "Interventions en place", desc, "".join(parts))
+    return _svg(uid, width, height, gettext("Interventions en place"), desc, "".join(parts))

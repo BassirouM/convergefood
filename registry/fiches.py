@@ -19,6 +19,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.db import transaction
+from django.utils import translation
 
 from core import permissions as perms
 from core.programme import DEPARTMENTS, PROJECT_REGIONS
@@ -132,7 +133,8 @@ def _department(value: str, region: str | None) -> str:
 
 def _sector(value: str) -> str | None:
     wanted = _key(value)
-    return next((key for key, label in SECTORS.items() if wanted in (_key(key), _key(label))), None)
+    with translation.override("fr"):  # le document des fiches est en français
+        return next((key for key, label in SECTORS.items() if wanted in (_key(key), _key(str(label)))), None)
 
 
 def _organization_type(value: str) -> str:

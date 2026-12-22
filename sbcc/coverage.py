@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from django.db.models import Count, Max, Sum
+from django.utils.translation import gettext
 
 from core import dates
 from core.coverage import ACTIVE, MISSING, WATCH, Cell, Coverage
@@ -24,11 +25,12 @@ def coverage(cooperatives) -> Coverage:
     for coop in cooperatives:
         row = rows.get(coop.pk)
         if row is None:
-            cells[coop.pk] = Cell(MISSING, "Aucune séance")
+            cells[coop.pk] = Cell(MISSING, gettext("Aucune séance"))
         elif row["last"] < today - timedelta(days=RECENT_DAYS):
-            cells[coop.pk] = Cell(WATCH, f"Dernière séance le {date_fr(row['last'])}")
+            cells[coop.pk] = Cell(WATCH, gettext("Dernière séance le %(date)s") % {"date": date_fr(row["last"])})
         else:
             people = (row["women"] or 0) + (row["men"] or 0)
-            cells[coop.pk] = Cell(ACTIVE, f"{counted(row['sessions'], '1 séance', 'séances')}, "
-                                          f"{counted(people, '1 participant', 'participants')}")
-    return Coverage("sbcc", "Séances de nutrition", 40, cells)
+            sessions = counted(row["sessions"], gettext("1 séance"), gettext("séances"))
+            participants = counted(people, gettext("1 participant"), gettext("participants"))
+            cells[coop.pk] = Cell(ACTIVE, f"{sessions}, {participants}")
+    return Coverage("sbcc", gettext("Séances de nutrition"), 40, cells)

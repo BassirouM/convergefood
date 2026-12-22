@@ -1,11 +1,11 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}{{ title }}&nbsp;: coopérative {{ cooperative.name }}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% blocktranslate with name=cooperative.name %}{{ title }}&nbsp;: coopérative {{ name }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Profil et diagnostic</a>
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% translate "Profil et diagnostic" %}</a>
 <div class="page-head">
   <div>
     <h1>{{ title }}</h1>
-    <p class="sub">Coopérative {{ cooperative.name }}. {% if assessment.is_reference %}La situation de référence reste la référence&nbsp;: corrigez seulement une erreur de saisie.{% else %}Chaque domaine se note de 0 à 100. L'évaluation s'affiche à côté de la situation de référence, avec l'écart.{% endif %}</p>
+    <p class="sub">{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}.{% endblocktranslate %} {% if assessment.is_reference %}{% translate "La situation de référence reste la référence&nbsp;: corrigez seulement une erreur de saisie." %}{% else %}{% translate "Chaque domaine se note de 0 à 100. L'évaluation s'affiche à côté de la situation de référence, avec l'écart." %}{% endif %}</p>
   </div>
 </div>
 <section class="card form-card">
@@ -13,11 +13,11 @@
     {% csrf_token %}{% envoi_unique %}
     {% if form.non_field_errors %}<div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
     {% for field in form.visible_fields %}{% if field.name == "assessed_on" or field.name == "source" or field.name == "index" %}{% include "core/_champ.html" %}{% endif %}{% endfor %}
-    <h2 class="form-part">Les dix domaines</h2>
+    <h2 class="form-part">{% translate "Les dix domaines" %}</h2>
     <div class="score-grid">{% for field in form.domain_fields %}{% include "core/_champ.html" %}{% endfor %}</div>
     <div class="form-actions">
       <button class="btn" type="submit">{% icon "enregistrer" %}{{ submit }}</button>
-      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+      <a class="btn secondary" href="{{ back_url }}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

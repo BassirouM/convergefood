@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from django.db import models
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy
 
 from core import dates
 from core.review import Reviewed
@@ -20,13 +21,13 @@ FOLDER = "ressources"  # dossier des fichiers, gardé par la règle d'accès du 
 PRODOC, EVALUATION, FACTSHEET, REPORT, ARTICLE, PRESENTATION, OTHER = (
     "prodoc", "evaluation", "fiche", "rapport", "article", "presentation", "autre")
 CATEGORIES = [
-    (PRODOC, "Document de projet (ProDoc)"),
-    (EVALUATION, "Évaluations des coopératives"),
-    (FACTSHEET, "Fiches d'information"),
-    (REPORT, "Rapports"),
-    (ARTICLE, "Articles et publications"),
-    (PRESENTATION, "Présentations"),
-    (OTHER, "Autres ressources"),
+    (PRODOC, gettext_lazy("Document de projet (ProDoc)")),
+    (EVALUATION, gettext_lazy("Évaluations des coopératives")),
+    (FACTSHEET, gettext_lazy("Fiches d'information")),
+    (REPORT, gettext_lazy("Rapports")),
+    (ARTICLE, gettext_lazy("Articles et publications")),
+    (PRESENTATION, gettext_lazy("Présentations")),
+    (OTHER, gettext_lazy("Autres ressources")),
 ]
 
 
@@ -38,14 +39,14 @@ def resource_path(instance, filename: str) -> str:
 
 
 class Resource(Reviewed):
-    title = models.CharField("titre", max_length=160)
-    category = models.CharField("type", max_length=12, choices=CATEGORIES)
-    summary = models.CharField("en quelques mots", max_length=300, blank=True)
-    document_date = models.DateField("date du document")
-    file = models.FileField("fichier", upload_to=resource_path, max_length=200, blank=True)
+    title = models.CharField(gettext_lazy("titre"), max_length=160)
+    category = models.CharField(gettext_lazy("type"), max_length=12, choices=CATEGORIES)
+    summary = models.CharField(gettext_lazy("en quelques mots"), max_length=300, blank=True)
+    document_date = models.DateField(gettext_lazy("date du document"))
+    file = models.FileField(gettext_lazy("fichier"), upload_to=resource_path, max_length=200, blank=True)
     size = models.PositiveIntegerField("taille (octets)", default=0)
-    link = models.URLField("lien", max_length=500, blank=True)
-    added_at = models.DateTimeField("ajoutée le", default=dates.now)
+    link = models.URLField(gettext_lazy("lien"), max_length=500, blank=True)
+    added_at = models.DateTimeField(gettext_lazy("ajoutée le"), default=dates.now)
 
     class Meta:
         verbose_name = "ressource du projet"

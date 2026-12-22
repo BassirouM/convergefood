@@ -1,20 +1,20 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block head_title %}{{ title }}{% endblock %}
 {% block content %}
-<a class="backlink" href="{% url 'sbcc:contents' %}">{% icon "retour" %}Contenus de conseil</a>
+<a class="backlink" href="{% url 'sbcc:contents' %}">{% icon "retour" %}{% translate "Contenus de conseil" %}</a>
 <div class="page-head">
   <div>
     <h1>{{ title }}</h1>
     {% if reviewer %}
-    <p class="sub">Ce que vous enregistrez est publié tout de suite&nbsp;: les coopératives le voient dans leur onglet «&nbsp;Conseils&nbsp;».</p>
+    <p class="sub">{% translate "Ce que vous enregistrez est publié tout de suite&nbsp;: les coopératives le voient dans leur onglet «&nbsp;Conseils&nbsp;»." %}</p>
     {% else %}
-    <p class="sub">La coordination relit votre proposition avant de la publier. Vous pouvez la corriger tant qu'elle n'est pas publiée.</p>
+    <p class="sub">{% translate "La coordination relit votre proposition avant de la publier. Vous pouvez la corriger tant qu'elle n'est pas publiée." %}</p>
     {% endif %}
   </div>
 </div>
 {% if item and item.review_status == "renvoye" and item.review_note %}
-<div class="msg warning" role="status">{% icon "attention" %}<div><p>Remarque de la coordination&nbsp;: «&nbsp;{{ item.review_note }}&nbsp;»</p></div></div>
+<div class="msg warning" role="status">{% icon "attention" %}<div><p>{% blocktranslate with note=item.review_note %}Remarque de la coordination&nbsp;: «&nbsp;{{ note }}&nbsp;»{% endblocktranslate %}</p></div></div>
 {% endif %}
 <section class="card form-card">
   <form method="post" enctype="multipart/form-data" novalidate>
@@ -22,16 +22,16 @@
     {% if form.non_field_errors %}<div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
     {% for field in form.text_fields %}{% include "core/_champ.html" %}{% endfor %}
     <fieldset class="media-fields">
-      <legend>Photo, son et vidéo <span class="muted">(facultatifs)</span></legend>
-      <p class="hint">Sur un réseau lent, les coopératives voient d'abord le texte&nbsp;; le son et la vidéo ne se chargent que si elles appuient dessus.</p>
-      {% include "sbcc/_champ_media.html" with field=form.image remove=form.remove_image current=item.image current_small=item.picture_small_url kind="photo" icon="photo" button="Choisir une photo" empty="Aucune photo choisie" %}
-      {% include "sbcc/_champ_media.html" with field=form.audio remove=form.remove_audio current=item.audio kind="son" icon="ecouter" button="Choisir un son" empty="Aucun son choisi" %}
+      <legend>{% translate "Photo, son et vidéo" %} <span class="muted">{% translate "(facultatifs)" %}</span></legend>
+      <p class="hint">{% translate "Sur un réseau lent, les coopératives voient d'abord le texte&nbsp;; le son et la vidéo ne se chargent que si elles appuient dessus." %}</p>
+      {% include "sbcc/_champ_media.html" with field=form.image remove=form.remove_image current=item.image current_small=item.picture_small_url kind="photo" icon="photo" button=_("Choisir une photo") empty=_("Aucune photo choisie") %}
+      {% include "sbcc/_champ_media.html" with field=form.audio remove=form.remove_audio current=item.audio kind="son" icon="ecouter" button=_("Choisir un son") empty=_("Aucun son choisi") %}
       {% include "core/_champ.html" with field=form.audio_language %}
-      {% if form.video %}{% include "sbcc/_champ_media.html" with field=form.video remove=form.remove_video current=item.video kind="vidéo" icon="video" button="Choisir une vidéo" empty="Aucune vidéo choisie" %}{% endif %}
+      {% if form.video %}{% include "sbcc/_champ_media.html" with field=form.video remove=form.remove_video current=item.video kind="video" icon="video" button=_("Choisir une vidéo") empty=_("Aucune vidéo choisie") %}{% endif %}
     </fieldset>
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "enregistrer" %}{% if reviewer %}Enregistrer et publier{% else %}Envoyer à la coordination{% endif %}</button>
-      <a class="btn secondary" href="{% url 'sbcc:contents' %}">Annuler</a>
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% if reviewer %}{% translate "Enregistrer et publier" %}{% else %}{% translate "Envoyer à la coordination" %}{% endif %}</button>
+      <a class="btn secondary" href="{% url 'sbcc:contents' %}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

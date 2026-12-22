@@ -6,10 +6,11 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core import permissions as perms
-from core.templatetags.fr import date_fr, nombre, signe_pct
+from core.templatetags.fr import date_fr, nombre, pct as pct_text, signe_pct
 from plans.models import Market
 from prices.models import SECTOR_PRODUCTS, PriceProduct, PriceRecord
 
@@ -18,6 +19,7 @@ STABLE_PCT = 1  # « stable » en dessous de 1 %
 WEEKS_SHOWN = 12
 WEEK = timedelta(days=7)
 UP, DOWN, STABLE = "hausse", "baisse", "stable"
+DIRECTION_LABELS = {UP: gettext_lazy("hausse"), DOWN: gettext_lazy("baisse"), STABLE: gettext_lazy("stable")}
 
 
 def monday(day: date) -> date:
@@ -70,13 +72,18 @@ class Variation:
         return abs(self.raw) > ALERT_PCT
 
     @property
+    def direction_label(self) -> str:
+        """« hausse », « baisse » ou « stable », dans la langue de la page."""
+        return str(DIRECTION_LABELS[self.direction])
+
+    @property
     def css(self) -> str:
         return {UP: "up", DOWN: "down", STABLE: "flat"}[self.direction]
 
     @property
     def text(self) -> str:
         """« +18 % », « −16 % » ou « stable »."""
-        return STABLE if self.direction == STABLE else signe_pct(self.pct)
+        return str(DIRECTION_LABELS[STABLE]) if self.direction == STABLE else signe_pct(self.pct)
 
 
 def variation(previous: int | None, current: int | None) -> Variation | None:
@@ -190,9 +197,10 @@ def strong_changes(week: date | None = None, products=None) -> list[PriceChange]
 def change_title(change: PriceChange) -> str:
     """« Oignon à Maroua : hausse de 18 % en une semaine (250 → 295 FCFA/kg). »"""
     found = change.variation
-    word = UP if found.raw > 0 else DOWN
-    return (f"{change.product.label} à {change.market.name}\u00a0: {word} de {abs(found.pct)}\u00a0% en une semaine "
-            f"({nombre(found.previous)} → {nombre(found.current)} {change.product.unit}).")
+    word = DIRECTION_LABELS[UP if found.raw > 0 else DOWN]
+    return gettext("%(product)s à %(market)s\u00a0: %(word)s de %(pct)s en une semaine (%(before)s → %(after)s %(unit)s).") % {
+        "product": change.product.label, "market": change.market.name, "word": word, "pct": pct_text(abs(found.pct)),
+        "before": nombre(found.previous), "after": nombre(found.current), "unit": change.product.unit}
 
 
 def price_alerts(user=None, at: date | None = None, week: date | None = None, products=None) -> list:
@@ -206,7 +214,8 @@ def price_alerts(user=None, at: date | None = None, week: date | None = None, pr
         return []
     return [Alert(
         type="variation_prix", level=INFO, title=change_title(change),
-        detail=f"Semaine du {date_fr(change.week)}, comparée à la semaine du {date_fr(change.week - WEEK)}.",
+        detail=gettext("Semaine du %(week)s, comparée à la semaine du %(before)s.") % {
+            "week": date_fr(change.week), "before": date_fr(change.week - WEEK)},
         url=reverse("prices:product", args=[change.product.code]) + f"?marche={change.market.code}",
         sort_key=(-abs(change.variation.raw), change.market.position, change.product.position),
     ) for change in strong_changes(week, products)]
@@ -218,10 +227,12 @@ def home_summary(user):
     week = latest_week()
     changes = strong_changes(week) if week else []
     markets, products = Market.objects.count(), PriceProduct.objects.count()
-    return Summary(url=reverse("prices:table"), note=f"Semaine du {date_fr(week)}." if week else "", figures=(
-        Figure(markets, plural(markets, "marché suivi", "marchés suivis")),
-        Figure(products, plural(products, "produit", "produits")),
-        Figure(len(changes), "variation de plus de 15\u00a0%" if len(changes) <= 1 else "variations de plus de 15\u00a0%",
+    note = gettext("Semaine du %(week)s.") % {"week": date_fr(week)} if week else ""
+    return Summary(url=reverse("prices:table"), note=note, figures=(
+        Figure(markets, plural(markets, gettext("marché suivi"), gettext("marchés suivis"))),
+        Figure(products, plural(products, gettext("produit"), gettext("produits"))),
+        Figure(len(changes), plural(len(changes), gettext("variation de plus de %(pct)s") % {"pct": pct_text(ALERT_PCT)},
+                                    gettext("variations de plus de %(pct)s") % {"pct": pct_text(ALERT_PCT)}),
                alert=bool(changes)),
     ))
 
@@ -235,7 +246,8 @@ def coop_summary(cooperative):
     if market is None or week is None or not products:
         return None
     table = price_table(week, markets=[market], products=products)
-    figures = tuple(Figure(cell.price, f"{row.product.unit}, {row.product.label[:1].lower()}{row.product.label[1:]} à {market.name}")
+    figures = tuple(Figure(cell.price, gettext("%(unit)s, %(product)s à %(market)s") % {
+        "unit": row.product.unit, "product": row.product.label[:1].lower() + row.product.label[1:], "market": market.name})
                     for row in table.rows for cell in row.cells if cell.price is not None)
-    return Summary(url=reverse("prices:coop_tab"), label="Prix des marchés", note=f"Semaine du {date_fr(week)}.",
+    return Summary(url=reverse("prices:coop_tab"), label=gettext("Prix des marchés"), note=gettext("Semaine du %(week)s.") % {"week": date_fr(week)},
                    figures=figures)

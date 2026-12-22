@@ -47,7 +47,8 @@ class GuideContentTests(SimpleTestCase):
                       "5. Les agences et le MINADER", "6. Les agents de terrain", "7. Les coopératives",
                       "Le profil et le diagnostic d'une coopérative", "Ajouter une évaluation de suivi",
                       "Corriger une erreur dans une fiche", "Importer les plans et les fiches du diagnostic",
-                      "Les ressources du projet", "8. En cas de problème"):
+                      "Les ressources du projet", "8. En cas de problème", "Choisir la langue : français ou anglais",
+                      "Votre coopérative, et elle seule", "Lire le site en anglais"):
             with self.subTest(title=title):
                 self.assertIn(title.replace(" :", "\u00a0:"), text)
         self.assertIn("8099", text)
@@ -59,6 +60,7 @@ class GuideContentTests(SimpleTestCase):
         for title in ("Pour le formateur", "Préparer la séance", "Questions et réponses attendues", "Je sais faire"):
             self.assertIn(title, text)
         self.assertIn("site de test", text)
+        self.assertIn("ne montre que votre coopérative", text)
         self.assertTrue(all(figure.phone for figure in figures_of(TRAINING)))  # les coopératives : sur le téléphone
 
     def test_french_typography(self):

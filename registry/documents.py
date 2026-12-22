@@ -9,6 +9,8 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from django.utils.translation import gettext
+
 from core import permissions as perms
 from registry.models import CooperativeDocument
 
@@ -64,18 +66,22 @@ def _content_matches(upload, kind: FileKind) -> bool:
 def check_upload(upload) -> None:
     kind = KINDS.get(_extension(upload.name))
     if kind is None:
-        raise DocumentError("Formats acceptés : PDF, JPG, PNG, Word (.docx) et Excel (.xlsx).")
+        raise DocumentError(gettext("Formats acceptés : PDF, JPG, PNG, Word (.docx) et Excel (.xlsx)."))
     if upload.size > MAX_SIZE:
-        raise DocumentError("Le fichier dépasse 10 Mo : numérisez-le en noir et blanc ou déposez-le en plusieurs parties.")
+        raise DocumentError(gettext("Le fichier dépasse 10 Mo : numérisez-le en noir et blanc ou déposez-le en plusieurs parties."))
     if not _content_matches(upload, kind):
-        raise DocumentError(f"Le contenu du fichier ne correspond pas à un fichier {kind.label} : "
-                            "ouvrez-le pour le vérifier, puis déposez-le de nouveau.")
+        raise DocumentError(gettext("Le contenu du fichier ne correspond pas à un fichier %(kind)s : ouvrez-le pour le vérifier, puis déposez-le de nouveau.") % {
+            "kind": kind.label})
 
 
 def size_label(size: int) -> str:
     """« 12\u00a0Ko », « 2,4\u00a0Mo »."""
+    from core.templatetags.fr import english
+
     if size < 1024 * 1024:
-        return f"{max(1, round(size / 1024))}\u00a0Ko"
+        return f"{max(1, round(size / 1024))}\u00a0{'KB' if english() else 'Ko'}"
+    if english():
+        return f"{size / (1024 * 1024):.1f}\u00a0MB"
     return f"{size / (1024 * 1024):.1f}".replace(".", ",") + "\u00a0Mo"
 
 
@@ -96,7 +102,7 @@ def rows(cooperative, limit: int | None = None) -> list[DocumentRow]:
 
 def add(cooperative, data: dict, by) -> CooperativeDocument:
     if not perms.can_manage_documents(by, cooperative):
-        raise DocumentError("Seuls l'administrateur de la coopérative et le super administrateur déposent ses documents.")
+        raise DocumentError(gettext("Seuls l'administrateur de la coopérative et le super administrateur déposent ses documents."))
     upload = data["file"]
     check_upload(upload)
     document = CooperativeDocument(cooperative=cooperative, title=data["title"].strip(), category=data["category"],
@@ -108,7 +114,7 @@ def add(cooperative, data: dict, by) -> CooperativeDocument:
 
 def remove(document: CooperativeDocument, by) -> str:
     if not perms.can_manage_documents(by, document.cooperative):
-        raise DocumentError("Seuls l'administrateur de la coopérative et le super administrateur retirent ses documents.")
+        raise DocumentError(gettext("Seuls l'administrateur de la coopérative et le super administrateur retirent ses documents."))
     title, storage, name = document.title, document.file.storage, document.file.name
     document.delete()
     if name:

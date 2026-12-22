@@ -1,10 +1,10 @@
-{% load fr ui %}<section class="plan{% if wide %} wide{% endif %}" aria-labelledby="plan-titre">
-  <div class="plan-head"><span class="plan-title" id="plan-titre">{{ plan_title }}</span><span class="plan-count">{{ plan.done }} sur {{ plan.total }} réalisés</span></div>
-  <div class="plan-pct">{{ plan.pct }}<span class="pc">&nbsp;%</span></div>
-  <ul class="plots" aria-label="Une case par engagement">
+{% load fr ui i18n %}<section class="plan{% if wide %} wide{% endif %}" aria-labelledby="plan-titre">
+  <div class="plan-head"><span class="plan-title" id="plan-titre">{{ plan_title }}</span><span class="plan-count">{% blocktranslate with done=plan.done total=plan.total %}{{ done }} sur {{ total }} réalisés{% endblocktranslate %}</span></div>
+  <div class="plan-pct">{{ plan.pct }}<span class="pc">{% pc %}</span></div>
+  <ul class="plots" aria-label="{% translate "Une case par engagement" %}">
     {% for plot in plots %}<li><a class="plot {{ plot.css }}" href="{{ plot.url }}" title="{{ plot.title }}">{% if plot.css == "prog" %}<span class="plot-fill" style="width:{{ plot.fill }}%"></span>{% elif plot.css != "todo" %}{% glyph plot.category %}{% endif %}<span class="visually-hidden">{{ plot.title }}</span></a></li>{% endfor %}
   </ul>
-  <div class="plots-note">Une case par engagement</div>
+  <div class="plots-note">{% translate "Une case par engagement" %}</div>
   {% if states %}<ul class="counts plan-counts">
     {% for key, label, count in states %}<li class="{{ key|state_class }}">{% glyph key %}{{ count }} {{ label|lower }}</li>{% endfor %}
   </ul>{% endif %}

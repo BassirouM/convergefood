@@ -16,6 +16,7 @@ from functools import wraps
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.utils.translation import gettext
 
 from core import modules
 
@@ -150,12 +151,13 @@ def alert_cooperatives(user):
 
 
 def dashboard_cooperatives(user):
-    """Le tableau de bord est ouvert à tous (COOP_DASHBOARD_SCOPE=all) ; `own` le limite pour une coopérative."""
+    """Coopératives comptées dans le tableau de bord et les résumés de l'accueil : toutes pour les équipes, la sienne
+    seulement pour un compte de coopérative (administrateur ou membre)."""
     from plans.models import Cooperative
 
     if not has_data_access(user):
         return Cooperative.objects.none()
-    if role(user) in COOP_ROLES and settings.COOP_DASHBOARD_SCOPE == "own":
+    if role(user) in COOP_ROLES:
         return scope_cooperatives(user)
     return Cooperative.objects.all()
 
@@ -168,7 +170,7 @@ def get_visible_cooperative(user, code: str):
     """La coopérative si le compte peut la voir, sinon 404 (même si elle existe)."""
     cooperative = scope_cooperatives(user).filter(code=str(code).upper()).first()
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     return cooperative
 
 
@@ -388,7 +390,7 @@ def allowed(check):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
             if not check(request.user):
-                raise PermissionDenied("Cette page n'est pas ouverte à votre profil.")
+                raise PermissionDenied(gettext("Cette page n'est pas ouverte à votre profil."))
             return view(request, *args, **kwargs)
 
         return wrapper
@@ -403,7 +405,7 @@ def requires_module(name: str):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
             if not module_enabled(name):
-                raise Http404("Module désactivé.")
+                raise Http404(gettext("Module désactivé."))
             return view(request, *args, **kwargs)
 
         return wrapper

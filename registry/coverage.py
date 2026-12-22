@@ -3,6 +3,7 @@ tient la fiche à jour, le PAM la confirme."""
 from __future__ import annotations
 
 from django.db.models import Count
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core.coverage import ACTIVE, MISSING, WATCH, Cell, Coverage
@@ -25,13 +26,15 @@ def coverage(cooperatives) -> Coverage:
     cells = {}
     for coop in cooperatives:
         if coop.pk not in with_admin:
-            cells[coop.pk] = Cell(MISSING, "Pas d'administrateur désigné")
+            cells[coop.pk] = Cell(MISSING, gettext("Pas d'administrateur désigné"))
         elif coop.pk in pending:
-            cells[coop.pk] = Cell(WATCH, "Mise à jour à confirmer")
+            cells[coop.pk] = Cell(WATCH, gettext("Mise à jour à confirmer"))
         elif coop.pk not in confirmed:
-            cells[coop.pk] = Cell(WATCH, "Fiche à confirmer")
+            cells[coop.pk] = Cell(WATCH, gettext("Fiche à confirmer"))
         elif missing := missing_count(coop):
-            cells[coop.pk] = Cell(WATCH, counted(missing, "1 information manque", "informations manquent"))
+            cells[coop.pk] = Cell(WATCH, counted(missing, gettext("1 information manque"),
+                                                  gettext("informations manquent")))
         else:
-            cells[coop.pk] = Cell(ACTIVE, f"Fiche à jour, {counted(documents.get(coop.pk, 0), '1 document', 'documents')}")
-    return Coverage("registry", "Fiche de la coopérative", 20, cells)
+            cells[coop.pk] = Cell(ACTIVE, gettext("Fiche à jour, %(documents)s") % {
+                "documents": counted(documents.get(coop.pk, 0), gettext("1 document"), gettext("documents"))})
+    return Coverage("registry", gettext("Fiche de la coopérative"), 20, cells)

@@ -1,17 +1,17 @@
-{% extends "base_mobile.html" %}{% load fr ui %}
-{% block title %}Alertes{% endblock %}
-{% block head_title %}Alertes{% endblock %}
-{% block head_sub %}Coopérative {{ cooperative.name }}, au {{ TODAY|date_fr }}{% endblock %}
+{% extends "base_mobile.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Alertes" %}{% endblock %}
+{% block head_title %}{% translate "Alertes" %}{% endblock %}
+{% block head_sub %}{% blocktranslate with name=cooperative.name date=TODAY|date_fr %}Coopérative {{ name }}, au {{ date }}{% endblocktranslate %}{% endblock %}
 {% block content %}
 {% if alerts %}
-<p class="m-lead">{{ alerts|length }} point{{ alerts|length|pluriel }} à suivre pour votre coopérative.</p>
+<p class="m-lead">{% blocktranslate count counter=alerts|length %}{{ counter }} point à suivre pour votre coopérative.{% plural %}{{ counter }} points à suivre pour votre coopérative.{% endblocktranslate %}</p>
 {% for group in groups %}
 <section class="alert-group" aria-labelledby="niveau-{{ group.level }}">
-  <h2 class="level-title" id="niveau-{{ group.level }}">{% state_chip group.level group.label %}<span>{{ group.alerts|length }} alerte{{ group.alerts|length|pluriel }}</span></h2>
+  <h2 class="level-title" id="niveau-{{ group.level }}">{% state_chip group.level group.label %}<span>{% blocktranslate count counter=group.alerts|length %}{{ counter }} alerte{% plural %}{{ counter }} alertes{% endblocktranslate %}</span></h2>
   {% include "alerts/_liste.html" with alerts=group.alerts %}
 </section>
 {% endfor %}
 {% else %}
-<div class="m-card"><div class="empty"><p>Aucune alerte pour votre coopérative&nbsp;: aucun engagement en retard, aucune échéance dans les 14 jours, aucun stock bas.</p></div></div>
+<div class="m-card"><div class="empty"><p>{% translate "Aucune alerte pour votre coopérative&nbsp;: aucun engagement en retard, aucune échéance dans les 14 jours, aucun stock bas." %}</p></div></div>
 {% endif %}
 {% endblock %}

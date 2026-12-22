@@ -8,8 +8,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from django.utils.translation import gettext_lazy
+
 ACTIVE, WATCH, MISSING = "actif", "a_suivre", "absent"
-STATE_LABELS = {ACTIVE: "En place", WATCH: "À suivre", MISSING: "Absente"}  # l'intervention
+STATE_LABELS = {ACTIVE: gettext_lazy("En place"), WATCH: gettext_lazy("À suivre"),
+                MISSING: gettext_lazy("Absente")}  # l'intervention
 STATE_ICONS = {ACTIVE: "ok", WATCH: "attention", MISSING: "fermer"}
 
 

@@ -4,6 +4,11 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  /* Une page anglaise donne la traduction des textes (bloc JSON « textes »). */
+  var texts = document.getElementById("textes");
+  texts = texts ? JSON.parse(texts.textContent) : {};
+  function t(text) { return texts[text] || text; }
+
   function onReady(fn) {
     if (document.readyState !== "loading") { fn(); } else { document.addEventListener("DOMContentLoaded", fn); }
   }
@@ -81,7 +86,7 @@
       var option = select.options[select.selectedIndex];
       var target = option ? option.getAttribute("data-target") : "";
       box.hidden = !target;
-      if (hint) { hint.textContent = target ? "Cible : " + target : ""; }
+      if (hint) { hint.textContent = target ? t("Cible : ") + target : ""; }
     }
     select.addEventListener("change", refresh);
     refresh();
@@ -195,9 +200,19 @@
     });
   }
 
-  /* Après une déconnexion, la page de connexion efface les pages gardées pour le hors-ligne. */
+  /* Les pages gardées pour le hors-ligne sont effacées après une déconnexion (page de connexion) et quand la
+     langue change : elles ne reviennent pas dans l'autre langue. */
   function clearOfflinePages() {
-    if (!document.body.hasAttribute("data-clear-offline") || !("caches" in window)) { return; }
+    var lang = document.documentElement.lang, before = lang;
+    try {
+      before = window.localStorage.getItem("convergefood-langue") || lang;
+      if (document.body.hasAttribute("data-bilingual")) {  /* page hors ligne : les deux langues, on montre la sienne */
+        document.querySelectorAll("[data-lang]").forEach(function (b) { b.hidden = b.getAttribute("data-lang") !== before; });
+        return;
+      }
+      window.localStorage.setItem("convergefood-langue", lang);
+    } catch (error) { before = lang; }
+    if ((before === lang && !document.body.hasAttribute("data-clear-offline")) || !("caches" in window)) { return; }
     caches.keys().then(function (names) {
       names.forEach(function (name) {
         if (name.indexOf("convergefood-pages") === 0) { caches.delete(name); }
@@ -214,13 +229,13 @@
         var label = button.querySelector("[data-label]") || button;
         var initial = label.textContent;
         function done() {
-          label.textContent = "Lien copié";
+          label.textContent = t("Lien copié");
           window.setTimeout(function () { label.textContent = initial; }, 2500);
         }
         if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copiez le lien :", text); });
+          navigator.clipboard.writeText(text).then(done, function () { window.prompt(t("Copiez le lien :"), text); });
         } else {
-          window.prompt("Copiez le lien :", text);
+          window.prompt(t("Copiez le lien :"), text);
         }
       });
     });
@@ -340,8 +355,8 @@
   var PHOTO_TYPES = /^image\/(jpeg|png|webp)$/;
 
   function sizeText(bytes) {
-    if (bytes < 1024 * 1024) { return Math.max(1, Math.round(bytes / 1024)) + "\u00a0Ko"; }
-    return (bytes / 1024 / 1024).toFixed(1).replace(".", ",") + "\u00a0Mo";
+    if (bytes < 1024 * 1024) { return Math.max(1, Math.round(bytes / 1024)) + t("\u00a0Ko"); }
+    return (bytes / 1024 / 1024).toFixed(1).replace(".", t(",")) + t("\u00a0Mo");
   }
 
   function reducePhoto(file, maxSide) {
@@ -393,7 +408,7 @@
             return;  // le navigateur garde la photo d'origine
           }
           var label = input.parentNode.querySelector(".file-name");
-          if (label) { label.textContent = file.name + "\u00a0: photo réduite à " + sizeText(smaller.size) + " pour l'envoi"; }
+          if (label) { label.textContent = file.name + t("\u00a0: photo réduite à %s pour l'envoi").replace("%s", sizeText(smaller.size)); }
         });
       });
     });
@@ -438,13 +453,13 @@
         var refused = own.filter(function (item) { return item.state === "refuse"; }).length;
         var parts = [];
         if (sent && !waiting) {
-          parts.push(plural(sent, "L'envoi gardé est parti\u00a0: il est enregistré.", "envois gardés sont partis\u00a0: ils sont enregistrés."));
+          parts.push(plural(sent, t("L'envoi gardé est parti\u00a0: il est enregistré."), t("envois gardés sont partis\u00a0: ils sont enregistrés.")));
         }
         if (waiting) {
-          parts.push(plural(waiting, "1 envoi attend le réseau\u00a0: il partira tout seul.", "envois attendent le réseau\u00a0: ils partiront tout seuls."));
+          parts.push(plural(waiting, t("1 envoi attend le réseau\u00a0: il partira tout seul."), t("envois attendent le réseau\u00a0: ils partiront tout seuls.")));
         }
         if (refused) {
-          parts.push(plural(refused, "1 envoi gardé n'a pas été accepté\u00a0: refaites-le.", "envois gardés n'ont pas été acceptés\u00a0: refaites-les."));
+          parts.push(plural(refused, t("1 envoi gardé n'a pas été accepté\u00a0: refaites-le."), t("envois gardés n'ont pas été acceptés\u00a0: refaites-les.")));
         }
         text.textContent = parts.join(" ");
         clear.hidden = !refused;
@@ -496,7 +511,7 @@
       label.className = "show-pass";
       box.type = "checkbox";
       label.appendChild(box);
-      label.appendChild(document.createTextNode(fields.length > 1 ? "Afficher les mots de passe" : "Afficher le mot de passe"));
+      label.appendChild(document.createTextNode(fields.length > 1 ? t("Afficher les mots de passe") : t("Afficher le mot de passe")));
       holder.insertAdjacentElement("afterend", label);
       function show(visible) {
         fields.forEach(function (field) { field.type = visible ? "text" : "password"; });
@@ -524,7 +539,7 @@
       if (!speaking) { return; }
       speaking.classList.remove("is-speaking");
       speaking.setAttribute("aria-pressed", "false");
-      speaking.querySelector("span").textContent = "Écouter";
+      speaking.querySelector("span").textContent = t("Écouter");
       speaking = null;
     }
     buttons.forEach(function (button) {
@@ -549,7 +564,7 @@
         speaking = button;
         button.classList.add("is-speaking");
         button.setAttribute("aria-pressed", "true");
-        button.querySelector("span").textContent = "Arrêter";
+        button.querySelector("span").textContent = t("Arrêter");
         synth.speak(utterance);
       });
     });

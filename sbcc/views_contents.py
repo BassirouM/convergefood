@@ -11,6 +11,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core import review
@@ -55,7 +56,7 @@ def _item(kind: str, code: str):
     model = KINDS.get(kind)
     item = model.objects.filter(code=code).first() if model is not None else None
     if item is None:
-        raise Http404("Contenu introuvable.")
+        raise Http404(gettext("Contenu introuvable."))
     return item
 
 
@@ -116,18 +117,26 @@ def _edit(request, kind: str, item=None):
         content.save()
         for name in replaced:
             content.audio.storage.delete(name)
-        noun = "Message" if kind == "message" else "Conseil"
         if published_now:
-            messages.success(request, f"{noun} publié\u00a0: les coopératives le voient dès maintenant.")
+            messages.success(request, gettext("Message publié\u00a0: les coopératives le voient dès maintenant.")
+                             if kind == "message" else gettext("Conseil publié\u00a0: les coopératives le voient dès maintenant."))
         else:
-            messages.success(request, f"{noun} envoyé à la coordination\u00a0: il sera publié après sa validation.")
+            messages.success(request, gettext("Message envoyé à la coordination\u00a0: il sera publié après sa validation.")
+                             if kind == "message"
+                             else gettext("Conseil envoyé à la coordination\u00a0: il sera publié après sa validation."))
         return redirect("sbcc:contents")
     return render(request, "sbcc/contenu_form.html", {
         "form": form, "kind": kind, "item": item, "reviewer": perms.can_review_content(user),
-        "title": ("Modifier " if item is not None else ("Ajouter " if perms.can_review_content(user) else "Proposer "))
-        + ("un message" if kind == "message" and item is None else "le message" if kind == "message"
-           else "un conseil" if item is None else "le conseil"),
+        "title": _form_title(kind, item, perms.can_review_content(user)),
     })
+
+
+def _form_title(kind: str, item, reviewer: bool) -> str:
+    if item is not None:
+        return gettext("Modifier le message") if kind == "message" else gettext("Modifier le conseil")
+    if reviewer:
+        return gettext("Ajouter un message") if kind == "message" else gettext("Ajouter un conseil")
+    return gettext("Proposer un message") if kind == "message" else gettext("Proposer un conseil")
 
 
 @perms.requires_module("sbcc")
@@ -160,7 +169,7 @@ def content_publish(request, kind: str, code: str):
     except review.ReviewError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"«\u00a0{item.title}\u00a0» est publié\u00a0: les coopératives le voient.")
+        messages.success(request, gettext("«\u00a0%(title)s\u00a0» est publié\u00a0: les coopératives le voient.") % {"title": item.title})
     return redirect("sbcc:contents")
 
 
@@ -174,5 +183,5 @@ def content_send_back(request, kind: str, code: str):
     except review.ReviewError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"«\u00a0{item.title}\u00a0» est renvoyé à l'agence avec votre remarque.")
+        messages.success(request, gettext("«\u00a0%(title)s\u00a0» est renvoyé à l'agence avec votre remarque.") % {"title": item.title})
     return redirect("sbcc:contents")

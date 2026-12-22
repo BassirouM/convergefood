@@ -1,7 +1,5 @@
-/* Plans d'engagement ConvergeFood : feuille de style de l'application.
-   Valeurs reprises de design/style_maquettes.css. Couleur principale : bleu des Nations unies
-   (#009EDB pour les graphismes, #006BA6 pour les fonds qui portent du texte blanc, contraste AA).
-   Site de test en orange : body.is-test, plus bas. */
+/* ConvergeFood. Valeurs de design/style_maquettes.css ; bleu des Nations unies (#009EDB graphismes,
+   #006BA6 fonds sous texte blanc, AA). Site de test en orange : body.is-test. */
 
 :root {
   --ink: #1E2A24;
@@ -148,6 +146,12 @@ h1, h2, h3 { line-height: 1.25; }
 .menu-pop form { margin: 0; }
 .menu-pop .switch button { padding: 7px 10px; min-height: 40px; font-size: 14.5px; }
 .menu-pop .switch small { color: var(--muted); margin-left: auto; font-size: 12.5px; }
+.lang { display: flex; gap: 4px; }
+.menu-pop .lang button { flex: 1; justify-content: center; }
+.lang [aria-current] { font-weight: 700; }
+.lang-top { width: 100%; max-width: 420px; justify-content: flex-end; }
+.lang-top button { border: 0; background: none; padding: 10px 8px; min-height: 44px; color: var(--un-strong); text-decoration: underline; cursor: pointer; }
+.lang-top [aria-current] { color: var(--ink); text-decoration: none; }
 
 /* menu du téléphone */
 .phone-menu { display: none; position: relative; }
@@ -1371,8 +1375,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; backgrou
 @media (max-width: 760px) { .conv-table td.conv-empty { display: block; } .conv-table td.conv-empty::before { content: none; } }
 
 /* ---------- tableau de bord ----------
-   Une case par engagement : les coopératives n'ont pas toutes le même nombre d'engagements, chaque ligne le montre.
-   Case pleine : réalisé ; remplie en partie : en cours ; hachurée : en retard ; en pointillé : pas commencé. */
+   Une case par engagement (leur nombre varie d'une coopérative à l'autre). Pleine : réalisé ; en partie : en cours ;
+   hachurée : en retard ; pointillée : pas commencé. */
 .fp {
   display: inline-block; position: relative; width: 18px; height: 18px; border-radius: 4px; overflow: hidden;
   vertical-align: middle; flex: none; background: #fff;

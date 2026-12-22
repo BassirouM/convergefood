@@ -1,1 +1,1 @@
-{% load fr ui %}<div class="offline-banner" data-offline hidden role="status">{% icon "hors-ligne" %}<span>Hors ligne&nbsp;: données du {{ GENERATED_AT|date_heure_fr:"court" }}</span></div>
+{% load fr ui i18n %}<div class="offline-banner" data-offline hidden role="status">{% icon "hors-ligne" %}<span>{% blocktranslate with moment=GENERATED_AT|date_heure_fr:"court" %}Hors ligne&nbsp;: données du {{ moment }}{% endblocktranslate %}</span></div>

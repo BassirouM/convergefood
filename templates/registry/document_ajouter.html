@@ -1,17 +1,17 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Ajouter un document{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
-{% block head_sub %}Ajouter un document{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% translate "Ajouter un document" %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_sub %}{% translate "Ajouter un document" %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% if IS_COOP %}Documents de la coopérative{% else %}Coopérative {{ cooperative.name }}{% endif %}</a>
-{% if not IS_COOP %}<div class="page-head"><div><h1>Ajouter un document</h1><p class="sub">Coopérative {{ cooperative.name }}, {{ cooperative.commune }}</p></div></div>{% endif %}
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% if IS_COOP %}{% translate "Documents de la coopérative" %}{% else %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endif %}</a>
+{% if not IS_COOP %}<div class="page-head"><div><h1>{% translate "Ajouter un document" %}</h1><p class="sub">{% blocktranslate with name=cooperative.name commune=cooperative.commune %}Coopérative {{ name }}, {{ commune }}{% endblocktranslate %}</p></div></div>{% endif %}
 <section class="{% if IS_COOP %}m-card{% else %}card form-card{% endif %}">
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}{% envoi_unique %}
     {% include "core/_champs.html" %}
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer le document</button>
-      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% translate "Enregistrer le document" %}</button>
+      <a class="btn secondary" href="{{ back_url }}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

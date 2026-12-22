@@ -1,4 +1,6 @@
 """Le module « Registre des coopératives » : ce qu'il apporte à la plateforme (voir `core/modules.py`)."""
+from django.utils.translation import gettext_lazy as _
+
 from core import permissions as perms
 from core.modules import ModuleSpec, NavEntry
 
@@ -14,16 +16,15 @@ def can_open_record(user, cooperative) -> bool:
 
 
 MODULE = ModuleSpec(
-    "registre", "Registre des coopératives",
-    "Fiche de chaque coopérative (membres, femmes, jeunes, terres, magasin, assemblée générale) : "
-    "l'administrateur de la coopérative la met à jour, la coordination la confirme.",
-    "cooperative", setting="registre", order=80, urls="registry.urls", audience="Coopératives, agents des partenaires, coordination",
-    nav=(NavEntry("updates", "Mises à jour", "verifie", "registry:updates", order=80, group="verifier",
+    "registre", _("Registre des coopératives"),
+    _("Fiche de chaque coopérative (membres, femmes, jeunes, terres, magasin, assemblée générale) : l'administrateur de la coopérative la met à jour, la coordination la confirme."),
+    "cooperative", setting="registre", order=80, urls="registry.urls", audience=_("Coopératives, agents des partenaires, coordination"),
+    nav=(NavEntry("updates", _("Mises à jour"), "verifie", "registry:updates", order=80, group="verifier",
                   allowed="core.permissions.can_view_updates", badge="registry.services.pending_count"),),
-    coop_tabs=(NavEntry("coop_home", "Coopérative", "cooperative", "registry:coop_home", order=10, prefixes=("/acces/",)),),
-    record_tabs=(NavEntry("fiche", "Fiche et documents", "cooperative", "registry:cooperative", order=50,
+    coop_tabs=(NavEntry("coop_home", _("Coopérative"), "cooperative", "registry:coop_home", order=10, prefixes=("/acces/",)),),
+    record_tabs=(NavEntry("fiche", _("Fiche et documents"), "cooperative", "registry:cooperative", order=50,
                           allowed="registry.module.can_open_record"),
-                 NavEntry("profil", "Profil et diagnostic", "tableau-de-bord", "registry:profile", order=55,
+                 NavEntry("profil", _("Profil et diagnostic"), "tableau-de-bord", "registry:profile", order=55,
                           allowed="registry.module.can_open_profile")),
     media={"documents": "registry.media.document_visible"},
     hooks={"home_summary": "registry.services.home_summary", "todo": "registry.todo.for_user",

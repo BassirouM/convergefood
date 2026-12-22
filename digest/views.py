@@ -9,6 +9,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.views.decorators.http import require_GET, require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core.permissions import allowed
@@ -23,7 +24,7 @@ def demo_only(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not settings.DEMO_MODE:
-            raise Http404("Page réservée à la démonstration.")
+            raise Http404(gettext("Page réservée à la démonstration."))
         return view(request, *args, **kwargs)
 
     return wrapper
@@ -47,7 +48,7 @@ def emails(request):
     name = request.GET.get("f", "")
     current = outbox.find(name, items) if name else (items[0] if items else None)
     if name and current is None:
-        raise Http404("Courriel introuvable.")
+        raise Http404(gettext("Courriel introuvable."))
     if current is not None and request.GET.get("format") == "eml":
         return FileResponse(current.path.open("rb"), as_attachment=True, filename=current.name,
                             content_type="message/rfc822")
@@ -69,5 +70,5 @@ def send_now(request):
     if sent:
         messages.success(request, f"Courriel du lundi envoyé à {sent} destinataire{'s' if sent > 1 else ''} : « {digest.subject} ».")
     else:
-        messages.warning(request, "Courriel non envoyé : aucun compte du sous-bureau ni d'agence n'a d'adresse.")
+        messages.warning(request, gettext("Courriel non envoyé : aucun compte du sous-bureau ni d'agence n'a d'adresse."))
     return redirect("digest:emails")

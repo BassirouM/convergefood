@@ -1,21 +1,21 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Ajouter une {{ kind_label|lower }} de stock{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
-{% block head_sub %}Ajouter une {{ kind_label|lower }}{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% if kind == "entree" %}{% translate "Ajouter une entrée de stock" %}{% else %}{% translate "Ajouter une sortie de stock" %}{% endif %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_sub %}{% if kind == "entree" %}{% translate "Ajouter une entrée" %}{% else %}{% translate "Ajouter une sortie" %}{% endif %}{% endblock %}
 {% block content %}
 {% if IS_COOP %}
-<p class="m-lead">La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock du magasin.</p>
+<p class="m-lead">{% translate "La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock du magasin." %}</p>
 {% else %}
-<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Stock de la coopérative {{ cooperative.name }}</a>
-<div class="page-head"><div><h1>Ajouter une {{ kind_label|lower }}</h1><p class="sub">Coopérative {{ cooperative.name }}. La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock.</p></div></div>
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% blocktranslate with name=cooperative.name %}Stock de la coopérative {{ name }}{% endblocktranslate %}</a>
+<div class="page-head"><div><h1>{% if kind == "entree" %}{% translate "Ajouter une entrée" %}{% else %}{% translate "Ajouter une sortie" %}{% endif %}</h1><p class="sub">{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}. La saisie part dans Kobo, la base de données du programme, puis s'affiche dans le stock.{% endblocktranslate %}</p></div></div>
 {% endif %}
 <section class="{% if IS_COOP %}m-card{% else %}card form-card{% endif %}">
   <form method="post" novalidate>
     {% csrf_token %}{% envoi_unique %}
     {% include "core/_champs.html" %}
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "enregistrer" %}Enregistrer {% if kind == "entree" %}l'entrée{% else %}la sortie{% endif %}</button>
-      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+      <button class="btn" type="submit">{% icon "enregistrer" %}{% if kind == "entree" %}{% translate "Enregistrer l'entrée" %}{% else %}{% translate "Enregistrer la sortie" %}{% endif %}</button>
+      <a class="btn secondary" href="{{ back_url }}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

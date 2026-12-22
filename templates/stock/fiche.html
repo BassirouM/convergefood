@@ -1,52 +1,52 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Fiche de stock&nbsp;: {{ card.item.label }}, {{ card.cooperative.name }}{% endblock %}
-{% block head_title %}Coopérative {{ card.cooperative.name }}{% endblock %}
-{% block head_sub %}Fiche de stock{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% blocktranslate with item=card.item.label coop=card.cooperative.name %}Fiche de stock&nbsp;: {{ item }}, {{ coop }}{% endblocktranslate %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=card.cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_sub %}{% translate "Fiche de stock" %}{% endblock %}
 {% block content %}
 <div class="sheet-tools no-print">
-  <a class="backlink" href="{{ back_url }}">{% icon "retour" %}Retour au stock</a>
-  <form method="get" class="period-form" aria-label="Période de la fiche">
-    <label>Du{{ period.du }}</label>
-    <label>Au{{ period.au }}</label>
-    <button class="btn secondary small" type="submit">Afficher la période</button>
+  <a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% translate "Retour au stock" %}</a>
+  <form method="get" class="period-form" aria-label="{% translate "Période de la fiche" %}">
+    <label>{% translate "Du" %}{{ period.du }}</label>
+    <label>{% translate "Au" %}{{ period.au }}</label>
+    <button class="btn secondary small" type="submit">{% translate "Afficher la période" %}</button>
   </form>
   <div class="sheet-actions">
-    <button class="btn" type="button" data-print>{% icon "imprimer" %}Imprimer ou enregistrer en PDF</button>
-    <a class="btn secondary" href="{{ xlsx_url }}">{% icon "excel" %}Télécharger (Excel)</a>
+    <button class="btn" type="button" data-print>{% icon "imprimer" %}{% translate "Imprimer ou enregistrer en PDF" %}</button>
+    <a class="btn secondary" href="{{ xlsx_url }}">{% icon "excel" %}{% translate "Télécharger (Excel)" %}</a>
   </div>
-  {% if period.errors %}<p class="form-error" role="alert">{% for error in period.non_field_errors %}{{ error }} {% endfor %}{% for field in period %}{% for error in field.errors %}{{ field.label }}&nbsp;: {{ error }} {% endfor %}{% endfor %}</p>{% endif %}
+  {% if period.errors %}<p class="form-error" role="alert">{% for error in period.non_field_errors %}{{ error }} {% endfor %}{% for field in period %}{% for error in field.errors %}{{ field.label }}{% dp %} {{ error }} {% endfor %}{% endfor %}</p>{% endif %}
 </div>
 <article class="sheet">
   <header class="sheet-head">
-    <div><div class="sheet-org">ConvergeFood, gestion des magasins des coopératives</div><h1>Fiche de stock</h1></div>
+    <div><div class="sheet-org">{% translate "ConvergeFood, gestion des magasins des coopératives" %}</div><h1>{% translate "Fiche de stock" %}</h1></div>
     {% brand_mark "sheet-mark" %}
   </header>
   <dl class="sheet-meta">
-    <div><dt>Coopérative</dt><dd>{{ card.cooperative.name }}</dd></div>
-    <div><dt>Commune</dt><dd>{{ card.cooperative.commune }}</dd></div>
-    <div><dt>Article</dt><dd>{{ card.item.label }}</dd></div>
-    <div><dt>Unité</dt><dd>{{ card.item.unit }}</dd></div>
-    <div><dt>Seuil d'alerte</dt><dd>{% if card.threshold is not None %}{{ card.threshold|nombre }}&nbsp;{{ card.item.unit }}{% else %}aucun{% endif %}</dd></div>
-    <div><dt>Période</dt><dd>du {{ card.start|date_fr }} au {{ card.end|date_fr }}</dd></div>
+    <div><dt>{% translate "Coopérative" %}</dt><dd>{{ card.cooperative.name }}</dd></div>
+    <div><dt>{% translate "Commune" %}</dt><dd>{{ card.cooperative.commune }}</dd></div>
+    <div><dt>{% translate "Article" %}</dt><dd>{{ card.item.label }}</dd></div>
+    <div><dt>{% translate "Unité" %}</dt><dd>{{ card.item.unit }}</dd></div>
+    <div><dt>{% translate "Seuil d'alerte" %}</dt><dd>{% if card.threshold is not None %}{{ card.threshold|nombre }}&nbsp;{{ card.item.unit }}{% else %}{% translate "aucun" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Période" %}</dt><dd>{% blocktranslate with start=card.start|date_fr end=card.end|date_fr %}du {{ start }} au {{ end }}{% endblocktranslate %}</dd></div>
   </dl>
   <div class="table-wrap">
     <table class="table fits">
-      <thead><tr><th scope="col">Date</th><th scope="col">Libellé (motif et pièce)</th><th scope="col" class="r">Entrée</th><th scope="col" class="r">Sortie</th><th scope="col" class="r">Solde</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Libellé (motif et pièce)" %}</th><th scope="col" class="r">{% translate "Entrée" %}</th><th scope="col" class="r">{% translate "Sortie" %}</th><th scope="col" class="r">{% translate "Solde" %}</th></tr></thead>
       <tbody>
-        <tr class="opening"><td class="nowrap">{{ card.start|date_fr:"court" }}</td><td>Solde au début de la période</td><td></td><td></td><td class="r">{{ card.opening|nombre }}</td></tr>
+        <tr class="opening"><td class="nowrap">{{ card.start|date_fr:"court" }}</td><td>{% translate "Solde au début de la période" %}</td><td></td><td></td><td class="r">{{ card.opening|nombre }}</td></tr>
         {% for line in card.lines %}
         <tr><td class="nowrap">{{ line.day|date_fr:"court" }}</td><td>{{ line.label }}</td><td class="r">{{ line.entry|nombre }}</td><td class="r">{{ line.exit|nombre }}</td><td class="r"><b>{{ line.balance|nombre }}</b></td></tr>
         {% empty %}
-        <tr><td colspan="5">Aucun mouvement pendant cette période.</td></tr>
+        <tr><td colspan="5">{% translate "Aucun mouvement pendant cette période." %}</td></tr>
         {% endfor %}
       </tbody>
-      <tfoot><tr><td></td><td>Totaux de la période</td><td class="r">{{ card.total_in|nombre }}</td><td class="r">{{ card.total_out|nombre }}</td><td class="r">{{ card.closing|nombre }}</td></tr></tfoot>
+      <tfoot><tr><td></td><td>{% translate "Totaux de la période" %}</td><td class="r">{{ card.total_in|nombre }}</td><td class="r">{{ card.total_out|nombre }}</td><td class="r">{{ card.closing|nombre }}</td></tr></tfoot>
     </table>
   </div>
   <div class="signatures">
-    <div><b>Responsable du magasin</b><span>Nom, date et signature</span></div>
-    <div><b>Visé par la coordination</b><span>Nom, date et signature</span></div>
+    <div><b>{% translate "Responsable du magasin" %}</b><span>{% translate "Nom, date et signature" %}</span></div>
+    <div><b>{% translate "Visé par la coordination" %}</b><span>{% translate "Nom, date et signature" %}</span></div>
   </div>
-  <p class="sheet-foot">Quantités en {{ card.item.unit }}. Fiche établie le {{ now|date_heure_fr }} à partir des mouvements enregistrés dans Kobo (formulaire «&nbsp;Mouvement de stock&nbsp;»).</p>
+  <p class="sheet-foot">{% blocktranslate with unit=card.item.unit now=now|date_heure_fr %}Quantités en {{ unit }}. Fiche établie le {{ now }} à partir des mouvements enregistrés dans Kobo (formulaire «&nbsp;Mouvement de stock&nbsp;»).{% endblocktranslate %}</p>
 </article>
 {% endblock %}

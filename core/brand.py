@@ -10,6 +10,7 @@ import math
 
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext, gettext_noop
 
 BLUE = "#007DBC"
 # Le site de test est orange, le site de production bleu : on ne les confond ni à l'écran ni sur l'écran d'accueil
@@ -18,13 +19,14 @@ ORANGE = "#D0600A"
 THEME_BLUE, THEME_ORANGE = "#006BA6", "#AD5200"  # barre d'état du téléphone : fonds à texte blanc (contraste AA)
 TEST_ICON_SUFFIX = "-test"  # pwa-192-test.png… : les icônes orange du site de test
 # Le slogan du programme, sous le nom sur la page de connexion, dans l'icône installée et en tête des documents.
-SLOGAN = "Agir ensemble, nourrir durablement."
+# Les textes de ce fichier restent en français ; on les traduit à l'affichage (gettext).
+SLOGAN = gettext_noop("Agir ensemble, nourrir durablement.")
 # Le site de démonstration sert aux essais et aux formations : il le dit en tête de chaque page, au début du titre de
 # l'onglet et dans le nom de l'application installée. Le site de production ne porte jamais cette mention.
 APP_NAME = "ConvergeFood"
-TEST_SITE = "Site de test"
-TEST_SITE_USE = "essais et formations"
-TEST_APP_NAME = "ConvergeFood (site de test)"
+TEST_SITE = gettext_noop("Site de test")
+TEST_SITE_USE = gettext_noop("essais et formations")
+TEST_APP_NAME = gettext_noop("ConvergeFood (site de test)")
 TEST_APP_SHORT_NAME = "Test ConvergeFood"
 VIEW = 64  # le dessin tient dans un carré de 64 × 64
 CORNER = 14  # arrondi du carré
@@ -47,8 +49,8 @@ def icon_suffix(test_site: bool) -> str:
 
 
 def app_names(test_site: bool) -> tuple[str, str]:
-    """Nom complet et nom court de l'application installée sur un téléphone."""
-    return (TEST_APP_NAME, TEST_APP_SHORT_NAME) if test_site else (APP_NAME, APP_NAME)
+    """Nom complet et nom court de l'application installée sur un téléphone, dans la langue de la page."""
+    return (gettext(TEST_APP_NAME), TEST_APP_SHORT_NAME) if test_site else (APP_NAME, APP_NAME)
 
 
 def centers() -> list[tuple[float, float]]:

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from django.utils.html import escape
 from django.utils.safestring import SafeString, mark_safe
+from django.utils.translation import gettext
 
 from core.templatetags.fr import mois_fr, nombre
 from core.templatetags.fr import pct as pct_text
@@ -82,12 +83,12 @@ def line_chart(points: list[tuple], uid: str = "g-evolution") -> SafeString:
         body.append(f'<path d="M{line}" fill="none" stroke="{UN}" stroke-width="2.6" stroke-linejoin="round"/>')
         for (month, value), (x, y) in zip(points, coords):
             body.append(f'<circle cx="{_n(x)}" cy="{_n(y)}" r="4.5" fill="#fff" stroke="{UN}" stroke-width="2.4">'
-                        f"<title>{escape(mois_fr(month))} : {escape(pct_text(value))}</title></circle>")
+                        f"<title>{escape(gettext('%(label)s : %(value)s') % {'label': mois_fr(month), 'value': pct_text(value)})}</title></circle>")
             body.append(f'<text x="{_n(x)}" y="{_n(y - 11)}" text-anchor="middle" class="cv">{escape(pct_text(value))}</text>')
             body.append(f'<text x="{_n(x)}" y="160" text-anchor="middle" class="ct">{escape(mois_fr(month, "court"))}</text>')
-    desc = "Part des engagements réalisés en fin de mois : " + ", ".join(
-        f"{mois_fr(month)} {pct_text(value)}" for month, value in points) + "."
-    return _svg(uid, 330, 172, "Évolution de l'avancement", desc, "".join(body))
+    desc = gettext("Part des engagements réalisés en fin de mois : %(values)s.") % {
+        "values": ", ".join(f"{mois_fr(month)} {pct_text(value)}" for month, value in points)}
+    return _svg(uid, 330, 172, gettext("Évolution de l'avancement"), desc, "".join(body))
 
 
 # --- Prix : une courbe par marché, un marché mis en avant ------------------------------------------------
@@ -169,7 +170,8 @@ def price_lines(weeks: list, series: list[tuple[str, tuple]], highlight: int, un
         if strong:
             for position, value in enumerate(prices):
                 if value is not None:
-                    tip = f"{label}, semaine du {date_fr(weeks[position])} : {nombre(value)} {unit}"
+                    tip = gettext("%(label)s, semaine du %(week)s : %(price)s") % {
+                        "label": label, "week": date_fr(weeks[position]), "price": f"{nombre(value)} {unit}"}
                     body.append(f'<circle cx="{_n(x(position))}" cy="{_n(y(value))}" r="3.6" fill="#fff" stroke="{UN}" '
                                 f'stroke-width="2.2"><title>{escape(tip)}</title></circle>')
         last = next(((position, value) for position, value in reversed(list(enumerate(prices))) if value is not None), None)
@@ -179,7 +181,8 @@ def price_lines(weeks: list, series: list[tuple[str, tuple]], highlight: int, un
     for (index, label, value, _y), label_y in zip(ends, placed):
         css = ' class="ct" font-weight="700" fill="' + UN_DEEP + '"' if index == highlight else ' class="cm"'
         body.append(f'<text x="{right + 10}" y="{_n(label_y + 4)}"{css}>{escape(label)} {escape(nombre(value))}</text>')
-    desc = (f"{title}. Semaine du {date_fr(weeks[-1])} : "
-            + ", ".join(f"{label} {nombre(value)} {unit}" for _index, label, value, _y in sorted(ends)) + ".")
+    desc = gettext("%(title)s. Semaine du %(week)s : %(prices)s.") % {
+        "title": title, "week": date_fr(weeks[-1]),
+        "prices": ", ".join(f"{label} {nombre(value)} {unit}" for _index, label, value, _y in sorted(ends))}
     return _svg(uid, 560, 266, title, desc, "".join(body))
 

@@ -1,28 +1,28 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Kobo&nbsp;: synchronisation et validation{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Kobo&nbsp;: synchronisation et validation" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Kobo&nbsp;: synchronisation et validation</h1>
-    <p class="sub">Kobo est la base de données du programme. La plateforme y lit les soumissions et y renvoie les validations. Source : {{ mode_label }}.</p>
+    <h1>{% translate "Kobo&nbsp;: synchronisation et validation" %}</h1>
+    <p class="sub">{% blocktranslate with mode=mode_label %}Kobo est la base de données du programme. La plateforme y lit les soumissions et y renvoie les validations. Source : {{ mode }}.{% endblocktranslate %}</p>
   </div>
   <div class="actions">
     <form method="post" action="{% url 'kobo:check' %}">{% csrf_token %}
-      <button class="btn secondary" type="submit">{% icon "verifie" %}Tester la connexion</button>
+      <button class="btn secondary" type="submit">{% icon "verifie" %}{% translate "Tester la connexion" %}</button>
     </form>
     <form method="post">{% csrf_token %}
-      <button class="btn" type="submit">{% icon "synchroniser" %}Synchroniser maintenant</button>
+      <button class="btn" type="submit">{% icon "synchroniser" %}{% translate "Synchroniser maintenant" %}</button>
     </form>
   </div>
 </div>
 
 {% if check_steps %}
 <section class="card" aria-labelledby="t-test">
-  <h2 id="t-test">Test de connexion</h2>
-  <p class="muted">Le test lit la description de chaque formulaire. Il ne modifie rien dans Kobo.</p>
+  <h2 id="t-test">{% translate "Test de connexion" %}</h2>
+  <p class="muted">{% translate "Le test lit la description de chaque formulaire. Il ne modifie rien dans Kobo." %}</p>
   <ul class="check-list">
     {% for step in check_steps %}
-    <li><span class="st {% if step.ok %}done{% else %}late{% endif %}">{% if step.ok %}Prêt{% else %}À corriger{% endif %}</span>
+    <li><span class="st {% if step.ok %}done{% else %}late{% endif %}">{% if step.ok %}{% translate "Prêt" %}{% else %}{% translate "À corriger" %}{% endif %}</span>
       <span><strong>{{ step.label }}</strong>{{ step.detail }}</span></li>
     {% endfor %}
   </ul>
@@ -30,67 +30,67 @@
 {% endif %}
 
 <section class="card" aria-labelledby="t-formulaires">
-  <h2 id="t-formulaires">Formulaires Kobo et dernière synchronisation</h2>
+  <h2 id="t-formulaires">{% translate "Formulaires Kobo et dernière synchronisation" %}</h2>
   {% if forms_to_update %}
   <div class="notice-card" role="status">
-    <span>{{ forms_to_update|length }} formulaire{{ forms_to_update|length|pluriel }} à mettre à jour dans Kobo&nbsp;: {% for spec in forms_to_update %}{{ spec.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    <span>{% blocktranslate count counter=forms_to_update|length %}{{ counter }} formulaire à mettre à jour dans Kobo&nbsp;:{% plural %}{{ counter }} formulaires à mettre à jour dans Kobo&nbsp;:{% endblocktranslate %} {% for spec in forms_to_update %}{{ spec.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
     <form method="post" action="{% url 'kobo:update_forms' %}">{% csrf_token %}
-      <button class="btn small" type="submit">{% icon "synchroniser" %}Mettre à jour les formulaires dans Kobo</button>
+      <button class="btn small" type="submit">{% icon "synchroniser" %}{% translate "Mettre à jour les formulaires dans Kobo" %}</button>
     </form>
   </div>
-  <p class="note-sm">Une liste a changé depuis le dernier dépôt dans Kobo (coopératives, engagements, articles, marchés ou messages). Tant que le formulaire n'est pas mis à jour, les téléphones proposent l'ancienne liste.</p>
+  <p class="note-sm">{% translate "Une liste a changé depuis le dernier dépôt dans Kobo (coopératives, engagements, articles, marchés ou messages). Tant que le formulaire n'est pas mis à jour, les téléphones proposent l'ancienne liste." %}</p>
   {% endif %}
   <div class="table-wrap">
     <table class="table compact">
-      <thead><tr><th scope="col">Formulaire</th><th scope="col">Identifiant dans Kobo</th><th scope="col" class="num">Soumissions dans Kobo</th><th scope="col">Dernière lecture</th><th scope="col">Résultat</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Formulaire" %}</th><th scope="col">{% translate "Identifiant dans Kobo" %}</th><th scope="col" class="num">{% translate "Soumissions dans Kobo" %}</th><th scope="col">{% translate "Dernière lecture" %}</th><th scope="col">{% translate "Résultat" %}</th></tr></thead>
       <tbody>
         {% for row in forms_status %}
         <tr>
           <td><strong>{{ row.spec.title }}</strong><br><span class="muted">{{ row.spec.description }}</span></td>
           <td><code>{{ row.uid }}</code></td>
           <td class="num">{% if row.in_kobo is not None %}{{ row.in_kobo|nombre }}{% else %}–{% endif %}</td>
-          <td>{% if row.last %}{{ row.last.started_at|date_heure_fr }}{% else %}Jamais{% endif %}</td>
-          <td>{% if row.last %}{% if row.last.failed %}<span class="st late">Échec</span> {% endif %}{{ row.summary }}{% else %}Pas encore lu{% endif %}</td>
+          <td>{% if row.last %}{{ row.last.started_at|date_heure_fr }}{% else %}{% translate "Jamais" %}{% endif %}</td>
+          <td>{% if row.last %}{% if row.last.failed %}<span class="st late">{% translate "Échec" %}</span> {% endif %}{{ row.summary }}{% else %}{% translate "Pas encore lu" %}{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   {% if last_errors %}
-  <h3 class="section-title">Soumissions à corriger dans Kobo</h3>
+  <h3 class="section-title">{% translate "Soumissions à corriger dans Kobo" %}</h3>
   <ul class="errorlist">{% for error in last_errors %}<li>{{ error }}</li>{% endfor %}</ul>
   {% endif %}
 </section>
 
 <div class="grid-2">
   <section class="card" aria-labelledby="t-validation">
-    <h2 id="t-validation">Visites à valider</h2>
-    <p><strong class="kv-inline">{{ to_validate|nombre }}</strong> visite{{ to_validate|pluriel }} attend{{ to_validate|pluriel:",ent" }} la validation du sous-bureau. Le statut choisi est écrit dans Kobo.</p>
-    <div class="counts">{% for label, count in validation_counts %}<span class="chip">{{ label }} : {{ count|nombre }}</span>{% endfor %}</div>
-    {% if can_validate %}<p><a class="btn secondary" href="{% url 'kobo:validation' %}">{% icon "verifie" %}Valider les visites</a></p>{% endif %}
+    <h2 id="t-validation">{% translate "Visites à valider" %}</h2>
+    <p>{% blocktranslate with number=to_validate|nombre count counter=to_validate %}<strong class="kv-inline">{{ number }}</strong> visite attend la validation du sous-bureau.{% plural %}<strong class="kv-inline">{{ number }}</strong> visites attendent la validation du sous-bureau.{% endblocktranslate %} {% translate "Le statut choisi est écrit dans Kobo." %}</p>
+    <div class="counts">{% for label, count in validation_counts %}<span class="chip">{{ label }}{% dp %} {{ count|nombre }}</span>{% endfor %}</div>
+    {% if can_validate %}<p><a class="btn secondary" href="{% url 'kobo:validation' %}">{% icon "verifie" %}{% translate "Valider les visites" %}</a></p>{% endif %}
   </section>
   <section class="card" aria-labelledby="t-main">
-    <h2 id="t-main">Le programme garde la main sur ses données</h2>
+    <h2 id="t-main">{% translate "Le programme garde la main sur ses données" %}</h2>
     <ul class="plain-list">
-      <li>Kobo reste la base de référence : la plateforme n'en garde qu'une copie de travail.</li>
-      <li>Seuls les champs utiles sont copiés : ni géolocalisation, ni nom de personne.</li>
-      <li>L'accès passe par un jeton que le titulaire du compte Kobo peut retirer à tout moment.</li>
-      <li>Toute la plateforme se reconstruit depuis Kobo : <code>python manage.py sync_kobo --reconstruire</code>.</li>
-      <li>Chaque échange avec Kobo est inscrit dans le journal ci-dessous.</li>
+      <li>{% translate "Kobo reste la base de référence : la plateforme n'en garde qu'une copie de travail." %}</li>
+      <li>{% translate "Seuls les champs utiles sont copiés : ni géolocalisation, ni nom de personne." %}</li>
+      <li>{% translate "L'accès passe par un jeton que le titulaire du compte Kobo peut retirer à tout moment." %}</li>
+      <li>{% translate "Toute la plateforme se reconstruit depuis Kobo : <code>python manage.py sync_kobo --reconstruire</code>." %}</li>
+      <li>{% translate "Chaque échange avec Kobo est inscrit dans le journal ci-dessous." %}</li>
     </ul>
   </section>
 </div>
 
-<h2 class="section-title">Historique des synchronisations</h2>
+<h2 class="section-title">{% translate "Historique des synchronisations" %}</h2>
 <div class="card">
   {% if history %}
   <div class="table-wrap">
     <table class="table compact">
-      <thead><tr><th scope="col">Date</th><th scope="col">Lancée par</th><th scope="col" class="num">Formulaires</th><th scope="col" class="num">Reçues</th><th scope="col" class="num">Nouvelles</th><th scope="col" class="num">Modifiées</th><th scope="col" class="num">Erreurs</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Lancée par" %}</th><th scope="col" class="num">{% translate "Formulaires" %}</th><th scope="col" class="num">{% translate "Reçues" %}</th><th scope="col" class="num">{% translate "Nouvelles" %}</th><th scope="col" class="num">{% translate "Modifiées" %}</th><th scope="col" class="num">{% translate "Erreurs" %}</th></tr></thead>
       <tbody>
         {% for row in history %}
         <tr>
-          <td>{{ row.at|date_heure_fr }}{% if row.failed %} <span class="st late">Échec</span>{% endif %}</td>
+          <td>{{ row.at|date_heure_fr }}{% if row.failed %} <span class="st late">{% translate "Échec" %}</span>{% endif %}</td>
           <td>{{ row.who }}</td>
           <td class="num">{{ row.forms }}</td>
           <td class="num">{{ row.received|nombre }}</td>
@@ -103,24 +103,24 @@
     </table>
   </div>
   {% else %}
-  <div class="empty"><p>Aucune synchronisation pour le moment. Cliquez sur « Synchroniser maintenant ».</p></div>
+  <div class="empty"><p>{% translate "Aucune synchronisation pour le moment. Cliquez sur « Synchroniser maintenant »." %}</p></div>
   {% endif %}
 </div>
 
-<h2 class="section-title">Journal des échanges avec Kobo</h2>
+<h2 class="section-title">{% translate "Journal des échanges avec Kobo" %}</h2>
 <div class="card">
   {% if exchanges %}
   <div class="table-wrap">
     <table class="table compact">
-      <thead><tr><th scope="col">Date</th><th scope="col">Sens</th><th scope="col">Opération</th><th scope="col" class="num">Soumissions</th><th scope="col">Compte</th><th scope="col">Détail</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Sens" %}</th><th scope="col">{% translate "Opération" %}</th><th scope="col" class="num">{% translate "Soumissions" %}</th><th scope="col">{% translate "Compte" %}</th><th scope="col">{% translate "Détail" %}</th></tr></thead>
       <tbody>
         {% for item in exchanges %}
         <tr>
           <td>{{ item.at|date_heure_fr }}</td>
-          <td>{{ item.get_direction_display }}{% if not item.ok %} <span class="st late">À revoir</span>{% endif %}</td>
+          <td>{{ item.get_direction_display }}{% if not item.ok %} <span class="st late">{% translate "À revoir" %}</span>{% endif %}</td>
           <td>{{ item.operation }}</td>
           <td class="num">{{ item.count|nombre }}</td>
-          <td>{% if item.user %}{{ item.user.profile.display_name|default:item.user.username }}{% else %}Automatique{% endif %}</td>
+          <td>{% if item.user %}{{ item.user.profile.display_name|default:item.user.username }}{% else %}{% translate "Automatique" %}{% endif %}</td>
           <td class="muted">{{ item.detail|truncatechars:90 }}</td>
         </tr>
         {% endfor %}
@@ -128,7 +128,7 @@
     </table>
   </div>
   {% else %}
-  <div class="empty"><p>Aucun échange avec Kobo pour le moment.</p></div>
+  <div class="empty"><p>{% translate "Aucun échange avec Kobo pour le moment." %}</p></div>
   {% endif %}
 </div>
 {% endblock %}

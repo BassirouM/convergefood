@@ -64,6 +64,8 @@ Chaque séance part d'un écran du téléphone. Le formateur montre, puis chaque
 
 > À retenir : c'est la coopérative qui choisit ses engagements ; les pistes du diagnostic l'aident.
 
+> À retenir : le compte de la coopérative ne montre que votre coopérative ; les autres coopératives n'y apparaissent pas.
+
 ![Le plan de la coopérative.](images/coop-mon-plan-telephone.png)
 
 *Le plan de la coopérative.*

@@ -14,6 +14,8 @@ import re
 from dataclasses import astuple, dataclass
 from importlib import import_module
 
+from django.utils import translation
+
 from core import dates
 from kobo.registry import KoboForm
 from plans.models import Cooperative
@@ -81,7 +83,8 @@ def cooperative_choices() -> list[Choice]:
 
 def definition(form: KoboForm) -> Definition:
     module_path, _, name = form.xlsform.rpartition(".")
-    questions, choices = getattr(import_module(module_path), name)()
+    with translation.override("fr"):  # les formulaires Kobo restent en français, quelle que soit la langue de la page
+        questions, choices = getattr(import_module(module_path), name)()
     return Definition(form, tuple(questions), tuple(choices))
 
 

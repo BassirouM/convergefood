@@ -1,9 +1,9 @@
-{% load fr %}<h2 id="titre-code" class="code-label">{{ code_label|default:"Code à donner" }}</h2>
+{% load fr i18n %}<h2 id="titre-code" class="code-label">{{ code_label|default:_("Code à donner") }}</h2>
 <p class="code-value">{{ code }}</p>
-<p class="code-until">Valable {{ validity_days }} jours, pour une seule fois.</p>
+<p class="code-until">{% blocktranslate count counter=validity_days %}Valable {{ counter }} jour, pour une seule fois.{% plural %}Valable {{ counter }} jours, pour une seule fois.{% endblocktranslate %}</p>
 <ol class="code-steps">
-  <li>Donnez à la personne ce code et son identifiant, <span class="acc-id">{{ account.username|identifiant }}</span>, de vive voix ou par téléphone. Ne les écrivez pas dans un groupe de discussion.</li>
-  <li>Sur la page de connexion, elle choisit «&nbsp;Entrer un code&nbsp;».</li>
-  <li>Elle tape son identifiant, ce code, puis choisit son mot de passe.</li>
+  <li>{% blocktranslate with username=account.username|identifiant %}Donnez à la personne ce code et son identifiant, <span class="acc-id">{{ username }}</span>, de vive voix ou par téléphone. Ne les écrivez pas dans un groupe de discussion.{% endblocktranslate %}</li>
+  <li>{% translate "Sur la page de connexion, elle choisit «&nbsp;Entrer un code&nbsp;»." %}</li>
+  <li>{% translate "Elle tape son identifiant, ce code, puis choisit son mot de passe." %}</li>
 </ol>
-<p class="note-sm">Ce code ne s'affichera plus. S'il se perd, donnez-en un nouveau&nbsp;: l'ancien ne marchera plus.</p>
+<p class="note-sm">{% translate "Ce code ne s'affichera plus. S'il se perd, donnez-en un nouveau&nbsp;: l'ancien ne marchera plus." %}</p>

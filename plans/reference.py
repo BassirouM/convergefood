@@ -1,6 +1,8 @@
 """Données de référence : partenaires et marchés, avec leurs codes."""
 from __future__ import annotations
 
+from django.utils.translation import gettext_lazy
+
 from plans.models import Market, Partner
 
 PARTNERS = {"A": "Partenaire A", "B": "Partenaire B"}
@@ -38,4 +40,4 @@ def references() -> list:
     """Les marchés servent aux plans (marché de référence) et aux relevés de prix, dès avant le premier import."""
     from core.references import Reference
 
-    return [Reference("marchés", Market.objects.count, load_markets)]
+    return [Reference(gettext_lazy("marchés"), Market.objects.count, load_markets)]

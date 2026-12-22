@@ -62,6 +62,15 @@ Le mot de passe est tiré au hasard et écrit dans le fichier `comptes-essai.txt
 
 Un module s'ajoute de la même façon : la méthode est dans [MODULES.md](MODULES.md).
 
+## Corriger ou ajouter une traduction anglaise
+
+Le français est la langue source : chaque texte s'écrit en français dans le code. Les traductions anglaises sont dans `locale/en/LC_MESSAGES/django.po`.
+
+1. Après un changement de texte, lancez `python outils/traductions.py` : le catalogue est relu et chaque texte nouveau y apparaît avec une traduction vide (ligne `msgstr ""`).
+2. Écrivez la traduction de chaque texte nouveau sur sa ligne `msgstr`, en gardant les variables telles quelles (`%(count)s`, `{name}`…).
+3. Relancez `python outils/traductions.py` : le fichier compilé que lit le site est réécrit.
+4. `python outils/traductions.py --verifier` doit répondre « 0 sans traduction ». Le test `core/tests/test_translation_catalog.py` fait le même contrôle avant chaque envoi.
+
 ## Surveiller
 
 - **La page `/sante/`** de chaque site répond `"etat": "ok"` quand le site et sa base fonctionnent.

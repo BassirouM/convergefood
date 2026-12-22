@@ -1,12 +1,12 @@
-{% load fr ui %}<div class="stock-cards">
+{% load fr ui i18n %}<div class="stock-cards">
   {% for line in lines %}
   <section class="stock-card" aria-labelledby="art-{{ line.item.code }}">
-    <h3 id="art-{{ line.item.code }}"><span>{{ line.item.label }}</span>{% if line.low %}{% state_chip "moyenne" "Stock bas" %}{% else %}{% state_chip "realise" "Correct" %}{% endif %}</h3>
+    <h3 id="art-{{ line.item.code }}"><span>{{ line.item.label }}</span>{% if line.low %}{% state_chip "moyenne" _("Stock bas") %}{% else %}{% state_chip "realise" _("Correct") %}{% endif %}</h3>
     <div class="stock-qty">{{ line.balance|nombre }} <span>{{ line.item.unit }}</span></div>
-    <p class="stock-meta">{% if line.threshold is not None %}Seuil d'alerte&nbsp;: {{ line.threshold|nombre }}&nbsp;{{ line.item.unit }}{% else %}Pas de seuil d'alerte{% endif %}{% if line.last_day %}<br>Dernier mouvement le {{ line.last_day|date_fr:"court" }}{% endif %}</p>
-    <div class="actions"><a href="{% url 'stock:card' cooperative.code line.item.code %}">{% icon "document" %}Fiche de stock</a></div>
+    <p class="stock-meta">{% if line.threshold is not None %}{% blocktranslate with threshold=line.threshold|nombre unit=line.item.unit %}Seuil d'alerte&nbsp;: {{ threshold }}&nbsp;{{ unit }}{% endblocktranslate %}{% else %}{% translate "Pas de seuil d'alerte" %}{% endif %}{% if line.last_day %}<br>{% blocktranslate with date=line.last_day|date_fr:"court" %}Dernier mouvement le {{ date }}{% endblocktranslate %}{% endif %}</p>
+    <div class="actions"><a href="{% url 'stock:card' cooperative.code line.item.code %}">{% icon "document" %}{% translate "Fiche de stock" %}</a></div>
   </section>
   {% empty %}
-  <div class="empty"><p>Aucun article suivi dans ce magasin pour l'instant.</p>{% if can_edit %}<p>Enregistrez la première entrée.</p>{% endif %}</div>
+  <div class="empty"><p>{% translate "Aucun article suivi dans ce magasin pour l'instant." %}</p>{% if can_edit %}<p>{% translate "Enregistrez la première entrée." %}</p>{% endif %}</div>
   {% endfor %}
 </div>

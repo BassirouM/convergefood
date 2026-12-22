@@ -1,26 +1,26 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Courriels{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Courriels" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Courriels</h1>
-    <p class="sub">Aucun courriel réel ne part&nbsp;: {% if writes_files %}chaque courriel est écrit dans un fichier du dossier <code>instance/courriels/</code>{% else %}cette page montre seulement les fichiers du dossier <code>instance/courriels/</code>{% endif %}. Le courriel du lundi part chaque lundi à 7&nbsp;h&nbsp;00 vers les comptes du sous-bureau.</p>
+    <h1>{% translate "Courriels" %}</h1>
+    <p class="sub">{% translate "Aucun courriel réel ne part&nbsp;:" %} {% if writes_files %}{% translate "chaque courriel est écrit dans un fichier du dossier <code>instance/courriels/</code>" %}{% else %}{% translate "cette page montre seulement les fichiers du dossier <code>instance/courriels/</code>" %}{% endif %}{% translate ". Le courriel du lundi part chaque lundi à 7&nbsp;h&nbsp;00 vers les comptes du sous-bureau." %}</p>
   </div>
   {% if can_send %}
   <div class="actions">
     <form method="post" action="{% url 'digest:send_now' %}">{% csrf_token %}
-      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer maintenant</button>
+      <button class="btn" type="submit">{% icon "envoyer" %}{% translate "Envoyer maintenant" %}</button>
     </form>
   </div>
   {% endif %}
 </div>
 <div class="mail-layout">
   <section class="card">
-    <h2>Courriels envoyés</h2>
+    <h2>{% translate "Courriels envoyés" %}</h2>
     {% if items %}
     <div class="table-wrap">
       <table class="table mail-list">
-        <thead><tr><th scope="col">Envoyé le</th><th scope="col">Objet</th><th scope="col">Destinataires</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Envoyé le" %}</th><th scope="col">{% translate "Objet" %}</th><th scope="col">{% translate "Destinataires" %}</th></tr></thead>
         <tbody>
           {% for item in items %}
           <tr{% if item.name == current.name %} class="is-current"{% endif %}>
@@ -34,13 +34,13 @@
     </div>
     {% else %}
     <div class="empty">
-      <p>Aucun courriel dans <code>instance/courriels/</code>.</p>
-      <p>{% if can_send %}Envoyez le courriel de cette semaine avec «&nbsp;Envoyer maintenant&nbsp;».{% else %}Le courriel du lundi apparaîtra ici après la réinitialisation des données.{% endif %}</p>
+      <p>{% translate "Aucun courriel dans <code>instance/courriels/</code>." %}</p>
+      <p>{% if can_send %}{% translate "Envoyez le courriel de cette semaine avec «&nbsp;Envoyer maintenant&nbsp;»." %}{% else %}{% translate "Le courriel du lundi apparaîtra ici après la réinitialisation des données." %}{% endif %}</p>
     </div>
     {% endif %}
   </section>
   {% if current %}
-  <section class="mail-preview" aria-label="Courriel affiché comme sur un téléphone">
+  <section class="mail-preview" aria-label="{% translate "Courriel affiché comme sur un téléphone" %}">
     <div class="device">
       <div class="screen mail-screen">
         <div class="mail-head" aria-hidden="true">{% icon "retour" %}</div>
@@ -50,14 +50,14 @@
             <span class="avatar" aria-hidden="true">{% icon "courriel" %}</span>
             <div>
               <div class="m-sender">{{ current.from_name }}</div>
-              <div class="m-to">à {{ current.to_names }}, <span class="nowrap">{{ current.date_label }}</span></div>
+              <div class="m-to">{% blocktranslate with to=current.to_names date=current.date_label %}à {{ to }}, <span class="nowrap">{{ date }}</span>{% endblocktranslate %}</div>
             </div>
           </div>
         </div>
-        <iframe title="Contenu du courriel «&nbsp;{{ current.subject }}&nbsp;»" srcdoc="{{ preview }}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+        <iframe title="{% blocktranslate with subject=current.subject %}Contenu du courriel «&nbsp;{{ subject }}&nbsp;»{% endblocktranslate %}" srcdoc="{{ preview }}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
       </div>
     </div>
-    <p class="mail-file"><a href="?f={{ current.name|urlencode }}&amp;format=eml">{% icon "telecharger" %}Télécharger le fichier du courriel (.eml)</a></p>
+    <p class="mail-file"><a href="?f={{ current.name|urlencode }}&amp;format=eml">{% icon "telecharger" %}{% translate "Télécharger le fichier du courriel (.eml)" %}</a></p>
   </section>
   {% endif %}
 </div>

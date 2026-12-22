@@ -32,6 +32,7 @@ from typing import Callable
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.translation import gettext, gettext_lazy
 
 ACTIVE, PLANNED = "actif", "prévu"
 ALL = "tous"  # dans le réglage MODULES : tous les modules installés sont actifs
@@ -58,7 +59,7 @@ class Summary:
 
 
 HIGH, MEDIUM, INFO = "haute", "moyenne", "information"
-LEVELS = {HIGH: "Haute", MEDIUM: "Moyenne", INFO: "Information"}
+LEVELS = {HIGH: gettext_lazy("Haute"), MEDIUM: gettext_lazy("Moyenne"), INFO: gettext_lazy("Information")}
 NEUTRAL_ICON = "attention"
 
 
@@ -274,8 +275,10 @@ class Todo:
 
 
 def plural(count: int, one: str, many: str) -> str:
-    """Le libellé d'un chiffre clé accordé à son nombre : en français, 0 et 1 prennent le singulier."""
-    return one if count <= 1 else many
+    """Le libellé d'un chiffre clé accordé à son nombre : en français, 0 et 1 prennent le singulier ; en anglais, 1."""
+    from core.templatetags.fr import english
+
+    return one if (count == 1 if english() else count <= 1) else many
 
 
 def counted(count: int, one: str, many: str) -> str:
@@ -299,7 +302,8 @@ def _access_todo(user) -> list[Todo]:
     count = waiting.count()
     if not count:
         return []
-    return [Todo(counted(count, "1 demande d'accès d'un membre à traiter", "demandes d'accès de membres à traiter"),
+    return [Todo(counted(count, gettext("1 demande d'accès d'un membre à traiter"),
+                         gettext("demandes d'accès de membres à traiter")),
                  reverse("core:access"), icon="utilisateur")]
 
 

@@ -8,11 +8,12 @@ from decimal import Decimal
 
 from django.db.models import Max, Sum
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core import dates
 from core import permissions as perms
 from core.modules import MEDIUM, Alert
-from core.templatetags.fr import date_fr, nombre
+from core.templatetags.fr import date_fr, english, nombre
 from stock.models import IN, OUT, StockItem, StockMovement, StockThreshold
 
 ZERO = Decimal(0)
@@ -97,13 +98,14 @@ def exit_error(cooperative, item, day: date, quantity: Decimal) -> str | None:
     """Une sortie ne peut pas rendre le solde négatif, ni à sa date ni plus tard ; renvoie le message ou None."""
     available = balance(cooperative, item, day)
     if quantity > available:
-        return f"Sortie impossible{NBSP}: le solde au {date_fr(day)} est de {quantity_text(available, item.unit)}."
+        return gettext("Sortie impossible\u00a0: le solde au %(date)s est de %(quantity)s.") % {
+            "date": date_fr(day), "quantity": quantity_text(available, item.unit)}
     running = available - quantity
     for movement in _movements(cooperative, item).filter(day__gt=day).order_by("day", "kind", "kobo_id"):
         running += movement.signed
         if running < 0:
-            return (f"Sortie impossible{NBSP}: avec cette sortie, le solde deviendrait négatif le "
-                    f"{date_fr(movement.day)} ({quantity_text(running, item.unit)}).")
+            return gettext("Sortie impossible\u00a0: avec cette sortie, le solde deviendrait négatif le %(date)s "
+                           "(%(quantity)s).") % {"date": date_fr(movement.day), "quantity": quantity_text(running, item.unit)}
     return None
 
 
@@ -168,9 +170,11 @@ def stock_alerts(user, at: date | None = None) -> list[Alert]:
         unit = line.item.unit
         alerts.append(Alert(
             type="stock_bas", level=MEDIUM,
-            title=(f"{line.cooperative.name}{NBSP}: stock {of_label(line.item)} bas "
-                   f"({quantity_text(line.balance, unit)}, seuil {quantity_text(line.threshold, unit)})."),
-            detail=(f"Dernier mouvement le {date_fr(line.last_day)}." if line.last_day else "Aucun mouvement enregistré."),
+            title=gettext("%(coop)s\u00a0: stock %(item)s bas (%(balance)s, seuil %(threshold)s).") % {
+                "coop": line.cooperative.name, "item": line.item.label if english() else of_label(line.item),
+                "balance": quantity_text(line.balance, unit), "threshold": quantity_text(line.threshold, unit)},
+            detail=(gettext("Dernier mouvement le %(date)s.") % {"date": date_fr(line.last_day)}
+                    if line.last_day else gettext("Aucun mouvement enregistré.")),
             url=(reverse("stock:coop_tab") if perms.is_cooperative(user)
                  else reverse("stock:cooperative", args=[line.cooperative.code])),
             cooperative=line.cooperative,
@@ -185,9 +189,9 @@ def coop_summary(cooperative):
 
     lines = stock_lines([cooperative])
     low = sum(1 for line in lines if line.low)
-    return Summary(url=reverse("stock:coop_tab"), label="Stock du magasin", figures=(
-        Figure(len(lines), plural(len(lines), "article suivi", "articles suivis")),
-        Figure(low, "stock bas" if low <= 1 else "stocks bas", alert=low > 0),
+    return Summary(url=reverse("stock:coop_tab"), label=gettext("Stock du magasin"), figures=(
+        Figure(len(lines), plural(len(lines), gettext("article suivi"), gettext("articles suivis"))),
+        Figure(low, plural(low, gettext("stock bas"), gettext("stocks bas")), alert=low > 0),
     ))
 
 
@@ -198,7 +202,7 @@ def home_summary(user):
     low = sum(1 for line in lines if line.low)
     coops = len({line.cooperative.pk for line in lines})
     return Summary(url=reverse("stock:list"), figures=(
-        Figure(len(lines), plural(len(lines), "stock suivi", "stocks suivis")),
-        Figure(coops, plural(coops, "coopérative", "coopératives")),
-        Figure(low, "stock bas" if low <= 1 else "stocks bas", alert=low > 0),
+        Figure(len(lines), plural(len(lines), gettext("stock suivi"), gettext("stocks suivis"))),
+        Figure(coops, plural(coops, gettext("coopérative"), gettext("coopératives"))),
+        Figure(low, plural(low, gettext("stock bas"), gettext("stocks bas")), alert=low > 0),
     ))

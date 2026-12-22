@@ -51,6 +51,7 @@ def load_all() -> list[tuple[Reference, int]]:
 def todo(user) -> list:
     """Base neuve : le super administrateur voit les listes vides, avec le bouton qui les charge."""
     from django.urls import reverse
+    from django.utils.translation import gettext
 
     from core import permissions as perms
 
@@ -59,5 +60,6 @@ def todo(user) -> list:
     empty = missing()
     if not empty:
         return []
-    labels = ", ".join(reference.label for reference in empty)
-    return [modules.Todo(f"Listes de référence à charger\u00a0: {labels}", reverse("core:modules") + "#referentiels")]
+    labels = ", ".join(str(reference.label) for reference in empty)
+    return [modules.Todo(gettext("Listes de référence à charger\u00a0: %(labels)s") % {"labels": labels},
+                         reverse("core:modules") + "#referentiels")]

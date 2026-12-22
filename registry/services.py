@@ -9,10 +9,11 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from core import permissions as perms
-from core.programme import PROJECT_REGIONS
+from core.programme import PROJECT_REGIONS, REGION_NAMES
 from core.templatetags.fr import date_fr, nombre
 from plans.constants import SECTORS
 from registry.models import ORGANIZATION_TYPES, PRODUCTION_PLANS, CooperativeSheet, SheetUpdate
@@ -22,8 +23,8 @@ NBSP = "\u00a0"
 
 
 IDENTIFICATION, INSTITUTION = "identification", "institution"
-SECTIONS = ((IDENTIFICATION, "Identification et positionnement"),
-            (INSTITUTION, "Profil institutionnel, membres et capacités de base"))
+SECTIONS = ((IDENTIFICATION, gettext_lazy("Identification et positionnement")),
+            (INSTITUTION, gettext_lazy("Profil institutionnel, membres et capacités de base")))
 
 
 @dataclass(frozen=True)
@@ -38,24 +39,24 @@ class SheetField:
 
 
 FIELDS = (
-    SheetField("region", "Région", "cooperative", "choice", section=IDENTIFICATION,
-               choices=tuple((name, name) for name in PROJECT_REGIONS)),
-    SheetField("department", "Département", "cooperative", "text", section=IDENTIFICATION),
-    SheetField("commune", "Arrondissement (commune)", "cooperative", "text", section=IDENTIFICATION),
-    SheetField("locality", "Localité ou village", "sheet", "text", section=IDENTIFICATION),
-    SheetField("sector", "Filière cible", "cooperative", "choice", section=IDENTIFICATION, choices=tuple(SECTORS.items())),
-    SheetField("organization_type", "Type d'organisation", "sheet", "choice", section=IDENTIFICATION,
+    SheetField("region", gettext_lazy("Région"), "cooperative", "choice", section=IDENTIFICATION,
+               choices=tuple((name, REGION_NAMES[name]) for name in PROJECT_REGIONS)),
+    SheetField("department", gettext_lazy("Département"), "cooperative", "text", section=IDENTIFICATION),
+    SheetField("commune", gettext_lazy("Arrondissement (commune)"), "cooperative", "text", section=IDENTIFICATION),
+    SheetField("locality", gettext_lazy("Localité ou village"), "sheet", "text", section=IDENTIFICATION),
+    SheetField("sector", gettext_lazy("Filière cible"), "cooperative", "choice", section=IDENTIFICATION, choices=tuple(SECTORS.items())),
+    SheetField("organization_type", gettext_lazy("Type d'organisation"), "sheet", "choice", section=IDENTIFICATION,
                choices=tuple(ORGANIZATION_TYPES)),
-    SheetField("registration", "Numéro d'enregistrement", "sheet", "text", section=IDENTIFICATION),
-    SheetField("members", "Membres", "cooperative", "int"),
-    SheetField("women_members", "dont femmes", "cooperative", "int"),
-    SheetField("young_members", "dont jeunes (moins de 35 ans)", "sheet", "int"),
-    SheetField("bank_account", "Compte bancaire", "sheet", "bool"),
-    SheetField("production_plan", "Plan de production", "sheet", "choice", choices=tuple(PRODUCTION_PLANS)),
-    SheetField("basic_processing", "Transformation de base", "sheet", "bool"),
-    SheetField("area_ha", "Superficie cultivée", "sheet", "decimal", "ha"),
-    SheetField("storage_t", "Capacité de stockage", "sheet", "decimal", "t"),
-    SheetField("last_assembly", "Dernière assemblée générale", "sheet", "date"),
+    SheetField("registration", gettext_lazy("Numéro d'enregistrement"), "sheet", "text", section=IDENTIFICATION),
+    SheetField("members", gettext_lazy("Membres"), "cooperative", "int"),
+    SheetField("women_members", gettext_lazy("dont femmes"), "cooperative", "int"),
+    SheetField("young_members", gettext_lazy("dont jeunes (moins de 35 ans)"), "sheet", "int"),
+    SheetField("bank_account", gettext_lazy("Compte bancaire"), "sheet", "bool"),
+    SheetField("production_plan", gettext_lazy("Plan de production"), "sheet", "choice", choices=tuple(PRODUCTION_PLANS)),
+    SheetField("basic_processing", gettext_lazy("Transformation de base"), "sheet", "bool"),
+    SheetField("area_ha", gettext_lazy("Superficie cultivée"), "sheet", "decimal", "ha"),
+    SheetField("storage_t", gettext_lazy("Capacité de stockage"), "sheet", "decimal", "t"),
+    SheetField("last_assembly", gettext_lazy("Dernière assemblée générale"), "sheet", "date"),
 )
 FIELD_BY_KEY = {field.key: field for field in FIELDS}
 
@@ -128,9 +129,9 @@ def _model_value(field: SheetField, value):
 
 def display(field: SheetField, value) -> str:
     if value is None or value == "":
-        return "non renseigné"
+        return gettext("non renseigné")
     if field.kind == "bool":
-        return "Oui" if value else "Non"
+        return gettext("Oui") if value else gettext("Non")
     if field.kind == "choice":
         label = str(dict(field.choices).get(value, value))
         return label[:1].upper() + label[1:]
@@ -217,7 +218,7 @@ def _changes(cooperative, values: dict) -> dict:
         if old != new:
             changes[field.key] = [old, new]
     if not changes:
-        raise UpdateError("Aucun changement : la fiche est déjà à jour.")
+        raise UpdateError(gettext("Aucun changement : la fiche est déjà à jour."))
     return changes
 
 
@@ -235,10 +236,10 @@ def _apply(cooperative, changes: dict, by, at) -> None:
 
 def propose(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
     if not perms.can_edit_sheet(by, cooperative):
-        raise UpdateError("Seul l'administrateur de la coopérative met sa fiche à jour.")
+        raise UpdateError(gettext("Seul l'administrateur de la coopérative met sa fiche à jour."))
     with transaction.atomic():
         if pending_update(cooperative) is not None:
-            raise UpdateError("Une mise à jour attend déjà la confirmation de la coordination.")
+            raise UpdateError(gettext("Une mise à jour attend déjà la confirmation de la coordination."))
         changes = _changes(cooperative, values)
         update = SheetUpdate.objects.create(
             cooperative=cooperative, changes=changes, note=(note or "").strip()[:300], proposed_by=by,
@@ -263,7 +264,7 @@ def _record_in_kobo(cooperative, by) -> None:
 def confirm(update: SheetUpdate, by) -> str:
     cooperative = update.cooperative
     if not perms.can_confirm_update(by, cooperative):
-        raise UpdateError("Seule la coordination confirme la fiche d'une coopérative.")
+        raise UpdateError(gettext("Seule la coordination confirme la fiche d'une coopérative."))
     with transaction.atomic():
         update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
         if update.status != SheetUpdate.PENDING:
@@ -273,18 +274,18 @@ def confirm(update: SheetUpdate, by) -> str:
         update.status, update.decided_by, update.decided_at = SheetUpdate.CONFIRMED, by, at
         update.save()
     logger.info("Fiche de %s confirmée par %s.", cooperative.code, by.get_username())
-    return f"Fiche de la coopérative {cooperative.name} confirmée : elle part à jour dans Kobo."
+    return gettext("Fiche de la coopérative %(name)s confirmée : elle part à jour dans Kobo.") % {
+        "name": cooperative.name}
 
 
 def correct(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
     """La coordination corrige elle-même une erreur de la fiche : le changement compte tout de suite et reste dans
     l'historique des mises à jour, comme une mise à jour confirmée."""
     if not perms.can_correct_profile(by):
-        raise UpdateError("Seule la coordination corrige la fiche d'une coopérative.")
+        raise UpdateError(gettext("Seule la coordination corrige la fiche d'une coopérative."))
     with transaction.atomic():
         if pending_update(cooperative) is not None:
-            raise UpdateError("Une mise à jour de la coopérative attend votre réponse : confirmez-la ou renvoyez-la "
-                              "d'abord.")
+            raise UpdateError(gettext("Une mise à jour de la coopérative attend votre réponse : confirmez-la ou renvoyez-la d'abord."))
         changes = _changes(cooperative, values)
         at = dates.now()
         update = SheetUpdate.objects.create(
@@ -298,10 +299,10 @@ def correct(cooperative, values: dict, by, note: str = "") -> SheetUpdate:
 def send_back(update: SheetUpdate, by, remark: str) -> str:
     cooperative = update.cooperative
     if not perms.can_confirm_update(by, cooperative):
-        raise UpdateError("Seule la coordination répond à la mise à jour d'une coopérative.")
+        raise UpdateError(gettext("Seule la coordination répond à la mise à jour d'une coopérative."))
     remark = (remark or "").strip()
     if len(remark) < 3:
-        raise UpdateError("Écrivez ce que la coopérative doit corriger.")
+        raise UpdateError(gettext("Écrivez ce que la coopérative doit corriger."))
     with transaction.atomic():
         update = SheetUpdate.objects.select_for_update().get(pk=update.pk)
         if update.status != SheetUpdate.PENDING:
@@ -309,7 +310,8 @@ def send_back(update: SheetUpdate, by, remark: str) -> str:
         update.status, update.decided_by, update.decided_at = SheetUpdate.RETURNED, by, dates.now()
         update.remark = remark[:300]
         update.save()
-    return f"Mise à jour renvoyée à la coopérative {cooperative.name}, avec votre remarque."
+    return gettext("Mise à jour renvoyée à la coopérative %(name)s, avec votre remarque.") % {
+        "name": cooperative.name}
 
 
 def scoped_updates(user):
@@ -332,7 +334,7 @@ def home_summary(user):
     """Chiffres du registre sur l'accueil (point d'extension) : pour le PAM et les agents seulement."""
     from django.urls import reverse
 
-    from core.modules import Figure, Summary
+    from core.modules import Figure, Summary, plural
     from plans.models import Cooperative
 
     if not perms.can_view_updates(user):
@@ -345,7 +347,7 @@ def home_summary(user):
     sheets = CooperativeSheet.objects.filter(cooperative__in=cooperatives).count()
     confirmed = updates.filter(status=SheetUpdate.CONFIRMED).count()
     return Summary(url=reverse("registry:updates"), figures=(
-        Figure(sheets, "fiche" if sheets <= 1 else "fiches"),
-        Figure(pending, "à confirmer", alert=bool(pending)),
-        Figure(confirmed, "confirmée" if confirmed <= 1 else "confirmées"),
+        Figure(sheets, plural(sheets, gettext("fiche"), gettext("fiches"))),
+        Figure(pending, gettext("à confirmer"), alert=bool(pending)),
+        Figure(confirmed, plural(confirmed, gettext("confirmée"), gettext("confirmées"))),
     ))

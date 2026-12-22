@@ -1,8 +1,8 @@
-{% load fr ui %}{% if IS_COOP_MEMBER %}
-<p class="readonly-note">{% icon "voir" %}Lecture seule&nbsp;: seul l'administrateur de la coopérative modifie ces informations.</p>
+{% load fr ui i18n %}{% if IS_COOP_MEMBER %}
+<p class="readonly-note">{% icon "voir" %}{% translate "Lecture seule&nbsp;: seul l'administrateur de la coopérative modifie ces informations." %}</p>
 {% elif CAN_MANAGE_ACCESS and PENDING_ACCESS and not access_in_todo %}
 <div class="notice-card" role="status">
-  <span>{{ PENDING_ACCESS }} demande{{ PENDING_ACCESS|pluriel }} d'accès en attente</span>
-  <a class="btn small" href="{% url 'core:access' %}">Voir les demandes</a>
+  <span>{% blocktranslate count counter=PENDING_ACCESS %}{{ counter }} demande d'accès en attente{% plural %}{{ counter }} demandes d'accès en attente{% endblocktranslate %}</span>
+  <a class="btn small" href="{% url 'core:access' %}">{% translate "Voir les demandes" %}</a>
 </div>
 {% endif %}

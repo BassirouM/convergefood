@@ -6,6 +6,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
+from django.utils.translation import gettext
 
 from core import dates
 from core import permissions as perms
@@ -33,14 +34,14 @@ def coop_profile(request):
     """La coopérative lit son profil de maturité et son diagnostic."""
     cooperative = services.own_cooperative(request.user)
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     return render(request, "registry/profil.html", profile_context(request.user, cooperative))
 
 
 def _team_cooperative(user, code: str) -> Cooperative:
     cooperative = get_object_or_404(Cooperative.objects.select_related("partner"), code=code)
     if perms.is_cooperative(user) or not perms.can_view_profile(user, cooperative):
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     return cooperative
 
 
@@ -49,7 +50,7 @@ def cooperative_profile(request, code: str):
     cooperative = _team_cooperative(request.user, code)
     context = profile_context(request.user, cooperative) | {
         "tabs": cooperative_tabs(cooperative, "profil", request.user), "back_url": reverse("plans:list"),
-        "back_label": "Tous les plans"}
+        "back_label": gettext("Tous les plans")}
     return render(request, "registry/profil.html", context)
 
 
@@ -69,12 +70,12 @@ def sheet_correct(request, code: str):
         except services.UpdateError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Fiche corrigée : le changement compte tout de suite et reste dans l'historique.")
+            messages.success(request, gettext("Fiche corrigée : le changement compte tout de suite et reste dans l'historique."))
             return redirect("registry:cooperative", code=cooperative.code)
     return render(request, "registry/correction.html", {
-        "cooperative": cooperative, "form": form, "title": "Corriger la fiche",
-        "lead": "Pour corriger une erreur. Le changement compte tout de suite et reste dans l'historique des mises à jour.",
-        "submit": "Enregistrer la correction", "back_url": reverse("registry:cooperative", args=[cooperative.code]),
+        "cooperative": cooperative, "form": form, "title": gettext("Corriger la fiche"),
+        "lead": gettext("Pour corriger une erreur. Le changement compte tout de suite et reste dans l'historique des mises à jour."),
+        "submit": gettext("Enregistrer la correction"), "back_url": reverse("registry:cooperative", args=[cooperative.code]),
         "sections": True})
 
 
@@ -95,11 +96,11 @@ def maturity_add(request, code: str):
         except maturity.MaturityError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Évaluation enregistrée : elle s'affiche à côté de la situation de référence.")
+            messages.success(request, gettext("Évaluation enregistrée : elle s'affiche à côté de la situation de référence."))
             return redirect(_profile_url(cooperative))
     return render(request, "registry/maturite.html", {
-        "cooperative": cooperative, "form": form, "title": "Ajouter une évaluation",
-        "submit": "Enregistrer l'évaluation", "back_url": _profile_url(cooperative)})
+        "cooperative": cooperative, "form": form, "title": gettext("Ajouter une évaluation"),
+        "submit": gettext("Enregistrer l'évaluation"), "back_url": _profile_url(cooperative)})
 
 
 @require_http_methods(["GET", "POST"])
@@ -115,11 +116,12 @@ def maturity_correct(request, code: str, pk: int):
         except maturity.MaturityError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Évaluation corrigée.")
+            messages.success(request, gettext("Évaluation corrigée."))
             return redirect(_profile_url(cooperative))
-    title = "Corriger la situation de référence" if assessment.is_reference else "Corriger l'évaluation"
+    title = (gettext("Corriger la situation de référence") if assessment.is_reference
+             else gettext("Corriger l'évaluation"))
     return render(request, "registry/maturite.html", {
-        "cooperative": cooperative, "form": form, "title": title, "submit": "Enregistrer la correction",
+        "cooperative": cooperative, "form": form, "title": title, "submit": gettext("Enregistrer la correction"),
         "back_url": _profile_url(cooperative), "assessment": assessment})
 
 
@@ -147,7 +149,7 @@ def diagnostic_correct(request, code: str):
         diagnostic.training_needs = " ".join(form.cleaned_data["training_needs"].split())
         diagnostic.updated_by, diagnostic.updated_at = request.user, dates.now()
         diagnostic.save()
-        messages.success(request, "Diagnostic corrigé.")
+        messages.success(request, gettext("Diagnostic corrigé."))
         return redirect(_profile_url(cooperative))
     return render(request, "registry/diagnostic.html", {
         "cooperative": cooperative, "form": form, "back_url": _profile_url(cooperative)})

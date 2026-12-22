@@ -1,7 +1,7 @@
 from django.urls import path
 
-from core import (views, views_about, views_access, views_backup, views_codes, views_demo, views_health, views_media, views_pwa,
-                  views_share)
+from core import (language, views, views_about, views_access, views_backup, views_codes, views_demo, views_health,
+                  views_media, views_pwa, views_share)
 
 app_name = "core"
 
@@ -11,6 +11,7 @@ urlpatterns = [
     path("modules/referentiels/", views.load_references, name="load_references"),
     path("ma-cooperative/plus/", views.more, name="more"),
     path("connexion/", views.LoginView.as_view(), name="login"),
+    path("langue/", language.choose_language, name="language"),
     path("deconnexion/", views.LogoutView.as_view(), name="logout"),
     path("mot-de-passe/", views.PasswordChangeView.as_view(), name="password"),
     path("demander-un-acces/", views_access.request_access, name="request_access"),

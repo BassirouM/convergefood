@@ -10,6 +10,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
 
 from core import dates
 from core.templatetags.fr import SYMBOL_UNITS, date_fr, initiale_minuscule, jours, quantity_with_unit
@@ -21,13 +22,16 @@ ONGOING_MIN_FILL = 8  # une case « en cours » n'est jamais vide
 NO_TARGET_FILL = 50   # sans cible chiffrée, la case est remplie à moitié
 PLOT_ORDER = (DONE, ONGOING, LATE, NOT_STARTED, DROPPED)
 GROUP_LABELS = {
-    LATE: ("En retard", "En retard"),
-    ONGOING: ("En cours", "En cours"),
-    NOT_STARTED: ("Pas commencé", "Pas commencés"),
-    DONE: ("Réalisé", "Réalisés"),
-    DROPPED: ("Abandonné", "Abandonnés"),
+    LATE: (gettext_lazy("En retard"), gettext_lazy("En retard")),
+    ONGOING: (gettext_lazy("En cours"), gettext_lazy("En cours")),
+    NOT_STARTED: (gettext_lazy("Pas commencé"), gettext_lazy("Pas commencés")),
+    DONE: (gettext_lazy("Réalisé"), gettext_lazy("Réalisés")),
+    DROPPED: (gettext_lazy("Abandonné"), gettext_lazy("Abandonnés")),
 }
-VISIT_VALIDATION = {"": "à valider", APPROVED: "validée", ON_HOLD: "en attente", REFUSED: "refusée : elle ne compte pas"}
+# Après « Visite » : « Visite validée. » (« Visit approved. »)
+VISIT_VALIDATION = {"": pgettext_lazy("visite", "à valider"), APPROVED: pgettext_lazy("visite", "validée"),
+                    ON_HOLD: pgettext_lazy("visite", "en attente"),
+                    REFUSED: pgettext_lazy("visite", "refusée : elle ne compte pas")}
 
 
 # --- petites briques ---------------------------------------------------------------------------------
@@ -74,10 +78,11 @@ def group_label(category: str, count: int) -> str:
 def progress_text(commitment, status, with_unit: bool = False) -> str:
     """« En retard de 19 jours », « 6,5 t sur 10 t », « 1 sur 2 » (« 1 sur 2 femmes » sur la page de détail)."""
     if status.category == LATE:
-        return f"En retard de {jours(status.days_late)}"
+        return gettext("En retard de %(days)s") % {"days": jours(status.days_late)}
     if status.category in (DONE, DROPPED) or commitment.target is None:
         return CATEGORIES[status.category]
-    text = f"{amount(commitment, _value(status))} sur {amount(commitment, commitment.target)}"
+    text = gettext("%(done)s sur %(target)s") % {"done": amount(commitment, _value(status)),
+                                                "target": amount(commitment, commitment.target)}
     unit = word_unit(commitment)
     return f"{text} {unit}" if with_unit and unit else text
 
@@ -86,20 +91,20 @@ def domain_due_text(commitment, status) -> str:
     """« Gouvernance, échéance le 31 mars » ; ce qui reste à faire : « Pratiques, avant le 31 mai »."""
     domain = DOMAINS.get(commitment.domain, commitment.domain)
     if status.category in (ONGOING, NOT_STARTED):
-        return f"{domain}, avant le {short_date(commitment.due_date)}"
-    return f"{domain}, échéance le {short_date(commitment.due_date)}"
+        return gettext("%(domain)s, avant le %(date)s") % {"domain": domain, "date": short_date(commitment.due_date)}
+    return gettext("%(domain)s, échéance le %(date)s") % {"domain": domain, "date": short_date(commitment.due_date)}
 
 
 def due_text(commitment, status) -> str:
     """« 30 juin 2027, dans 72 jours », « 31 mars 2027, en retard de 19 jours »."""
     day = date_fr(commitment.due_date)
     if status.category == LATE:
-        return f"{day}, en retard de {jours(status.days_late)}"
+        return gettext("%(date)s, en retard de %(days)s") % {"date": day, "days": jours(status.days_late)}
     if status.category in (DONE, DROPPED):
         return day
     if status.days_left == 0:
-        return f"{day}, aujourd'hui"
-    return f"{day}, dans {jours(status.days_left)}"
+        return gettext("%(date)s, aujourd'hui") % {"date": day}
+    return gettext("%(date)s, dans %(days)s") % {"date": day, "days": jours(status.days_left)}
 
 
 def plot_fill(commitment, status) -> int:
@@ -126,15 +131,17 @@ def target_view(commitment, status) -> TargetView | None:
     value = _value(status)
     remaining = commitment.target - value
     if status.category == DONE:
-        note = "Engagement réalisé."
+        note = gettext("Engagement réalisé.")
     elif status.category == DROPPED:
-        note = "Engagement abandonné."
+        note = gettext("Engagement abandonné.")
     elif remaining <= 0:
-        note = "Cible atteinte : une visite doit encore confirmer que l'engagement est réalisé."
+        note = gettext("Cible atteinte : une visite doit encore confirmer que l'engagement est réalisé.")
     elif status.category == LATE:
-        note = f"Il manque {amount_with_word(commitment, remaining)} ; l'échéance était le {short_date(commitment.due_date)}."
+        note = gettext("Il manque %(missing)s ; l'échéance était le %(date)s.") % {
+            "missing": amount_with_word(commitment, remaining), "date": short_date(commitment.due_date)}
     else:
-        note = f"Il reste {amount_with_word(commitment, remaining)} avant le {short_date(commitment.due_date)}."
+        note = gettext("Il reste %(left)s avant le %(date)s.") % {
+            "left": amount_with_word(commitment, remaining), "date": short_date(commitment.due_date)}
     unit = word_unit(commitment)
     target_text = amount(commitment, commitment.target) + (f" {unit}" if unit else "")
     pct = 100 if status.category == DONE else (max(0, min(100, int(value * 100 / commitment.target))) if commitment.target else 0)
@@ -161,7 +168,7 @@ class RowView:
 
     @property
     def title(self) -> str:
-        return f"{self.commitment.text} : {self.precision}"
+        return gettext("%(label)s : %(value)s") % {"label": self.commitment.text, "value": self.precision}
 
 
 def row_view(row) -> RowView:
@@ -205,10 +212,12 @@ def account_labels(usernames) -> dict[str, str]:
     labels = {}
     for profile in UserProfile.objects.filter(kobo_username__in=names).select_related("partner"):
         if profile.role == "agent" and profile.partner_id:
-            labels[profile.kobo_username] = f"Agent du {initiale_minuscule(profile.partner.name)}"
+            labels[profile.kobo_username] = gettext("Agent du %(partner)s") % {
+                "partner": initiale_minuscule(profile.partner.name)}
         else:
-            labels[profile.kobo_username] = ROLE_LABELS.get(profile.role, "Compte Kobo")
-    return {name: labels.get(name, f"Compte Kobo « {name} »") for name in names}
+            labels[profile.kobo_username] = ROLE_LABELS.get(profile.role) or gettext("Compte Kobo")
+    return {name: labels.get(name) or gettext("Compte Kobo « %(name)s »") % {"name": name}
+            for name in names}
 
 
 @dataclass(frozen=True)
@@ -242,14 +251,14 @@ def visit_views(followups, commitments: dict | None = None) -> list[VisitView]:
         commitment = (commitments or {}).get(item.commitment_id) or item.commitment
         state_text = STATES.get(item.state, item.state)
         if item.value is not None and commitment.target is not None:
-            state_text = f"{state_text} : {amount_with_word(commitment, item.value)}"
+            state_text = gettext("%(label)s : %(value)s") % {"label": state_text, "value": amount_with_word(commitment, item.value)}
         views.append(VisitView(
             followup=item,
             commitment=commitment,
             css=CATEGORY_CLASS.get(item.state, "todo"),
             state_text=state_text,
-            by=labels.get(item.submitted_by, "Compte Kobo non renseigné"),
-            validation=VISIT_VALIDATION.get(item.validation_status, "à valider"),
+            by=labels.get(item.submitted_by) or gettext("Compte Kobo non renseigné"),
+            validation=VISIT_VALIDATION.get(item.validation_status, VISIT_VALIDATION[""]),
             refused=item.validation_status == REFUSED,
             photo_url=item.photo.url if item.photo else "",
             thumb_url=(item.photo_thumb or item.photo).url if item.photo else "",
@@ -260,9 +269,9 @@ def visit_views(followups, commitments: dict | None = None) -> list[VisitView]:
 def verifier_label(visits: list[VisitView]) -> str:
     """« Vérifié par » : le rôle du compte qui a fait la dernière visite prise en compte."""
     counted = [visit for visit in visits if not visit.refused]
-    return counted[0].by if counted else "Pas encore de visite"
+    return counted[0].by if counted else gettext("Pas encore de visite")
 
 
 def plan_title(cooperative) -> str:
     """Titre du plan le plus récent de la coopérative (« Plan d'engagement 2027 »)."""
-    return cooperative.plans.order_by("-year").values_list("title", flat=True).first() or "Plan d'engagement"
+    return cooperative.plans.order_by("-year").values_list("title", flat=True).first() or gettext("Plan d'engagement")

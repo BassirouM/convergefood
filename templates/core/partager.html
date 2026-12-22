@@ -1,49 +1,49 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Partager{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Partager" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Partager l'application</h1>
-    <p class="sub">Un seul lien pour tout le monde&nbsp;: chacun se connecte avec son compte et voit ce que son profil autorise.</p>
+    <h1>{% translate "Partager l'application" %}</h1>
+    <p class="sub">{% translate "Un seul lien pour tout le monde&nbsp;: chacun se connecte avec son compte et voit ce que son profil autorise." %}</p>
   </div>
 </div>
 
 {% if link %}
 <section class="card share-card" aria-labelledby="h-lien">
   <div>
-    <h2 id="h-lien">{% if link.hosted %}Adresse de l'application{% else %}Lien de la démonstration{% endif %}</h2>
+    <h2 id="h-lien">{% if link.hosted %}{% translate "Adresse de l'application" %}{% else %}{% translate "Lien de la démonstration" %}{% endif %}</h2>
     <p class="share-link"><a href="{{ link.url }}" id="lien-public">{{ link.url }}</a></p>
-    <button class="btn" type="button" data-copy="#lien-public">{% icon "partager" %}<span data-label>Copier le lien</span></button>
-    <p class="share-note">{% if link.hosted %}Adresse de l'application hébergée.{% else %}Ce lien marche tant que la fenêtre METTRE EN LIGNE reste ouverte. Données fictives uniquement.{% endif %}</p>
+    <button class="btn" type="button" data-copy="#lien-public">{% icon "partager" %}<span data-label>{% translate "Copier le lien" %}</span></button>
+    <p class="share-note">{% if link.hosted %}{% translate "Adresse de l'application hébergée." %}{% else %}{% translate "Ce lien marche tant que la fenêtre METTRE EN LIGNE reste ouverte. Données fictives uniquement." %}{% endif %}</p>
   </div>
   <figure class="qr-wrap">
     {{ qr }}
-    <figcaption>Scannez ce code avec l'appareil photo du téléphone.</figcaption>
+    <figcaption>{% translate "Scannez ce code avec l'appareil photo du téléphone." %}</figcaption>
   </figure>
 </section>
 {% else %}
 <section class="card" aria-labelledby="h-lien">
-  <h2 id="h-lien">Aucun lien public pour l'instant</h2>
-  <p>Sur l'ordinateur de démonstration, double-cliquez sur METTRE_EN_LIGNE.bat&nbsp;: le lien et son QR code s'affichent ici.</p>
+  <h2 id="h-lien">{% translate "Aucun lien public pour l'instant" %}</h2>
+  <p>{% translate "Sur l'ordinateur de démonstration, double-cliquez sur METTRE_EN_LIGNE.bat&nbsp;: le lien et son QR code s'affichent ici." %}</p>
 </section>
 {% endif %}
 
 <section class="card" aria-labelledby="h-qui">
-  <h2 id="h-qui">Qui fait quoi avec ce lien</h2>
+  <h2 id="h-qui">{% translate "Qui fait quoi avec ce lien" %}</h2>
   <dl class="share-who">
     <div>
-      <dt>{% icon "tableau-de-bord" %}Agences et équipe de coordination</dt>
-      <dd>Ouvrent le lien sur un ordinateur, se connectent, consultent le tableau de bord, filtrent et téléchargent les données en Excel.</dd>
+      <dt>{% icon "tableau-de-bord" %}{% translate "Agences et équipe de coordination" %}</dt>
+      <dd>{% translate "Ouvrent le lien sur un ordinateur, se connectent, consultent le tableau de bord, filtrent et téléchargent les données en Excel." %}</dd>
     </div>
     <div>
-      <dt>{% icon "telephone" %}Coopératives</dt>
-      <dd>Ouvrent le lien sur le téléphone, se connectent, puis touchent «&nbsp;Installer l'application&nbsp;». Seul l'administrateur de la coopérative modifie ses informations&nbsp;; les membres consultent.</dd>
+      <dt>{% icon "telephone" %}{% translate "Coopératives" %}</dt>
+      <dd>{% translate "Ouvrent le lien sur le téléphone, se connectent, puis touchent «&nbsp;Installer l'application&nbsp;». Seul l'administrateur de la coopérative modifie ses informations&nbsp;; les membres consultent." %}</dd>
     </div>
     <div>
-      <dt>{% icon "visites" %}Agents des partenaires</dt>
-      <dd>Suivent leurs coopératives, saisissent les visites et confirment les mises à jour envoyées par les coopératives.</dd>
+      <dt>{% icon "visites" %}{% translate "Agents des partenaires" %}</dt>
+      <dd>{% translate "Suivent leurs coopératives, saisissent les visites et confirment les mises à jour envoyées par les coopératives." %}</dd>
     </div>
   </dl>
-  <p class="share-note">Chaque personne a besoin d'un compte.{% if accounts_url %} Les comptes de test sont sur la page <a href="{{ accounts_url }}">Comptes de démonstration</a>.{% endif %}</p>
+  <p class="share-note">{% translate "Chaque personne a besoin d'un compte." %}{% if accounts_url %}{% blocktranslate %} Les comptes de test sont sur la page <a href="{{ accounts_url }}">Comptes de démonstration</a>.{% endblocktranslate %}{% endif %}</p>
 </section>
 {% endblock %}

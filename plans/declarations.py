@@ -15,12 +15,14 @@ from decimal import Decimal
 
 from django.core.files.base import ContentFile, File
 from django.db import IntegrityError, transaction
+from django.utils import translation
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates, images
 from core import permissions as perms
 from core.templatetags.fr import date_fr
 from kobo.entries import SENT, send_entry
-from kobo.formats import NBSP, KoboError
+from kobo.formats import KoboError
 from kobo.parsing import decimal_text
 from plans.constants import STATES
 from plans.display import amount
@@ -31,11 +33,11 @@ logger = logging.getLogger("convergefood")
 
 PHOTO_SIDE = 1280  # comme les photos du formulaire Kobo : quelques centaines de Ko sur un réseau 3G
 DECLARABLE_STATES = ("en_cours", "realise")
-STATE_CHOICE_ERROR = f"Choisissez «{NBSP}En cours{NBSP}» ou «{NBSP}Réalisé{NBSP}»."
+STATE_CHOICE_ERROR = gettext_lazy("Choisissez «\u00a0En cours\u00a0» ou «\u00a0Réalisé\u00a0».")
 COMMENT_MAX = 500
 REMARK_MAX = 300
-ANSWERED = "Cette déclaration a déjà reçu une réponse."
-CLOSED = {"realise": "déjà réalisé", "abandonne": "abandonné"}
+ANSWERED = gettext_lazy("Cette déclaration a déjà reçu une réponse.")
+CLOSED = {"realise": gettext_lazy("déjà réalisé"), "abandonne": gettext_lazy("abandonné")}
 SUIVI = "suivi"
 
 
@@ -56,10 +58,10 @@ def pending_for(commitment) -> ProgressDeclaration | None:
 def blocked_reason(commitment) -> str:
     """Pourquoi la coopérative ne peut pas déclarer maintenant ; vide si elle peut."""
     if pending_for(commitment) is not None:
-        return "Une déclaration attend déjà la vérification de la coordination."
+        return gettext("Une déclaration attend déjà la vérification de la coordination.")
     category = statuses_for([commitment])[commitment.pk].category
     if category in CLOSED:
-        return f"Cet engagement est {CLOSED[category]}{NBSP}: rien à déclarer."
+        return gettext("Cet engagement est %(state)s\u00a0: rien à déclarer.") % {"state": CLOSED[category]}
     return ""
 
 
@@ -70,7 +72,7 @@ def _reduced_photo(photo) -> ContentFile | None:
     data = photo.read() if hasattr(photo, "read") else bytes(photo)
     reduced = images.reduce(data, PHOTO_SIDE)
     if reduced is None:
-        raise DeclarationError("Ce fichier n'est pas une photo lisible (JPEG, PNG ou WEBP).")
+        raise DeclarationError(gettext("Ce fichier n'est pas une photo lisible (JPEG, PNG ou WEBP)."))
     return ContentFile(reduced, name="preuve.jpg")
 
 
@@ -79,14 +81,14 @@ def declare(commitment, *, by, state: str, value: Decimal | None = None, comment
     """Enregistre la déclaration de la coopérative ; elle attend la vérification de la coordination."""
     cooperative = commitment.plan.cooperative
     if not perms.can_declare_progress(by, cooperative):
-        raise DeclarationError("Seul l'administrateur de la coopérative déclare l'avancement de son plan.")
+        raise DeclarationError(gettext("Seul l'administrateur de la coopérative déclare l'avancement de son plan."))
     if state not in DECLARABLE_STATES:
         raise DeclarationError(STATE_CHOICE_ERROR)
     if value is not None and value < 0:
-        raise DeclarationError("La valeur ne peut pas être négative.")
+        raise DeclarationError(gettext("La valeur ne peut pas être négative."))
     comment = (comment or "").strip()
     if len(comment) > COMMENT_MAX:
-        raise DeclarationError(f"Commentaire trop long{NBSP}: {COMMENT_MAX} caractères au plus.")
+        raise DeclarationError(gettext("Commentaire trop long\u00a0: %(max)s caractères au plus.") % {"max": COMMENT_MAX})
     picture = _reduced_photo(photo)
     declaration = ProgressDeclaration(
         commitment=commitment, state=state, value=value if commitment.target is not None else None,
@@ -110,7 +112,8 @@ def kobo_fields(declaration: ProgressDeclaration) -> dict:
     """Les réponses du formulaire Kobo « Suivi d'un engagement », au nom du compte du PAM qui confirme."""
     commitment = declaration.commitment
     day = declaration.declared_at.astimezone(dates.DOUALA).date()
-    note = f"Déclaration de la coopérative du {date_fr(day)}, vérifiée par la coordination."
+    with translation.override("fr"):  # le formulaire Kobo et ses réponses restent en français
+        note = f"Déclaration de la coopérative du {date_fr(day)}, vérifiée par la coordination."
     return {
         "cooperative": commitment.plan.cooperative.code,
         "engagement": commitment.code,
@@ -132,15 +135,16 @@ def _send(declaration: ProgressDeclaration, by) -> str:
                               uid=declaration.submission_uuid).result
     except KoboError as error:
         reason = getattr(error, "reason", "") or str(error)
-        raise DeclarationError(
-            f"Kobo n'a pas reçu la déclaration. {reason} Elle reste à vérifier{NBSP}: réessayez plus tard.") from error
+        raise DeclarationError(gettext(
+            "Kobo n'a pas reçu la déclaration. %(reason)s Elle reste à vérifier\u00a0: réessayez plus tard.") % {
+            "reason": reason}) from error
 
 
 def confirm(declaration: ProgressDeclaration, by) -> str:
     """Le PAM confirme : la déclaration part dans Kobo, puis elle compte dans le plan."""
     cooperative = declaration.commitment.plan.cooperative
     if not perms.can_verify_declaration(by, cooperative):
-        raise DeclarationError("Seule la coordination vérifie la déclaration d'une coopérative.")
+        raise DeclarationError(gettext("Seule la coordination vérifie la déclaration d'une coopérative."))
     declaration.refresh_from_db()
     if declaration.status != ProgressDeclaration.PENDING:
         raise DeclarationError(ANSWERED)
@@ -155,18 +159,19 @@ def confirm(declaration: ProgressDeclaration, by) -> str:
         current.save(update_fields=["status", "decided_by", "decided_at"])
     logger.info("Engagement %s : déclaration confirmée par %s.", declaration.commitment.code, by.get_username())
     if result == SENT:
-        return f"Déclaration confirmée et envoyée dans Kobo{NBSP}: elle comptera dans le plan à son retour de Kobo."
-    return f"Déclaration confirmée et envoyée dans Kobo{NBSP}: le plan de la coopérative {cooperative.name} est à jour."
+        return gettext("Déclaration confirmée et envoyée dans Kobo\u00a0: elle comptera dans le plan à son retour de Kobo.")
+    return gettext("Déclaration confirmée et envoyée dans Kobo\u00a0: le plan de la coopérative %(name)s est à jour.") % {
+        "name": cooperative.name}
 
 
 def send_back(declaration: ProgressDeclaration, by, remark: str) -> str:
     """Le PAM renvoie la déclaration à la coopérative, avec ce qu'elle doit corriger."""
     cooperative = declaration.commitment.plan.cooperative
     if not perms.can_verify_declaration(by, cooperative):
-        raise DeclarationError("Seule la coordination répond à la déclaration d'une coopérative.")
+        raise DeclarationError(gettext("Seule la coordination répond à la déclaration d'une coopérative."))
     remark = " ".join((remark or "").split())
     if len(remark) < 3:
-        raise DeclarationError("Écrivez ce que la coopérative doit corriger.")
+        raise DeclarationError(gettext("Écrivez ce que la coopérative doit corriger."))
     with transaction.atomic():
         current = ProgressDeclaration.objects.select_for_update().get(pk=declaration.pk)
         if current.status != ProgressDeclaration.PENDING:
@@ -174,7 +179,8 @@ def send_back(declaration: ProgressDeclaration, by, remark: str) -> str:
         current.status, current.decided_by, current.decided_at = ProgressDeclaration.RETURNED, by, dates.now()
         current.remark = remark[:REMARK_MAX]
         current.save(update_fields=["status", "decided_by", "decided_at", "remark"])
-    return f"Déclaration renvoyée à la coopérative {cooperative.name}, avec votre remarque."
+    return gettext("Déclaration renvoyée à la coopérative %(name)s, avec votre remarque.") % {
+        "name": cooperative.name}
 
 
 def scoped(user):
@@ -204,7 +210,8 @@ def value_text(declaration: ProgressDeclaration) -> str:
     commitment = declaration.commitment
     if declaration.value is None or commitment.target is None:
         return ""
-    return f"{amount(commitment, declaration.value)} sur {amount(commitment, commitment.target)}"
+    return gettext("%(value)s sur %(target)s") % {
+        "value": amount(commitment, declaration.value), "target": amount(commitment, commitment.target)}
 
 
 def state_label(declaration: ProgressDeclaration) -> str:
@@ -213,7 +220,7 @@ def state_label(declaration: ProgressDeclaration) -> str:
 
 def author_label(user) -> str:
     """L'identifiant du compte (« coop.esp »), comme dans le journal des accès."""
-    return user.get_username() if user is not None else "un compte effacé"
+    return user.get_username() if user is not None else gettext("un compte effacé")
 
 
 def box_for(user, commitment: Commitment) -> dict | None:

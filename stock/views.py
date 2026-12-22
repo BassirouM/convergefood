@@ -6,13 +6,14 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy, pgettext
 
 from core import dates
 from core import permissions as perms
 from core.exports import add_sheet, new_workbook, workbook_response
 from core.filters import CoopFilters, ExtraFilter
 from core.navigation import cooperative_tabs
-from core.templatetags.fr import date_fr
+from core.templatetags.fr import date_fr, english
 from core.views import list_not_ready
 from kobo.entries import SENT, record_entry
 from kobo.parsing import SubmissionError
@@ -23,9 +24,10 @@ from stock.kobo import reason_code
 from stock.models import KINDS, StockItem, StockMovement
 
 LIST_KEYS = ("commune", "filiere", "partenaire", "cooperative", "article", "etat")
-STATES = (("correct", "Correct"), ("bas", "Stock bas"))
+STATES = (("correct", gettext_lazy("Correct")), ("bas", gettext_lazy("Stock bas")))
 RECENT = 10
-CARD_HEADERS = ["Date", "Libellé", "Entrée", "Sortie", "Solde"]
+CARD_HEADERS = [gettext_lazy("Date"), gettext_lazy("Libellé"), gettext_lazy("Entrée"), gettext_lazy("Sortie"),
+                gettext_lazy("Solde")]
 
 
 @perms.requires_module("stocks")
@@ -34,8 +36,8 @@ def stock_list(request):
     if perms.is_cooperative(user):
         return redirect("stock:coop_tab")
     filters = CoopFilters.from_request(request, perms.scope_cooperatives(user), LIST_KEYS, extra={
-        "article": ExtraFilter("Article", "tous", tuple((item.code, item.label) for item in StockItem.objects.all())),
-        "etat": ExtraFilter("État", "tous", STATES),
+        "article": ExtraFilter(gettext("Article"), pgettext("filtre", "tous"), tuple((item.code, item.label) for item in StockItem.objects.all())),
+        "etat": ExtraFilter(gettext("État"), pgettext("filtre", "tous"), STATES),
     })
     lines = services.stock_lines(filters.cooperatives)
     if filters.values.get("article"):
@@ -67,7 +69,7 @@ def cooperative_stock(request, code: str):
         return redirect("stock:coop_tab")
     context = _stock_context(user, cooperative)
     context.update(tabs=cooperative_tabs(cooperative, "stock", user), back_url=reverse("stock:list"),
-                   back_label="Tous les stocks")
+                   back_label=gettext("Tous les stocks"))
     return render(request, "stock/cooperative.html", context)
 
 
@@ -78,7 +80,7 @@ def coop_tab(request):
         return redirect("stock:list")
     cooperative = perms.scope_cooperatives(user).first()
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     return render(request, "stock/onglet.html", _stock_context(user, cooperative))
 
 
@@ -90,14 +92,14 @@ def _stock_page(user, cooperative) -> str:
 def movement_add(request, code: str, kind: str):
     user = request.user
     if kind not in KINDS:
-        raise Http404("Type de mouvement inconnu.")
+        raise Http404(gettext("Type de mouvement inconnu."))
     cooperative = perms.get_visible_cooperative(user, code)
     if not perms.can_edit_stock(user, cooperative):
-        raise PermissionDenied("Les mouvements de stock sont saisis par l'administrateur de la coopérative, "
-                               "l'agent de son partenaire ou le sous-bureau.")
+        raise PermissionDenied(gettext("Les mouvements de stock sont saisis par l'administrateur de la coopérative, "
+                               "l'agent de son partenaire ou le sous-bureau."))
     if not StockItem.objects.exists():
-        return list_not_ready(request, f"Ajouter une {KINDS[kind].lower()}", "articles de stock",
-                              _stock_page(user, cooperative))
+        title = gettext("Ajouter une entrée") if kind == "entree" else gettext("Ajouter une sortie")
+        return list_not_ready(request, title, gettext("articles de stock"), _stock_page(user, cooperative))
     initial = {"item": StockItem.objects.filter(code=request.GET.get("article", "")).first()}
     form = MovementForm(request.POST or None, cooperative=cooperative, kind=kind, initial=initial)
     if request.method == "POST" and form.is_valid():
@@ -108,11 +110,16 @@ def movement_add(request, code: str, kind: str):
         try:
             result = record_entry("stock", user, fields)
         except (SubmissionError, KoboError) as error:
-            form.add_error(None, f"Mouvement non enregistré{chr(160)}: {error}")
+            form.add_error(None, gettext("Mouvement non enregistré\u00a0: %(error)s") % {"error": error})
         else:
-            what = f"{services.quantity_text(data['quantity'], data['item'].unit)} {services.of_label(data['item'])}"
-            verb = "envoyée à Kobo" if result == SENT else "enregistrée dans Kobo"
-            messages.success(request, f"{KINDS[kind]} {verb}{chr(160)}: {what} ({data['reason']}).")
+            quantity = services.quantity_text(data["quantity"], data["item"].unit)
+            item = data["item"].label if english() else services.of_label(data["item"])
+            values = {"kind": KINDS[kind], "what": f"{quantity} {item}", "reason": data["reason"]}
+            if result == SENT:
+                text = gettext("%(kind)s envoyée à Kobo\u00a0: %(what)s (%(reason)s).")
+            else:
+                text = gettext("%(kind)s enregistrée dans Kobo\u00a0: %(what)s (%(reason)s).")
+            messages.success(request, text % values)
             return redirect(_stock_page(user, cooperative))
     return render(request, "stock/mouvement.html", {
         "form": form, "cooperative": cooperative, "kind": kind, "kind_label": KINDS[kind],
@@ -123,16 +130,17 @@ def movement_add(request, code: str, kind: str):
 def _card_workbook(card) -> object:
     workbook = new_workbook()
     unit = card.item.unit
-    rows = [[card.start, "Solde au début de la période", None, None, card.opening]]
+    rows = [[card.start, gettext("Solde au début de la période"), None, None, card.opening]]
     rows += [[line.day, line.label, line.entry, line.exit, line.balance] for line in card.lines]
-    rows.append([None, "Totaux de la période", card.total_in, card.total_out, card.closing])
-    add_sheet(workbook, "Fiche de stock", CARD_HEADERS, rows, widths={2: 46})
-    add_sheet(workbook, "En-tête", ["Rubrique", "Valeur"], [
-        ["Coopérative", card.cooperative.name], ["Commune", card.cooperative.commune],
-        ["Article", card.item.label], ["Unité", unit],
-        ["Seuil d'alerte", card.threshold if card.threshold is not None else "aucun"],
-        ["Période", f"du {date_fr(card.start)} au {date_fr(card.end)}"],
-        ["Source", "Mouvements reçus du formulaire Kobo « Mouvement de stock »"],
+    rows.append([None, gettext("Totaux de la période"), card.total_in, card.total_out, card.closing])
+    add_sheet(workbook, gettext("Fiche de stock"), CARD_HEADERS, rows, widths={2: 46})
+    add_sheet(workbook, gettext("En-tête"), [gettext("Rubrique"), gettext("Valeur")], [
+        [gettext("Coopérative"), card.cooperative.name], [gettext("Commune"), card.cooperative.commune],
+        [gettext("Article"), card.item.label], [gettext("Unité"), unit],
+        [gettext("Seuil d'alerte"), card.threshold if card.threshold is not None else gettext("aucun")],
+        [gettext("Période"), gettext("du %(start)s au %(end)s") % {
+            "start": date_fr(card.start), "end": date_fr(card.end)}],
+        [gettext("Source"), gettext("Mouvements reçus du formulaire Kobo « Mouvement de stock »")],
     ])
     return workbook
 

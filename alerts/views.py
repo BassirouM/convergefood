@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext, pgettext
 
 from alerts.services import LEVELS, compute_alerts, group_by_level
 from core import permissions as perms
@@ -20,8 +21,9 @@ def alert_list(request):
     every = compute_alerts(user)
     present = {alert.type for alert in every}
     filters = CoopFilters.from_request(request, perms.alert_cooperatives(user), KEYS, extra={
-        "type": ExtraFilter("Type", "tous", tuple((key, kind.label) for key, kind in alert_types().items() if key in present)),
-        "niveau": ExtraFilter("Niveau", "tous", tuple(LEVELS.items())),
+        "type": ExtraFilter(gettext("Type"), pgettext("filtre", "tous"),
+                            tuple((key, kind.label) for key, kind in alert_types().items() if key in present)),
+        "niveau": ExtraFilter(gettext("Niveau"), pgettext("filtre", "tous"), tuple(LEVELS.items())),
     })
     values = filters.values
     alerts = [alert for alert in every
@@ -41,7 +43,7 @@ def coop_tab(request):
         return redirect("alerts:list")
     cooperative = perms.scope_cooperatives(user).first()
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     alerts = compute_alerts(user)
     return render(request, "alerts/onglet.html", {"cooperative": cooperative, "alerts": alerts,
                                                   "groups": group_by_level(alerts)})

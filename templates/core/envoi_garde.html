@@ -1,6 +1,7 @@
-{% extends "layout.html" %}{% load ui %}
-{% block title %}Envoi gardé sur ce téléphone{% endblock %}
+{% extends "layout.html" %}{% load ui i18n %}
+{% block title %}{% translate "Envoi gardé sur ce téléphone" %}{% endblock %}
 {% block body_class %}mobile{% endblock %}
+{% block body_attrs %} data-bilingual{% endblock %}
 {% block layout %}
 <div class="m-shell">
   <header class="apphead">
@@ -10,11 +11,9 @@
   <main id="contenu" class="m-content">
     <div class="errorpage offline-page">
       <span class="offline-icon">{% icon "horloge" %}</span>
-      <h1>Envoi gardé sur ce téléphone</h1>
-      <p>Le réseau ne passe pas. Votre saisie n'est pas perdue&nbsp;: elle partira toute seule à la prochaine ouverture de l'application avec du réseau. Vous n'avez rien à refaire.</p>
-      <p>Tant qu'elle attend, un bandeau le rappelle en haut des pages.</p>
-      <p><button type="button" class="btn" data-back>{% icon "retour" %}Revenir à la page précédente</button></p>
-      <p class="offline-links"><a href="{% url 'registry:coop_home' %}">Ma coopérative</a><a href="{% url 'plans:coop_home' %}">Mon plan</a><a href="{% url 'plans:dashboard' %}">Tableau de bord</a></p>
+      {# Page gardée d'avance sans cookie : elle porte les deux langues ; app.js montre celle du téléphone. #}
+      {% language "fr" %}{% include "core/_page_envoi_garde.html" with lang="fr" %}{% endlanguage %}
+      {% language "en" %}{% include "core/_page_envoi_garde.html" with lang="en" %}{% endlanguage %}
     </div>
   </main>
 </div>

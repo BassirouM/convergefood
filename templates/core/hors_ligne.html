@@ -1,6 +1,7 @@
-{% extends "layout.html" %}{% load ui %}
-{% block title %}Hors ligne{% endblock %}
+{% extends "layout.html" %}{% load ui i18n %}
+{% block title %}{% translate "Hors ligne" %}{% endblock %}
 {% block body_class %}mobile{% endblock %}
+{% block body_attrs %} data-bilingual{% endblock %}
 {% block layout %}
 <div class="m-shell">
   <header class="apphead">
@@ -10,10 +11,9 @@
   <main id="contenu" class="m-content">
     <div class="errorpage offline-page">
       <span class="offline-icon">{% icon "hors-ligne" %}</span>
-      <h1>Vous êtes hors ligne</h1>
-      <p>Cette page n'est pas encore gardée sur cet appareil. Les pages déjà ouvertes avec du réseau restent lisibles sans réseau.</p>
-      <p><a class="btn" href="">Réessayer</a></p>
-      <p class="offline-links"><a href="{% url 'registry:coop_home' %}">Ma coopérative</a><a href="{% url 'plans:coop_home' %}">Mon plan</a><a href="{% url 'plans:dashboard' %}">Tableau de bord</a></p>
+      {# Page gardée d'avance sans cookie : elle porte les deux langues ; app.js montre celle du téléphone. #}
+      {% language "fr" %}{% include "core/_page_hors_ligne.html" with lang="fr" %}{% endlanguage %}
+      {% language "en" %}{% include "core/_page_hors_ligne.html" with lang="en" %}{% endlanguage %}
     </div>
   </main>
 </div>

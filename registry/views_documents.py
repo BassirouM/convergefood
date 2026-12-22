@@ -7,6 +7,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core.navigation import cooperative_tabs
@@ -47,14 +48,14 @@ def _add_document(request, cooperative, back_url: str):
 def coop_document_add(request):
     cooperative = services.own_cooperative(request.user)
     if cooperative is None or not perms.can_manage_documents(request.user, cooperative):
-        raise PermissionDenied("Seul l'administrateur de la coopérative dépose ses documents.")
+        raise PermissionDenied(gettext("Seul l'administrateur de la coopérative dépose ses documents."))
     return _add_document(request, cooperative, reverse("registry:coop_documents"))
 
 
 def _team_cooperative(user, code: str):
     cooperative = perms.get_visible_cooperative(user, code)
     if not perms.can_view_documents(user, cooperative):
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     return cooperative
 
 
@@ -78,7 +79,7 @@ def cooperative_page(request, code: str):
         "can_manage": perms.can_manage_documents(user, cooperative),
         "tabs": cooperative_tabs(cooperative, "fiche", user),
         "back_url": reverse("plans:list"),
-        "back_label": "Tous les plans",
+        "back_label": gettext("Tous les plans"),
     })
 
 
@@ -86,7 +87,7 @@ def cooperative_page(request, code: str):
 @perms.allowed(perms.can_view_sheets)
 def cooperative_document_add(request, code: str):
     if perms.role(request.user) != perms.ADMIN:
-        raise PermissionDenied("Seul le super administrateur dépose un document pour une coopérative.")
+        raise PermissionDenied(gettext("Seul le super administrateur dépose un document pour une coopérative."))
     cooperative = _team_cooperative(request.user, code)
     return _add_document(request, cooperative, reverse("registry:cooperative", args=[cooperative.code]))
 
@@ -96,9 +97,9 @@ def document_remove(request, pk: int):
     user = request.user
     document = get_object_or_404(CooperativeDocument.objects.select_related("cooperative"), pk=pk)
     if not perms.can_view_documents(user, document.cooperative):
-        raise Http404("Document introuvable.")
+        raise Http404(gettext("Document introuvable."))
     if not perms.can_manage_documents(user, document.cooperative):
-        raise PermissionDenied("Seuls l'administrateur de la coopérative et le super administrateur retirent ses documents.")
+        raise PermissionDenied(gettext("Seuls l'administrateur de la coopérative et le super administrateur retirent ses documents."))
     code = document.cooperative.code
     title = documents.remove(document, user)
     messages.success(request, f"Document « {title} » retiré.")

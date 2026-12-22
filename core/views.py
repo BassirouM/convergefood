@@ -11,6 +11,7 @@ from django.urls import NoReverseMatch, reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core import audit, dates, modules
 from core import permissions as perms
@@ -47,7 +48,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
     def form_valid(self, form):
         response = super().form_valid(form)
         audit.record(AuditEntry.PASSWORD_CHANGED, actor=self.request.user, target=self.request.user)
-        messages.success(self.request, "Mot de passe modifié.")
+        messages.success(self.request, gettext("Mot de passe modifié."))
         return response
 
 

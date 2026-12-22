@@ -1,32 +1,32 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Conseils par filière{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Conseils par filière" %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{% url 'sbcc:home' %}">{% icon "retour" %}Séances SBCC</a>
+<a class="backlink" href="{% url 'sbcc:home' %}">{% icon "retour" %}{% translate "Séances SBCC" %}</a>
 <div class="page-head">
   <div>
-    <h1>Conseils par filière</h1>
-    <p class="sub">Des conseils pratiques pour chaque filière, au fil des mois, avec photo, message audio et vidéo. Chaque coopérative retrouve ceux de sa filière dans l'onglet «&nbsp;Conseils&nbsp;» de son application, avec ses stocks bas et les prix de son marché.</p>
+    <h1>{% translate "Conseils par filière" %}</h1>
+    <p class="sub">{% translate "Des conseils pratiques pour chaque filière, au fil des mois, avec photo, message audio et vidéo. Chaque coopérative retrouve ceux de sa filière dans l'onglet «&nbsp;Conseils&nbsp;» de son application, avec ses stocks bas et les prix de son marché." %}</p>
   </div>
-  {% if can_propose %}<div class="actions"><a class="btn" href="{% url 'sbcc:contents' %}">{% icon "message" %}Contenus de conseil</a></div>{% endif %}
+  {% if can_propose %}<div class="actions"><a class="btn" href="{% url 'sbcc:contents' %}">{% icon "message" %}{% translate "Contenus de conseil" %}</a></div>{% endif %}
 </div>
-<nav class="sector-pills" aria-label="Filières">
-  {% for sector in sectors %}<a class="sector-pill" href="?filiere={{ sector.code }}"{% if sector.code == current %} aria-current="page"{% endif %}>{{ sector.label|capfirst }}<span class="count">{{ sector.count }}<span class="sr-only"> coopérative{{ sector.count|pluriel }}</span></span></a>{% endfor %}
+<nav class="sector-pills" aria-label="{% translate "Filières" %}">
+  {% for sector in sectors %}<a class="sector-pill" href="?filiere={{ sector.code }}"{% if sector.code == current %} aria-current="page"{% endif %}>{{ sector.label|capfirst }}<span class="count">{{ sector.count }}<span class="sr-only"> {% blocktranslate count counter=sector.count %}coopérative{% plural %}coopératives{% endblocktranslate %}</span></span></a>{% endfor %}
 </nav>
 <section aria-labelledby="h-now">
-  <h2 class="adv-title" id="h-now">{% icon "pousse" %}En {{ advice.month_label }}, pour {{ advice.sector_phrase }}</h2>
-  {% if advice.now %}{% include "sbcc/_conseils.html" with cards=advice.now %}{% else %}<div class="card"><div class="empty"><p>Pas de conseil particulier ce mois-ci pour cette filière.</p></div></div>{% endif %}
+  <h2 class="adv-title" id="h-now">{% icon "pousse" %}{% blocktranslate with month=advice.month_label phrase=advice.sector_phrase %}En {{ month }}, pour {{ phrase }}{% endblocktranslate %}</h2>
+  {% if advice.now %}{% include "sbcc/_conseils.html" with cards=advice.now %}{% else %}<div class="card"><div class="empty"><p>{% translate "Pas de conseil particulier ce mois-ci pour cette filière." %}</p></div></div>{% endif %}
 </section>
 {% if advice.later %}
 <section aria-labelledby="h-later">
-  <h2 class="adv-title" id="h-later">{% icon "calendrier" %}Le reste de l'année</h2>
+  <h2 class="adv-title" id="h-later">{% icon "calendrier" %}{% translate "Le reste de l'année" %}</h2>
   {% include "sbcc/_conseils.html" with cards=advice.later %}
 </section>
 {% endif %}
 <section class="card adv-coops" aria-labelledby="h-coops">
-  <h2 id="h-coops">Coopératives de la filière {{ advice.sector_label }}</h2>
+  <h2 id="h-coops">{% blocktranslate with sector=advice.sector_label %}Coopératives de la filière {{ sector }}{% endblocktranslate %}</h2>
   {% if cooperatives %}
   <ul class="coop-links">{% for cooperative in cooperatives %}<li><a class="strong" href="{% url 'sbcc:cooperative' cooperative.code %}">{{ cooperative.name }}</a><span class="muted">{{ cooperative.commune }}</span></li>{% endfor %}</ul>
-  {% else %}<p class="muted">Aucune coopérative de cette filière dans votre périmètre.</p>{% endif %}
+  {% else %}<p class="muted">{% translate "Aucune coopérative de cette filière dans votre périmètre." %}</p>{% endif %}
 </section>
-<p class="note-sm">Les agences proposent les conseils&nbsp;; la coordination les valide avant que les coopératives les voient.</p>
+<p class="note-sm">{% translate "Les agences proposent les conseils&nbsp;; la coordination les valide avant que les coopératives les voient." %}</p>
 {% endblock %}

@@ -78,6 +78,7 @@ Avec `--demo`, le second script met en ligne une démonstration aux données fic
 
 - **3G et hors ligne.** Pages et styles compressés, fichiers gardés sur le téléphone, photos allégées et chargées à la demande. Un test contrôle le poids de chaque page.
 - **Mises à jour silencieuses.** Les téléphones prennent la nouvelle version dès qu'ils ont du réseau, sans bandeau ni rechargement.
+- **Français et anglais.** Le français par défaut, l'anglais d'un toucher (« Français / English »). Chacun retrouve sa langue sur tous ses appareils, et ses courriels arrivent dans sa langue.
 - **Rien à l'extérieur.** Aucun CDN, aucun Node, aucun service tiers : tout est servi par l'application.
 - **Sécurité.** Droits définis à un seul endroit et contrôlés page par page, politique de sécurité du contenu stricte, sauvegardes et restauration essayées.
 
@@ -136,4 +137,4 @@ Les logos des partenaires (dossier `static/partenaires/`) appartiennent à leurs
 
 ## In English
 
-ConvergeFood is an open-source web application for monitoring farmer cooperatives and their commitment plans, built for the ConvergeFood programme (WFP and partners) in Cameroon. It offers a partner dashboard, an installable offline-capable phone space for each cooperative, two-way integration with KoboToolbox or WFP's MoDa, and pluggable modules (stocks, market prices, nutrition and SBCC, alerts). The interface is in French. It runs on Python and Django, with SQLite or PostgreSQL, and ships with Docker files and scripts for a small server.
+ConvergeFood is an open-source web application for monitoring farmer cooperatives and their commitment plans, built for the ConvergeFood programme (WFP and partners) in Cameroon. It offers a partner dashboard, an installable offline-capable phone space for each cooperative, two-way integration with KoboToolbox or WFP's MoDa, and pluggable modules (stocks, market prices, nutrition and SBCC, alerts). The interface is in French and English (French by default; each person keeps their choice across devices, and their emails follow it). It runs on Python and Django, with SQLite or PostgreSQL, and ships with Docker files and scripts for a small server.

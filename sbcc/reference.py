@@ -10,6 +10,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 from core.references import Reference, add_missing, csv_rows
 from sbcc.models import CropAdvice, SbccMessage
@@ -38,8 +39,8 @@ def load_advice() -> int:
 def references() -> list[Reference]:
     if not settings.DEMO_MODE:
         return []
-    return [Reference("messages de nutrition", SbccMessage.objects.count, load_messages),
-            Reference("conseils par filière", CropAdvice.objects.count, load_advice)]
+    return [Reference(gettext_lazy("messages de nutrition"), SbccMessage.objects.count, load_messages),
+            Reference(gettext_lazy("conseils par filière"), CropAdvice.objects.count, load_advice)]
 
 
 def _as_loaded(item, fields: dict[str, str], row: dict) -> bool:

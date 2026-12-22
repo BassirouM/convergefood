@@ -1,11 +1,11 @@
-{% extends "base_mobile.html" %}{% load fr ui %}
-{% block title %}Plus{% endblock %}
-{% block head_title %}Plus{% endblock %}
-{% block head_sub %}{% if USER_COOPERATIVE %}Coopérative {{ USER_COOPERATIVE.name }}{% endif %}{% endblock %}
+{% extends "base_mobile.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Plus" %}{% endblock %}
+{% block head_title %}{% translate "Plus" %}{% endblock %}
+{% block head_sub %}{% if USER_COOPERATIVE %}{% blocktranslate with name=USER_COOPERATIVE.name %}Coopérative {{ name }}{% endblocktranslate %}{% endif %}{% endblock %}
 {% block content %}
-<nav class="m-card more" aria-label="Autres rubriques">
+<nav class="m-card more" aria-label="{% translate "Autres rubriques" %}">
   <ul class="more-list">
-    {% for item in MORE_TABS %}<li><a href="{{ item.url }}">{% icon item.icon %}<span>{{ item.label }}</span>{% if item.badge %}<span class="badge">{{ item.badge }}<span class="visually-hidden"> alerte{{ item.badge|pluriel }}</span></span>{% endif %}{% icon "chevron-droite" "more-go" %}</a></li>
+    {% for item in MORE_TABS %}<li><a href="{{ item.url }}">{% icon item.icon %}<span>{{ item.label }}</span>{% if item.badge %}<span class="badge">{{ item.badge }}<span class="visually-hidden"> {{ item.badge|pluriel:_("alerte,alertes") }}</span></span>{% endif %}{% icon "chevron-droite" "more-go" %}</a></li>
     {% endfor %}{% for item in MENU_NAV %}<li><a href="{{ item.url }}">{% icon item.icon %}<span>{{ item.label }}</span>{% icon "chevron-droite" "more-go" %}</a></li>
     {% endfor %}
   </ul>

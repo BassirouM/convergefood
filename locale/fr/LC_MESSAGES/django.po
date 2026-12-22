@@ -1,0 +1,314 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ConvergeFood\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "coopérative"
+msgid_plural "coopératives"
+msgstr[0] "coopérative"
+msgstr[1] "coopératives"
+
+msgid "Engagements en retard : %(late)s dans %(coops)s coopérative"
+msgid_plural "Engagements en retard : %(late)s dans %(coops)s coopératives"
+msgstr[0] "Engagements en retard : %(late)s dans %(coops)s coopérative"
+msgstr[1] "Engagements en retard : %(late)s dans %(coops)s coopératives"
+
+msgid "Import arrêté, %(count)s relevé déjà envoyé à Kobo : %(reason)s Synchronisez, puis réimportez le fichier : seuls les relevés manquants repartiront."
+msgid_plural "Import arrêté, %(count)s relevés déjà envoyés à Kobo : %(reason)s Synchronisez, puis réimportez le fichier : seuls les relevés manquants repartiront."
+msgstr[0] "Import arrêté, %(count)s relevé déjà envoyé à Kobo : %(reason)s Synchronisez, puis réimportez le fichier : seuls les relevés manquants repartiront."
+msgstr[1] "Import arrêté, %(count)s relevés déjà envoyés à Kobo : %(reason)s Synchronisez, puis réimportez le fichier : seuls les relevés manquants repartiront."
+
+msgid "%(count)s relevé lu"
+msgid_plural "%(count)s relevés lus"
+msgstr[0] "%(count)s relevé lu"
+msgstr[1] "%(count)s relevés lus"
+
+msgid "%(count)s envoyé à Kobo"
+msgid_plural "%(count)s envoyés à Kobo"
+msgstr[0] "%(count)s envoyé à Kobo"
+msgstr[1] "%(count)s envoyés à Kobo"
+
+msgid "femme"
+msgid_plural "femmes"
+msgstr[0] "femme"
+msgstr[1] "femmes"
+
+msgid "homme"
+msgid_plural "hommes"
+msgstr[0] "homme"
+msgstr[1] "hommes"
+
+msgid "%(count)s séance"
+msgid_plural "%(count)s séances"
+msgstr[0] "%(count)s séance"
+msgstr[1] "%(count)s séances"
+
+msgid "%(count)s participant"
+msgid_plural "%(count)s participants"
+msgstr[0] "%(count)s participant"
+msgstr[1] "%(count)s participants"
+
+msgid "%(counter)s alerte au %(date)s, calculée à partir des données reçues de Kobo."
+msgid_plural "%(counter)s alertes au %(date)s, calculées à partir des données reçues de Kobo."
+msgstr[0] "%(counter)s alerte au %(date)s, calculée à partir des données reçues de Kobo."
+msgstr[1] "%(counter)s alertes au %(date)s, calculées à partir des données reçues de Kobo."
+
+msgid "%(counter)s alerte"
+msgid_plural "%(counter)s alertes"
+msgstr[0] "%(counter)s alerte"
+msgstr[1] "%(counter)s alertes"
+
+msgid "%(counter)s point à suivre pour votre coopérative."
+msgid_plural "%(counter)s points à suivre pour votre coopérative."
+msgstr[0] "%(counter)s point à suivre pour votre coopérative."
+msgstr[1] "%(counter)s points à suivre pour votre coopérative."
+
+msgid "Valable %(counter)s jour, pour une seule fois."
+msgid_plural "Valable %(counter)s jours, pour une seule fois."
+msgstr[0] "Valable %(counter)s jour, pour une seule fois."
+msgstr[1] "Valable %(counter)s jours, pour une seule fois."
+
+msgid "demande en attente"
+msgid_plural "demandes en attente"
+msgstr[0] "demande en attente"
+msgstr[1] "demandes en attente"
+
+msgid "%(counter)s demande d'accès en attente"
+msgid_plural "%(counter)s demandes d'accès en attente"
+msgstr[0] "%(counter)s demande d'accès en attente"
+msgstr[1] "%(counter)s demandes d'accès en attente"
+
+msgid "engagement en retard"
+msgid_plural "engagements en retard"
+msgstr[0] "engagement en retard"
+msgstr[1] "engagements en retard"
+
+msgid "coopérative sans visite depuis plus de 30&nbsp;jours"
+msgid_plural "coopératives sans visite depuis plus de 30&nbsp;jours"
+msgstr[0] "coopérative sans visite depuis plus de 30&nbsp;jours"
+msgstr[1] "coopératives sans visite depuis plus de 30&nbsp;jours"
+
+msgid "%(counter)s j de retard"
+msgid_plural "%(counter)s j de retard"
+msgstr[0] "%(counter)s j de retard"
+msgstr[1] "%(counter)s j de retard"
+
+msgid "%(counter)s formulaire à mettre à jour dans Kobo&nbsp;:"
+msgid_plural "%(counter)s formulaires à mettre à jour dans Kobo&nbsp;:"
+msgstr[0] "%(counter)s formulaire à mettre à jour dans Kobo&nbsp;:"
+msgstr[1] "%(counter)s formulaires à mettre à jour dans Kobo&nbsp;:"
+
+msgid "<strong class=\"kv-inline\">%(number)s</strong> visite attend la validation du sous-bureau."
+msgid_plural "<strong class=\"kv-inline\">%(number)s</strong> visites attendent la validation du sous-bureau."
+msgstr[0] "<strong class=\"kv-inline\">%(number)s</strong> visite attend la validation du sous-bureau."
+msgstr[1] "<strong class=\"kv-inline\">%(number)s</strong> visites attendent la validation du sous-bureau."
+
+msgid "%(number)s visite reçue de Kobo."
+msgid_plural "%(number)s visites reçues de Kobo."
+msgstr[0] "%(number)s visite reçue de Kobo."
+msgstr[1] "%(number)s visites reçues de Kobo."
+
+msgid " et %(counter)s engagement lus, sans erreur."
+msgid_plural " et %(counter)s engagements lus, sans erreur."
+msgstr[0] " et %(counter)s engagement lus, sans erreur."
+msgstr[1] " et %(counter)s engagements lus, sans erreur."
+
+msgid "%(counter)s coopérative"
+msgid_plural "%(counter)s coopératives"
+msgstr[0] "%(counter)s coopérative"
+msgstr[1] "%(counter)s coopératives"
+
+msgid ", %(counter)s modifiée"
+msgid_plural ", %(counter)s modifiées"
+msgstr[0] ", %(counter)s modifiée"
+msgstr[1] ", %(counter)s modifiées"
+
+msgid "Coopératives : %(counter)s nouvelle"
+msgid_plural "Coopératives : %(counter)s nouvelles"
+msgstr[0] "Coopératives : %(counter)s nouvelle"
+msgstr[1] "Coopératives : %(counter)s nouvelles"
+
+msgid ", %(counter)s modifié"
+msgid_plural ", %(counter)s modifiés"
+msgstr[0] ", %(counter)s modifié"
+msgstr[1] ", %(counter)s modifiés"
+
+msgid "Engagements : %(counter)s nouveau"
+msgid_plural "Engagements : %(counter)s nouveaux"
+msgstr[0] "Engagements : %(counter)s nouveau"
+msgstr[1] "Engagements : %(counter)s nouveaux"
+
+msgid "Le fichier n'a rien modifié. Corrigez cette ligne puis téléversez-le de nouveau."
+msgid_plural "Le fichier n'a rien modifié. Corrigez ces lignes puis téléversez-le de nouveau."
+msgstr[0] "Le fichier n'a rien modifié. Corrigez cette ligne puis téléversez-le de nouveau."
+msgstr[1] "Le fichier n'a rien modifié. Corrigez ces lignes puis téléversez-le de nouveau."
+
+msgid "%(counter)s erreur"
+msgid_plural "%(counter)s erreurs"
+msgstr[0] "%(counter)s erreur"
+msgstr[1] "%(counter)s erreurs"
+
+msgid "%(counter)s nouveau"
+msgid_plural "%(counter)s nouveaux"
+msgstr[0] "%(counter)s nouveau"
+msgstr[1] "%(counter)s nouveaux"
+
+msgid ", %(number)s engagement, triées de la plus avancée à la moins avancée."
+msgid_plural ", %(number)s engagements, triées de la plus avancée à la moins avancée."
+msgstr[0] ", %(number)s engagement, triées de la plus avancée à la moins avancée."
+msgstr[1] ", %(number)s engagements, triées de la plus avancée à la moins avancée."
+
+msgid " dans %(counter)s coopérative, au %(date)s."
+msgid_plural " dans %(counter)s coopératives, au %(date)s."
+msgstr[0] " dans %(counter)s coopérative, au %(date)s."
+msgstr[1] " dans %(counter)s coopératives, au %(date)s."
+
+msgid "%(counter)s engagement en retard"
+msgid_plural "%(counter)s engagements en retard"
+msgstr[0] "%(counter)s engagement en retard"
+msgstr[1] "%(counter)s engagements en retard"
+
+msgid "%(number)s coopérative, %(members)s membres dont %(women)s de femmes."
+msgid_plural "%(number)s coopératives, %(members)s membres dont %(women)s de femmes."
+msgstr[0] "%(number)s coopérative, %(members)s membres dont %(women)s de femmes."
+msgstr[1] "%(number)s coopératives, %(members)s membres dont %(women)s de femmes."
+
+msgid "%(number)s engagement réalisé sur %(total)s"
+msgid_plural "%(number)s engagements réalisés sur %(total)s"
+msgstr[0] "%(number)s engagement réalisé sur %(total)s"
+msgstr[1] "%(number)s engagements réalisés sur %(total)s"
+
+msgid " sur %(counter)s coopérative"
+msgid_plural " sur %(counter)s coopératives"
+msgstr[0] " sur %(counter)s coopérative"
+msgstr[1] " sur %(counter)s coopératives"
+
+msgid "%(counter)s plan chargé"
+msgid_plural "%(counter)s plans chargés"
+msgstr[0] "%(counter)s plan chargé"
+msgstr[1] "%(counter)s plans chargés"
+
+msgid " dans %(counter)s coopérative"
+msgid_plural " dans %(counter)s coopératives"
+msgstr[0] " dans %(counter)s coopérative"
+msgstr[1] " dans %(counter)s coopératives"
+
+msgid "coopérative sans visite depuis plus de 30 jours"
+msgid_plural "coopératives sans visite depuis plus de 30 jours"
+msgstr[0] "coopérative sans visite depuis plus de 30 jours"
+msgstr[1] "coopératives sans visite depuis plus de 30 jours"
+
+msgid "engagement arrive à échéance d'ici le %(date)s"
+msgid_plural "engagements arrivent à échéance d'ici le %(date)s"
+msgstr[0] "engagement arrive à échéance d'ici le %(date)s"
+msgstr[1] "engagements arrivent à échéance d'ici le %(date)s"
+
+msgid "Dernière synchronisation Kobo&nbsp;: %(date)s, %(number)s soumission"
+msgid_plural "Dernière synchronisation Kobo&nbsp;: %(date)s, %(number)s soumissions"
+msgstr[0] "Dernière synchronisation Kobo&nbsp;: %(date)s, %(number)s soumission"
+msgstr[1] "Dernière synchronisation Kobo&nbsp;: %(date)s, %(number)s soumissions"
+
+msgid "%(counter)s visite, de la plus récente à la plus ancienne."
+msgid_plural "%(counter)s visites, de la plus récente à la plus ancienne."
+msgstr[0] "%(counter)s visite, de la plus récente à la plus ancienne."
+msgstr[1] "%(counter)s visites, de la plus récente à la plus ancienne."
+
+msgid "&nbsp;; %(counter)s variation de plus de 15&nbsp;%%, case marquée"
+msgid_plural "&nbsp;; %(counter)s variations de plus de 15&nbsp;%%, cases marquées"
+msgstr[0] "&nbsp;; %(counter)s variation de plus de 15&nbsp;%%, case marquée"
+msgstr[1] "&nbsp;; %(counter)s variations de plus de 15&nbsp;%%, cases marquées"
+
+msgid "Importer %(counter)s fiche"
+msgid_plural "Importer les %(counter)s fiches"
+msgstr[0] "Importer %(counter)s fiche"
+msgstr[1] "Importer les %(counter)s fiches"
+
+msgid " (%(counter)s demande en attente)"
+msgid_plural " (%(counter)s demandes en attente)"
+msgstr[0] " (%(counter)s demande en attente)"
+msgstr[1] " (%(counter)s demandes en attente)"
+
+msgid "%(counter)s séance de sensibilisation"
+msgid_plural "%(counter)s séances de sensibilisation"
+msgstr[0] "%(counter)s séance de sensibilisation"
+msgstr[1] "%(counter)s séances de sensibilisation"
+
+msgid ", reçue du formulaire Kobo «&nbsp;Séance SBCC&nbsp;»."
+msgid_plural ", reçues du formulaire Kobo «&nbsp;Séance SBCC&nbsp;»."
+msgstr[0] ", reçue du formulaire Kobo «&nbsp;Séance SBCC&nbsp;»."
+msgstr[1] ", reçues du formulaire Kobo «&nbsp;Séance SBCC&nbsp;»."
+
+msgid "séance"
+msgid_plural "séances"
+msgstr[0] "séance"
+msgstr[1] "séances"
+
+msgid "femme"
+msgid_plural "femmes"
+msgstr[0] "femme"
+msgstr[1] "femmes"
+
+msgid "homme"
+msgid_plural "hommes"
+msgstr[0] "homme"
+msgstr[1] "hommes"
+
+msgid "<b>%(counter)s</b> participant en moyenne"
+msgid_plural "<b>%(counter)s</b> participants en moyenne"
+msgstr[0] "<b>%(counter)s</b> participant en moyenne"
+msgstr[1] "<b>%(counter)s</b> participants en moyenne"
+
+msgid "coopérative"
+msgid_plural "coopératives"
+msgstr[0] "coopérative"
+msgstr[1] "coopératives"
+
+msgid " dont %(counter)s femme"
+msgid_plural " dont %(counter)s femmes"
+msgstr[0] " dont %(counter)s femme"
+msgstr[1] " dont %(counter)s femmes"
+
+msgid " et %(counter)s jeune."
+msgid_plural " et %(counter)s jeunes."
+msgstr[0] " et %(counter)s jeune."
+msgstr[1] " et %(counter)s jeunes."
+
+msgid "%(counter)s séance SBCC"
+msgid_plural "%(counter)s séances SBCC"
+msgstr[0] "%(counter)s séance SBCC"
+msgstr[1] "%(counter)s séances SBCC"
+
+msgid ", %(counter)s participant"
+msgid_plural ", %(counter)s participants"
+msgstr[0] ", %(counter)s participant"
+msgstr[1] ", %(counter)s participants"
+
+msgid " dont %(counter)s femme."
+msgid_plural " dont %(counter)s femmes."
+msgstr[0] " dont %(counter)s femme."
+msgstr[1] " dont %(counter)s femmes."
+
+msgid "%(counter)s séance"
+msgid_plural "%(counter)s séances"
+msgstr[0] "%(counter)s séance"
+msgstr[1] "%(counter)s séances"
+
+msgid "%(counter)s pers."
+msgid_plural "%(counter)s pers."
+msgstr[0] "%(counter)s pers."
+msgstr[1] "%(counter)s pers."
+
+msgid "&nbsp;; %(counter)s article sous le seuil d'alerte"
+msgid_plural "&nbsp;; %(counter)s articles sous le seuil d'alerte"
+msgstr[0] "&nbsp;; %(counter)s article sous le seuil d'alerte"
+msgstr[1] "&nbsp;; %(counter)s articles sous le seuil d'alerte"
+
+msgid "%(counter)s stock suivi"
+msgid_plural "%(counter)s stocks suivis"
+msgstr[0] "%(counter)s stock suivi"
+msgstr[1] "%(counter)s stocks suivis"

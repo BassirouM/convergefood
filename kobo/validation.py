@@ -4,6 +4,8 @@ from __future__ import annotations
 import logging
 
 import requests
+from django.utils import translation
+from django.utils.translation import gettext, gettext_lazy
 
 from core import dates
 from kobo.models import KoboExchange
@@ -17,17 +19,17 @@ logger = logging.getLogger("convergefood")
 
 # statut → (bouton, message)
 VALIDATION_ACTIONS = {
-    APPROVED: ("Valider", "Visite validée : le statut est enregistré dans Kobo."),
-    ON_HOLD: ("Mettre en attente", "Visite mise en attente : le statut est enregistré dans Kobo."),
-    REFUSED: ("Refuser", "Visite refusée : le statut est enregistré dans Kobo et elle ne compte plus dans les chiffres."),
+    APPROVED: (gettext_lazy("Valider"), gettext_lazy("Visite validée : le statut est enregistré dans Kobo.")),
+    ON_HOLD: (gettext_lazy("Mettre en attente"), gettext_lazy("Visite mise en attente : le statut est enregistré dans Kobo.")),
+    REFUSED: (gettext_lazy("Refuser"), gettext_lazy("Visite refusée : le statut est enregistré dans Kobo et elle ne compte plus dans les chiffres.")),
 }
 
 
 def _why(error: Exception, form, kobo_id: int) -> str:
     response = getattr(error, "response", None)
     if response is not None and response.status_code == 404:
-        return (f"Soumission {kobo_id} introuvable dans Kobo (404){NBSP}: elle a peut-être été supprimée. "
-                "Synchronisez, puis réessayez.")
+        return gettext("Soumission %(id)s introuvable dans Kobo (404)\u00a0: elle a peut-être été supprimée. "
+                       "Synchronisez, puis réessayez.") % {"id": kobo_id}
     return explain(error, form, writing=True)
 
 
@@ -43,11 +45,13 @@ def set_followup_validation(user, followup, status: str) -> None:
         reason = _why(error, form, followup.kobo_id)
         KoboExchange.record(KoboExchange.WRITE, form.key, "Statut de validation", 1, ok=False,
                             detail=f"Soumission {followup.kobo_id}{NBSP}: {reason}", user=user)
-        raise KoboError(f"Kobo n'a pas enregistré la validation. {reason}") from error
+        raise KoboError(gettext("Kobo n'a pas enregistré la validation. %(reason)s") % {"reason": reason}) from error
     followup.validation_status = status
     followup.validated_by = user.username
     followup.validated_at = dates.now()
     followup.raw = {**(followup.raw or {}), "_validation_status": record}
     followup.save(update_fields=["validation_status", "validated_by", "validated_at", "raw", "updated_at"])
-    KoboExchange.record(KoboExchange.WRITE, form.key, f"Statut de validation : {VALIDATION_STATES[status]}", 1,
+    with translation.override("fr"):  # le journal des échanges reste en français
+        label = f"Statut de validation : {VALIDATION_STATES[status]}"
+    KoboExchange.record(KoboExchange.WRITE, form.key, label, 1,
                         detail=f"Soumission {followup.kobo_id} ({followup.commitment.code})", user=user)

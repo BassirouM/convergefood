@@ -16,6 +16,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.urls import URLResolver, get_resolver
+from django.utils import translation
 from django.utils.html import escape
 
 from core import modules
@@ -45,7 +46,7 @@ def taken_prefixes() -> set[str]:
 
 def literal(text: str) -> str:
     """Une chaîne Python sûre, quels que soient les guillemets et les accents du texte."""
-    return json.dumps(text, ensure_ascii=False)
+    return json.dumps(str(text), ensure_ascii=False)
 
 
 FILES = {
@@ -151,9 +152,10 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         key, planned = options["cle"], self._planned(options["cle"])
-        label = (options["nom"] or (planned.label if planned else "")).strip()
-        self._check(key, label, Path(options["dossier"]))
-        values = self._values(key, label, options["description"], planned)
+        with translation.override("fr"):  # le code du module s'écrit en français, la langue source
+            label = (options["nom"] or (planned.label if planned else "")).strip()
+            self._check(key, label, Path(options["dossier"]))
+            values = self._values(key, label, options["description"], planned)
         target = Path(options["dossier"]) / key
         for name, content in FILES.items():
             path = target / name.format(key=key)

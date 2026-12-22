@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core import permissions as perms
 from core import review
@@ -43,10 +44,11 @@ def add(request):
             form.add_error(None, str(error))
         else:
             if item.is_published:
-                messages.success(request, f"«\u00a0{item.title}\u00a0» est publiée\u00a0: les agences et le MINADER la voient.")
+                messages.success(request, gettext("«\u00a0%(title)s\u00a0» est publiée\u00a0: les agences et le MINADER la voient.") % {
+                    "title": item.title})
             else:
-                messages.success(request, f"«\u00a0{item.title}\u00a0» est proposée\u00a0: la coordination la valide "
-                                          "avant de la publier.")
+                messages.success(request, gettext("«\u00a0%(title)s\u00a0» est proposée\u00a0: la coordination la valide avant de la publier.") % {
+                    "title": item.title})
             return redirect("resources:library")
     return render(request, "resources/ajouter.html", {"form": form, "reviewer": rules.can_decide(request.user)})
 
@@ -65,7 +67,8 @@ def publish(request, pk: int):
     except review.ReviewError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"«\u00a0{item.title}\u00a0» est publiée\u00a0: les agences et le MINADER la voient.")
+        messages.success(request, gettext("«\u00a0%(title)s\u00a0» est publiée\u00a0: les agences et le MINADER la voient.") % {
+            "title": item.title})
     return redirect("resources:library")
 
 
@@ -79,7 +82,7 @@ def send_back(request, pk: int):
     except review.ReviewError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"«\u00a0{item.title}\u00a0» est renvoyée à l'agence avec votre remarque.")
+        messages.success(request, gettext("«\u00a0%(title)s\u00a0» est renvoyée à l'agence avec votre remarque.") % {"title": item.title})
     return redirect("resources:library")
 
 
@@ -89,7 +92,7 @@ def send_back(request, pk: int):
 def remove(request, pk: int):
     item = get_object_or_404(services.visible(request.user), pk=pk)
     if not rules.can_remove(request.user, item):
-        raise PermissionDenied("Seule la coordination retire une ressource publiée.")
+        raise PermissionDenied(gettext("Seule la coordination retire une ressource publiée."))
     title = services.remove(item, request.user)
-    messages.success(request, f"«\u00a0{title}\u00a0» est retirée de la bibliothèque.")
+    messages.success(request, gettext("«\u00a0%(title)s\u00a0» est retirée de la bibliothèque.") % {"title": title})
     return redirect("resources:library")

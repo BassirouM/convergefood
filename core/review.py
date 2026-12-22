@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.db import models, transaction
+from django.utils.translation import gettext_lazy
 
 from core import dates
 from core import permissions as perms
@@ -15,7 +16,8 @@ from core import permissions as perms
 PENDING = "attente"
 PUBLISHED = "publie"
 RETURNED = "renvoye"
-STATES = ((PENDING, "En attente de validation"), (PUBLISHED, "Publié"), (RETURNED, "Renvoyé à l'agence"))
+STATES = ((PENDING, gettext_lazy("En attente de validation")), (PUBLISHED, gettext_lazy("Publié")),
+          (RETURNED, gettext_lazy("Renvoyé à l'agence")))
 NOTE_MAX = 300
 NOTE_MIN = 3
 
@@ -25,15 +27,15 @@ class ReviewError(Exception):
 
 
 class Reviewed(models.Model):
-    review_status = models.CharField("état", max_length=10, choices=STATES, default=PUBLISHED, db_index=True)
-    organization = models.CharField("agence qui le propose", max_length=10, blank=True)
-    proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="proposé par", null=True, blank=True,
+    review_status = models.CharField(gettext_lazy("état"), max_length=10, choices=STATES, default=PUBLISHED, db_index=True)
+    organization = models.CharField(gettext_lazy("agence qui le propose"), max_length=10, blank=True)
+    proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=gettext_lazy("proposé par"), null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+")
-    proposed_at = models.DateTimeField("proposé le", null=True, blank=True)
-    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="décidé par", null=True, blank=True,
+    proposed_at = models.DateTimeField(gettext_lazy("proposé le"), null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=gettext_lazy("décidé par"), null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+")
-    reviewed_at = models.DateTimeField("décidé le", null=True, blank=True)
-    review_note = models.CharField("remarque de la coordination", max_length=NOTE_MAX, blank=True)
+    reviewed_at = models.DateTimeField(gettext_lazy("décidé le"), null=True, blank=True)
+    review_note = models.CharField(gettext_lazy("remarque de la coordination"), max_length=NOTE_MAX, blank=True)
 
     class Meta:
         abstract = True

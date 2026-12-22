@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core import permissions as perms
@@ -21,15 +22,15 @@ from core.network import hosted
 
 # Les profils proposés sur la page de connexion et dans « Changer de profil ».
 _QUICK_ACCOUNTS = (
-    {"username": "suivi.maroua", "label": "Sous-bureau de Maroua", "icon": "tableau-de-bord"},
-    {"username": "lecteur", "label": "Lecteur", "icon": "voir"},
-    {"username": "admin.fao", "label": "Administrateur des contenus FAO", "icon": "message"},
-    {"username": "minader", "label": "MINADER (lecture)", "icon": "voir"},
-    {"username": "agent.a", "label": "Agent du partenaire A", "icon": "utilisateur"},
-    {"username": "agent.b", "label": "Agent du partenaire B", "icon": "utilisateur"},
-    {"username": "coop.esp", "label": "Coopérative Espoir (administrateur)", "icon": "cooperative"},
-    {"username": "membre.esp", "label": "Membre de la coopérative Espoir", "icon": "voir"},
-    {"username": "admin", "label": "Administrateur", "icon": "reglages"},
+    {"username": "suivi.maroua", "label": gettext_lazy("Sous-bureau de Maroua"), "icon": "tableau-de-bord"},
+    {"username": "lecteur", "label": gettext_lazy("Lecteur"), "icon": "voir"},
+    {"username": "admin.fao", "label": gettext_lazy("Administrateur des contenus FAO"), "icon": "message"},
+    {"username": "minader", "label": gettext_lazy("MINADER (lecture)"), "icon": "voir"},
+    {"username": "agent.a", "label": gettext_lazy("Agent du partenaire A"), "icon": "utilisateur"},
+    {"username": "agent.b", "label": gettext_lazy("Agent du partenaire B"), "icon": "utilisateur"},
+    {"username": "coop.esp", "label": gettext_lazy("Coopérative Espoir (administrateur)"), "icon": "cooperative"},
+    {"username": "membre.esp", "label": gettext_lazy("Membre de la coopérative Espoir"), "icon": "voir"},
+    {"username": "admin", "label": gettext_lazy("Administrateur"), "icon": "reglages"},
 )
 ADMIN_USERNAMES = {"admin"}
 

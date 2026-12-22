@@ -16,6 +16,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import BaseUserManager
 from django.db import transaction
 from django.db.models import Q
+from django.utils import translation
+from django.utils.translation import gettext, gettext_lazy
 
 from core import audit, dates
 from core import permissions as perms
@@ -29,21 +31,21 @@ ACCEPT, REFUSE, REVOKE, ALL, ADMINISTRATOR = "accepter", "refuser", "retirer", "
 ACTIONS = (ACCEPT, REFUSE, REVOKE, ALL, ADMINISTRATOR)
 # Libellé du bouton et style : « primary », « secondary » ou « confirm » (demande une confirmation).
 ACTION_BUTTONS = {
-    ACCEPT: ("Accepter", "primary"),
-    REFUSE: ("Refuser", "secondary"),
-    REVOKE: ("Retirer l'accès", "confirm"),
-    ADMINISTRATOR: ("Nommer administrateur", "secondary"),
-    ALL: ("Accès à toutes les coopératives", "secondary"),
+    ACCEPT: (gettext_lazy("Accepter"), "primary"),
+    REFUSE: (gettext_lazy("Refuser"), "secondary"),
+    REVOKE: (gettext_lazy("Retirer l'accès"), "confirm"),
+    ADMINISTRATOR: (gettext_lazy("Nommer administrateur"), "secondary"),
+    ALL: (gettext_lazy("Accès à toutes les coopératives"), "secondary"),
 }
 SUPER_ADMIN_ACTIONS = (ALL, ADMINISTRATOR)
 # « Désactiver » et « Réactiver » un compte (super administrateur seulement), dans l'adresse de l'action.
 ACCOUNT_STATES = {"desactiver": False, "reactiver": True}
 STAFF_GROUPS = (
-    (perms.ADMIN, "Super administrateurs"),
-    (perms.SUIVI, "Sous-bureau"),
-    (perms.LECTEUR, "Agences et institutions"),
-    (perms.AGENCY_ADMIN, "Administrateurs des agences"),
-    (perms.AGENT, "Agents des partenaires"),
+    (perms.ADMIN, gettext_lazy("Super administrateurs")),
+    (perms.SUIVI, gettext_lazy("Sous-bureau")),
+    (perms.LECTEUR, gettext_lazy("Agences et institutions")),
+    (perms.AGENCY_ADMIN, gettext_lazy("Administrateurs des agences")),
+    (perms.AGENT, gettext_lazy("Agents des partenaires")),
 )
 # Ligne du journal des accès écrite pour chaque décision.
 JOURNAL_ACTIONS = {
@@ -56,11 +58,11 @@ JOURNAL_ACTIONS = {
 ROW_RELATIONS = ("profile", "profile__cooperative", "profile__partner", "access_request", "access_request__cooperative",
                  "access_request__decided_by__profile")
 DONE_MESSAGES = {
-    ACCEPT: "Accès donné à « {name} ».",
-    REFUSE: "Demande de « {name} » refusée.",
-    REVOKE: "Accès retiré à « {name} ».",
-    ALL: "« {name} » voit maintenant toutes les coopératives, en lecture seule.",
-    ADMINISTRATOR: "« {name} » administre maintenant la coopérative {cooperative}.",
+    ACCEPT: gettext_lazy("Accès donné à « {name} »."),
+    REFUSE: gettext_lazy("Demande de « {name} » refusée."),
+    REVOKE: gettext_lazy("Accès retiré à « {name} »."),
+    ALL: gettext_lazy("« {name} » voit maintenant toutes les coopératives, en lecture seule."),
+    ADMINISTRATOR: gettext_lazy("« {name} » administre maintenant la coopérative {cooperative}."),
 }
 
 
@@ -111,7 +113,8 @@ def create_account(*, by, role: str, display_name: str, username: str, email: st
 
 def _profile_detail(role: str, partner, organization: str) -> str:
     """Profil du compte créé, pour le journal : « Agent de terrain du partenaire, Partenaire B »."""
-    parts = [dict(ROLES).get(role, role)]
+    with translation.override("fr"):  # le journal est écrit une fois, en français
+        parts = [str(dict(ROLES).get(role, role))]
     if partner is not None:
         parts.append(partner.name)
     if organization:
@@ -132,8 +135,9 @@ def set_active(target, active: bool, by) -> str:
     profile = getattr(target, "profile", None)
     name = (profile.display_name if profile is not None else "") or target.get_username()
     if active:
-        return f"Compte « {name} » réactivé : il peut de nouveau se connecter."
-    return f"Compte « {name} » désactivé : il ne peut plus se connecter. Vous pourrez le réactiver."
+        return gettext("Compte « %(name)s » réactivé : il peut de nouveau se connecter.") % {"name": name}
+    return gettext("Compte « %(name)s » désactivé : il ne peut plus se connecter. Vous pourrez le réactiver.") % {
+        "name": name}
 
 
 def matching(users, query: str = ""):
@@ -181,22 +185,22 @@ def apply(action: str, target, by) -> str:
     profile = target.profile
     cooperative = target_cooperative(target)
     if profile.role != perms.MEMBRE or cooperative is None:
-        raise AccessError("Ce compte n'est pas un membre de coopérative.")
+        raise AccessError(gettext("Ce compte n'est pas un membre de coopérative."))
     with transaction.atomic():
         request = _request_for(target, cooperative)
         if action == ACCEPT:
             if request.status == AccessRequest.APPROVED and profile.cooperative_id:
-                raise AccessError("Ce membre a déjà accès à la coopérative.")
+                raise AccessError(gettext("Ce membre a déjà accès à la coopérative."))
             profile.cooperative = request.cooperative
             profile.save(update_fields=["cooperative"])
             _decide(request, AccessRequest.APPROVED, by)
         elif action == REFUSE:
             if request.status != AccessRequest.PENDING:
-                raise AccessError("Cette demande a déjà reçu une réponse.")
+                raise AccessError(gettext("Cette demande a déjà reçu une réponse."))
             _decide(request, AccessRequest.REFUSED, by)
         elif action == REVOKE:
             if not profile.cooperative_id:
-                raise AccessError("Ce compte n'a pas d'accès à retirer.")
+                raise AccessError(gettext("Ce compte n'a pas d'accès à retirer."))
             profile.cooperative = None
             profile.save(update_fields=["cooperative"])
             _decide(request, AccessRequest.REVOKED, by)
@@ -207,13 +211,13 @@ def apply(action: str, target, by) -> str:
             _decide(request, AccessRequest.APPROVED, by)
         elif action == ADMINISTRATOR:
             if not profile.cooperative_id:
-                raise AccessError("Donnez d'abord l'accès à ce membre.")
+                raise AccessError(gettext("Donnez d'abord l'accès à ce membre."))
             # L'administrateur actuel devient membre (il garde l'accès) avant la nomination : un seul administrateur.
             UserProfile.objects.filter(role=perms.COOPERATIVE, cooperative=profile.cooperative).update(role=perms.MEMBRE)
             profile.role = perms.COOPERATIVE
             profile.save(update_fields=["role"])
         else:
-            raise AccessError("Action inconnue.")
+            raise AccessError(gettext("Action inconnue."))
         audit.record(JOURNAL_ACTIONS[action], actor=by, target=target, cooperative=cooperative)
     logger.info("Accès : %s %s par %s", action, target.get_username(), by.get_username())
     return DONE_MESSAGES[action].format(name=profile.display_name or target.get_username(), cooperative=cooperative.name)

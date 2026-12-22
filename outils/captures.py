@@ -203,10 +203,12 @@ class Shot:
     name: str
     profile: str  # "" : sans compte
     path: str
+    language: str = ""  # "en" : la page en anglais, choisie comme avec le bouton « English »
 
 
 SHOTS = (
     Shot("connexion", "", "/connexion/"),
+    Shot("connexion-anglais", "", "/connexion/", language="en"),
     Shot("a-propos", "", "/a-propos/"),
     Shot("code", "", "/code/"),
     Shot("demander-un-acces", "", "/demander-un-acces/"),
@@ -256,10 +258,13 @@ SHOTS = (
     Shot("agent-accueil", AGENT, "/"),
     Shot("declarations", AGENT, "/declarations/"),
     Shot("agence-tableau-de-bord", AGENCY, "/tableau-de-bord/"),
+    Shot("agence-tableau-de-bord-anglais", AGENCY, "/tableau-de-bord/", language="en"),
     Shot("ressources", AGENCY, "/ressources/"),
     Shot("agence-profil", AGENCY, "/cooperatives/ESP/profil/"),
     Shot("ressource-ajouter", AGENCY_ADMIN, "/ressources/ajouter/"),
     Shot("coop-accueil", COOP, "/ma-cooperative/"),
+    Shot("coop-accueil-anglais", COOP, "/ma-cooperative/", language="en"),
+    Shot("coop-tableau-de-bord", COOP, "/tableau-de-bord/"),
     Shot("coop-mon-plan", COOP, "/ma-cooperative/plan/"),
     Shot("coop-stock", COOP, "/ma-cooperative/stock/"),
     Shot("coop-prix", COOP, "/ma-cooperative/prix/"),
@@ -320,6 +325,20 @@ def log_in(context: BrowserContext, username: str) -> None:
         raise RuntimeError(f"connexion rapide refusée pour {username} ({response.status})")
 
 
+def choose_language(context: BrowserContext, language: str) -> None:
+    """Comme le bouton « Français / English » : le témoin du navigateur et, pour un compte connecté, son profil."""
+    token = next((cookie.get("value", "") for cookie in context.cookies() if cookie.get("name") == "csrftoken"), "")
+    if not token:
+        page = context.new_page()
+        page.goto(f"{ROOT}/connexion/")
+        page.close()
+        token = next(cookie.get("value", "") for cookie in context.cookies() if cookie.get("name") == "csrftoken")
+    response = context.request.post(f"{ROOT}/langue/", form={"csrfmiddlewaretoken": token, "langue": language,
+                                                             "suivant": "/"}, max_redirects=0)
+    if response.status not in (301, 302, 303):
+        raise RuntimeError(f"choix de la langue refusé ({response.status})")
+
+
 def save(png: bytes, target: Path) -> None:
     image = Image.open(io.BytesIO(png)).convert("RGB").quantize(colors=PALETTE_COLORS, dither=Image.Dither.NONE)
     buffer = io.BytesIO()
@@ -339,6 +358,8 @@ def capture(context: BrowserContext, shot: Shot, size_name: str) -> list[str]:
     page = context.new_page()
     errors: list[str] = []
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    if shot.language:
+        choose_language(context, shot.language)
     response = page.goto(f"{ROOT}{shot.path}", wait_until="networkidle")
     problems = []
     if response is None or response.status != 200:
@@ -357,6 +378,8 @@ def capture(context: BrowserContext, shot: Shot, size_name: str) -> list[str]:
     problems.extend(f"console : {text[:120]}" for text in errors)
     # Téléphone : un écran, comme sur l'appareil (en pleine page, la barre d'onglets fixe tomberait au milieu).
     save(page.screenshot(full_page=size_name != PHONE), OUT_DIR / f"{shot.name}-{size_name}.png")
+    if shot.language:
+        choose_language(context, "fr")  # retour au français, pour les captures suivantes et pour le compte
     # Après la capture : menus et volets ouverts, chaque texte visible doit se lire sur son fond.
     unreadable = page.evaluate(CONTRAST_CHECK)
     if unreadable:

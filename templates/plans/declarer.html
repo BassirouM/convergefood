@@ -1,18 +1,18 @@
-{% extends "base_mobile.html" %}{% load fr ui %}
-{% block title %}Déclarer l'avancement{% endblock %}
-{% block head_title %}Coopérative {{ cooperative.name }}{% endblock %}
-{% block head_sub %}Déclarer l'avancement{% endblock %}
+{% extends "base_mobile.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Déclarer l'avancement" %}{% endblock %}
+{% block head_title %}{% blocktranslate with name=cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}{% endblock %}
+{% block head_sub %}{% translate "Déclarer l'avancement" %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{{ back_url }}">{% icon "retour" %}Engagement {{ commitment.code }}</a>
+<a class="backlink" href="{{ back_url }}">{% icon "retour" %}{% blocktranslate with code=commitment.code %}Engagement {{ code }}{% endblocktranslate %}</a>
 <h1 class="m-title">{{ commitment.text }}</h1>
-<p class="m-lead">La coordination vérifie votre déclaration. Confirmée, elle compte dans le plan et part dans Kobo.</p>
+<p class="m-lead">{% translate "La coordination vérifie votre déclaration. Confirmée, elle compte dans le plan et part dans Kobo." %}</p>
 <section class="m-card">
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}{% envoi_unique %}
     {% include "core/_champs.html" %}
     <div class="form-actions">
-      <button class="btn" type="submit">{% icon "envoyer" %}Envoyer la déclaration</button>
-      <a class="btn secondary" href="{{ back_url }}">Annuler</a>
+      <button class="btn" type="submit">{% icon "envoyer" %}{% translate "Envoyer la déclaration" %}</button>
+      <a class="btn secondary" href="{{ back_url }}">{% translate "Annuler" %}</a>
     </div>
   </form>
 </section>

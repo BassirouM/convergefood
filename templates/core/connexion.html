@@ -1,17 +1,18 @@
-{% extends "layout.html" %}{% load ui %}
-{% block title %}Connexion{% endblock %}
+{% extends "layout.html" %}{% load ui i18n %}
+{% block title %}{% translate "Connexion" %}{% endblock %}
 {% block body_attrs %} data-clear-offline{% endblock %}
 {% block layout %}
 <main id="contenu" class="auth-split">
   <section class="auth-panel" aria-label="ConvergeFood">
     <div class="auth-brand">{% brand_mark %}<span>ConvergeFood</span></div>
     <p class="auth-lead auth-slogan">{% brand_slogan %}</p>
-    <p class="auth-regions"><span>Régions de mise en œuvre</span>{% programme_regions %}</p>
+    <p class="auth-regions"><span>{% translate "Régions de mise en œuvre" %}</span>{% programme_regions %}</p>
     {% parcel_field %}
   </section>
   <div class="auth-main">
+    {% include "core/_langue.html" with top=1 %}
     <div class="auth-card">
-      <h1 class="auth-title">Connexion</h1>
+      <h1 class="auth-title">{% translate "Connexion" %}</h1>
       {% include "core/_messages.html" %}
       <form method="post" action="{% url 'core:login' %}" novalidate>
         {% csrf_token %}
@@ -19,25 +20,25 @@
         <div class="msg error" role="alert">{% icon "attention" %}<div>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div></div>
         {% endif %}
         <div class="field">
-          <label for="{{ form.username.id_for_label }}">Identifiant</label>
+          <label for="{{ form.username.id_for_label }}">{% translate "Identifiant" %}</label>
           {{ form.username }}
-          <span class="hint">Coopérative&nbsp;: votre numéro de téléphone. Agence ou institution&nbsp;: votre adresse de courriel.</span>
+          <span class="hint">{% translate "Coopérative&nbsp;: votre numéro de téléphone. Agence ou institution&nbsp;: votre adresse de courriel." %}</span>
         </div>
         <div class="field">
-          <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+          <label for="{{ form.password.id_for_label }}">{% translate "Mot de passe" %}</label>
           {{ form.password }}
         </div>
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button class="btn" type="submit">{% icon "connexion" %}Se connecter</button>
+        <button class="btn" type="submit">{% icon "connexion" %}{% translate "Se connecter" %}</button>
       </form>
-      <p class="auth-alt">Premier accès ou mot de passe oublié&nbsp;? <a href="{% url 'core:use_code' %}">Entrer un code</a></p>
-      <p class="auth-alt">Membre d'une coopérative sans compte&nbsp;? <a href="{% url 'core:request_access' %}">Demander un accès</a></p>
+      <p class="auth-alt">{% translate "Premier accès ou mot de passe oublié&nbsp;?" %} <a href="{% url 'core:use_code' %}">{% translate "Entrer un code" %}</a></p>
+      <p class="auth-alt">{% translate "Membre d'une coopérative sans compte&nbsp;?" %} <a href="{% url 'core:request_access' %}">{% translate "Demander un accès" %}</a></p>
     </div>
     {% feedback_line %}
     {% if QUICK_LOGIN %}
     <section class="demo-accounts" aria-labelledby="titre-comptes">
-      <h2 id="titre-comptes">Comptes de démonstration</h2>
-      <p>Un clic ouvre une session avec ce profil.</p>
+      <h2 id="titre-comptes">{% translate "Comptes de démonstration" %}</h2>
+      <p>{% translate "Un clic ouvre une session avec ce profil." %}</p>
       <div class="quick">
         {% for account in QUICK_ACCOUNTS %}
         <form method="post" action="{% url 'core:quick_login' account.username %}">{% csrf_token %}
@@ -46,10 +47,10 @@
         </form>
         {% endfor %}
       </div>
-      <a class="all-link" href="{% url 'core:demo_accounts' %}">Voir tous les comptes de démonstration</a>
+      <a class="all-link" href="{% url 'core:demo_accounts' %}">{% translate "Voir tous les comptes de démonstration" %}</a>
     </section>
     {% endif %}
-    <p class="auth-foot"><a href="{% url 'core:about' %}">À propos et code source ouvert</a></p>
+    <p class="auth-foot"><a href="{% url 'core:about' %}">{% translate "À propos et code source ouvert" %}</a></p>
   </div>
   {% partners_band %}
 </main>

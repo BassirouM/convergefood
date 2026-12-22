@@ -12,6 +12,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.db.models import Max, Sum
+from django.utils.translation import gettext
 
 from core import dates
 from core.numbers import pct
@@ -357,12 +358,12 @@ def home_summary(user):
 
     data = dashboard_data(perms.dashboard_cooperatives(user), at=dates.today())
     if not data.engagements:
-        return Summary(url=reverse("plans:dashboard"), figures=(), note="Aucun plan chargé pour l'instant.")
+        return Summary(url=reverse("plans:dashboard"), figures=(), note=gettext("Aucun plan chargé pour l'instant."))
     return Summary(url=reverse("plans:dashboard"), figures=(
-        Figure(data.plans_loaded, plural(data.plans_loaded, "plan chargé", "plans chargés")),
-        Figure(data.engagements, plural(data.engagements, "engagement", "engagements")),
-        Figure(data.progress_pct, "d'avancement moyen", percent=True),
-        Figure(len(data.late_rows), "en retard", alert=bool(data.late_rows)),
+        Figure(data.plans_loaded, plural(data.plans_loaded, gettext("plan chargé"), gettext("plans chargés"))),
+        Figure(data.engagements, plural(data.engagements, gettext("engagement"), gettext("engagements"))),
+        Figure(data.progress_pct, gettext("d'avancement moyen"), percent=True),
+        Figure(len(data.late_rows), gettext("en retard"), alert=bool(data.late_rows)),
     ))
 
 
@@ -375,11 +376,11 @@ def coop_summary(cooperative):
     plan = plan_view(cooperative)
     url = reverse("plans:coop_home")
     if not plan.total:
-        return Summary(url=url, figures=(), note="Aucun plan chargé pour l'instant.", label="Plan d'engagement")
+        return Summary(url=url, figures=(), note=gettext("Aucun plan chargé pour l'instant."), label=gettext("Plan d'engagement"))
     late = plan.counts.get("en_retard", 0)
-    return Summary(url=url, label="Plan d'engagement", figures=(
-        Figure(plan.pct, "réalisés", percent=True),
-        Figure(late, "en retard", alert=bool(late)),
-        Figure(plan.total, plural(plan.total, "engagement", "engagements")),
+    return Summary(url=url, label=gettext("Plan d'engagement"), figures=(
+        Figure(plan.pct, gettext("réalisés"), percent=True),
+        Figure(late, gettext("en retard"), alert=bool(late)),
+        Figure(plan.total, plural(plan.total, gettext("engagement"), gettext("engagements"))),
     ))
 

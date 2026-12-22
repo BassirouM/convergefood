@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core.exports import workbook_response
 from core.permissions import allowed, can_import
@@ -37,11 +38,11 @@ def import_page(request):
         return _page(request)
     upload = request.FILES.get("fichier")
     if upload is None:
-        return _page(request, upload_error="Choisissez un fichier Excel (.xlsx).")
+        return _page(request, upload_error=gettext("Choisissez un fichier Excel (.xlsx)."))
     if not upload.name.lower().endswith(".xlsx"):
-        return _page(request, upload_error="Le fichier doit être un classeur Excel (.xlsx).")
+        return _page(request, upload_error=gettext("Le fichier doit être un classeur Excel (.xlsx)."))
     if upload.size > settings.MAX_SHEET_UPLOAD_BYTES:
-        return _page(request, upload_error="Fichier trop lourd : 2 Mo au plus.")
+        return _page(request, upload_error=gettext("Fichier trop lourd : 2 Mo au plus."))
     content = upload.read()
     result = check_plan_workbook(BytesIO(content))
     token = ""
@@ -58,7 +59,7 @@ def import_page(request):
 def import_confirm(request):
     path = _pending_path(request.POST.get("token", ""))
     if path is None or not path.exists():
-        messages.error(request, "Aperçu expiré : téléversez de nouveau le fichier.")
+        messages.error(request, gettext("Aperçu expiré : téléversez de nouveau le fichier."))
         return redirect("plans:import")
     try:
         with path.open("rb") as handle:
@@ -69,9 +70,9 @@ def import_confirm(request):
         return _page(request, result=result, token="")
     messages.success(
         request,
-        f"Import terminé : {result.created['cooperatives']} coopérative(s) et {result.created['commitments']} "
-        f"engagement(s) nouveaux, {result.updated['cooperatives']} coopérative(s) et "
-        f"{result.updated['commitments']} engagement(s) modifiés.",
+        gettext("Import terminé : %(new_coops)s coopérative(s) et %(new_commitments)s engagement(s) nouveaux, %(changed_coops)s coopérative(s) et %(changed_commitments)s engagement(s) modifiés.") % {
+            "new_coops": result.created["cooperatives"], "new_commitments": result.created["commitments"],
+            "changed_coops": result.updated["cooperatives"], "changed_commitments": result.updated["commitments"]},
     )
     return redirect("plans:import")
 

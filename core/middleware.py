@@ -14,7 +14,7 @@ from core import permissions as perms
 PENDING_URL = "/acces-en-attente/"
 OPEN_PREFIXES = (
     PENDING_URL, "/deconnexion/", "/mot-de-passe/", "/connexion/", "/demander-un-acces/", "/demo/connexion-rapide/",
-    "/hors-ligne/", "/manifest.webmanifest", "/sw.js", "/static/", "/admin/", "/a-propos/",
+    "/hors-ligne/", "/manifest.webmanifest", "/sw.js", "/static/", "/admin/", "/a-propos/", "/langue/",
 )
 
 

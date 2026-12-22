@@ -1,26 +1,26 @@
-{% load fr ui %}<section class="decl" aria-labelledby="h-declaration">
-  <h2 class="sec" id="h-declaration">Avancement déclaré par la coopérative</h2>
+{% load fr ui i18n %}<section class="decl" aria-labelledby="h-declaration">
+  <h2 class="sec" id="h-declaration">{% translate "Avancement déclaré par la coopérative" %}</h2>
   {% if box.pending %}
   <div class="decl-card">
-    <p class="decl-state">{% glyph "en_cours" %}En attente de la vérification de la coordination</p>
+    <p class="decl-state">{% glyph "en_cours" %}{% translate "En attente de la vérification de la coordination" %}</p>
     <dl class="facts decl-facts">
-      <div><dt>Déclaré</dt><dd>le {{ box.pending.declared_at|date_fr }} par {{ box.declared_by }}</dd></div>
-      <div><dt>État</dt><dd>{{ box.state }}</dd></div>
-      {% if box.value %}<div><dt>Valeur</dt><dd>{{ box.value }}</dd></div>{% endif %}
-      {% if box.pending.comment %}<div class="decl-text"><dt>Mot de la coopérative</dt><dd>{{ box.pending.comment }}</dd></div>{% endif %}
-      {% if box.pending.photo %}<div><dt>Photo</dt><dd><a href="{{ box.pending.photo.url }}">{% icon "photo" %}Voir la photo jointe</a></dd></div>{% endif %}
+      <div><dt>{% translate "Déclaré" %}</dt><dd>{% blocktranslate with date=box.pending.declared_at|date_fr by=box.declared_by %}le {{ date }} par {{ by }}{% endblocktranslate %}</dd></div>
+      <div><dt>{% translate "État" %}</dt><dd>{{ box.state }}</dd></div>
+      {% if box.value %}<div><dt>{% translate "Valeur" %}</dt><dd>{{ box.value }}</dd></div>{% endif %}
+      {% if box.pending.comment %}<div class="decl-text"><dt>{% translate "Mot de la coopérative" %}</dt><dd>{{ box.pending.comment }}</dd></div>{% endif %}
+      {% if box.pending.photo %}<div><dt>{% translate "Photo" %}</dt><dd><a href="{{ box.pending.photo.url }}">{% icon "photo" %}{% translate "Voir la photo jointe" %}</a></dd></div>{% endif %}
     </dl>
     {% if box.can_verify %}
     <div class="upd-actions">
       <form method="post" action="{% url 'plans:declaration_confirm' box.pending.pk %}">{% csrf_token %}
-        <button class="btn small" type="submit">{% icon "ok" %}Confirmer et envoyer dans Kobo</button>
+        <button class="btn small" type="submit">{% icon "ok" %}{% translate "Confirmer et envoyer dans Kobo" %}</button>
       </form>
       <details class="acc-confirm upd-back">
-        <summary class="btn small secondary">Renvoyer à la coopérative</summary>
+        <summary class="btn small secondary">{% translate "Renvoyer à la coopérative" %}</summary>
         <form method="post" action="{% url 'plans:declaration_send_back' box.pending.pk %}">{% csrf_token %}
-          <label for="remarque-{{ box.pending.pk }}">Ce que la coopérative doit corriger</label>
+          <label for="remarque-{{ box.pending.pk }}">{% translate "Ce que la coopérative doit corriger" %}</label>
           <textarea id="remarque-{{ box.pending.pk }}" name="remark" rows="2" maxlength="300" required></textarea>
-          <button class="btn small danger" type="submit">Renvoyer</button>
+          <button class="btn small danger" type="submit">{% translate "Renvoyer" %}</button>
         </form>
       </details>
     </div>
@@ -28,11 +28,11 @@
   </div>
   {% else %}
   {% if box.returned %}
-  <div class="msg warning decl-returned">{% icon "attention" %}<div><p>Votre déclaration du {{ box.returned.declared_at|date_fr }} a été renvoyée par la coordination le {{ box.returned.decided_at|date_fr }}&nbsp;:</p><p>«&nbsp;{{ box.returned.remark }}&nbsp;»</p>{% if box.can_declare %}<p>Corrigez-la, puis déclarez de nouveau.</p>{% endif %}</div></div>
+  <div class="msg warning decl-returned">{% icon "attention" %}<div><p>{% blocktranslate with declared=box.returned.declared_at|date_fr decided=box.returned.decided_at|date_fr %}Votre déclaration du {{ declared }} a été renvoyée par la coordination le {{ decided }}&nbsp;:{% endblocktranslate %}</p><p>{% blocktranslate with remark=box.returned.remark %}«&nbsp;{{ remark }}&nbsp;»{% endblocktranslate %}</p>{% if box.can_declare %}<p>{% translate "Corrigez-la, puis déclarez de nouveau." %}</p>{% endif %}</div></div>
   {% endif %}
   {% if box.can_declare %}
-  <p class="decl-hint">Un engagement a avancé depuis la dernière visite&nbsp;? Dites-le&nbsp;: la coordination vérifie, puis la déclaration compte dans le plan.</p>
-  <a class="btn" href="{{ box.declare_url }}">{% icon "ajouter" %}Déclarer l'avancement</a>
+  <p class="decl-hint">{% translate "Un engagement a avancé depuis la dernière visite&nbsp;? Dites-le&nbsp;: la coordination vérifie, puis la déclaration compte dans le plan." %}</p>
+  <a class="btn" href="{{ box.declare_url }}">{% icon "ajouter" %}{% translate "Déclarer l'avancement" %}</a>
   {% endif %}
   {% endif %}
 </section>

@@ -7,13 +7,14 @@ from django.contrib import messages
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy, ngettext, pgettext
 
 from core import permissions as perms
 from core.views import list_not_ready
 from core.charts import price_lines
 from core.exports import xlsx_response
 from core.filters import CoopFilters, ExtraFilter
-from core.templatetags.fr import date_fr
+from core.templatetags.fr import date_fr, english
 from kobo.entries import SENT, record_entry
 from kobo.parsing import SubmissionError
 from kobo.formats import KoboError
@@ -25,29 +26,29 @@ from prices.kobo import price_field
 from prices.models import PriceProduct, PriceRecord
 
 TABLE_KEYS = ("semaine", "marche", "produit")
-EXPORT_HEADERS = ["Semaine (lundi)", "Marché", "Produit", "Unité", "Prix (FCFA)", "Variation sur une semaine (%)",
-                  "Source", "Saisi par (compte Kobo)"]
+EXPORT_HEADERS = [gettext_lazy("Semaine (lundi)"), gettext_lazy("Marché"), gettext_lazy("Produit"),
+                  gettext_lazy("Unité"), gettext_lazy("Prix (FCFA)"),
+                  gettext_lazy("Variation sur une semaine (%)"), gettext_lazy("Source"),
+                  gettext_lazy("Saisi par (compte Kobo)")]
 TEMPLATE_HEADER = "semaine;code_marche;marche;code_produit;produit;unite;prix_fcfa;source"
-
-
-def _plural(count: int) -> str:
-    return "s" if count > 1 else ""
 
 
 def _stopped_message(stopped: ImportStopped) -> str:
     if not stopped.sent:
-        return f"Import arrêté, rien n'a été enregistré\u00a0: {stopped}"
-    done = f"{stopped.sent} relevé{_plural(stopped.sent)} déjà envoyé{_plural(stopped.sent)} à Kobo"
-    return (f"Import arrêté, {done}\u00a0: {stopped} Synchronisez, puis réimportez le fichier\u00a0: "
-            "seuls les relevés manquants repartiront.")
+        return gettext("Import arrêté, rien n'a été enregistré\u00a0: %(reason)s") % {"reason": stopped}
+    return ngettext("Import arrêté, %(count)s relevé déjà envoyé à Kobo\u00a0: %(reason)s Synchronisez, puis réimportez "
+                    "le fichier\u00a0: seuls les relevés manquants repartiront.",
+                    "Import arrêté, %(count)s relevés déjà envoyés à Kobo\u00a0: %(reason)s Synchronisez, puis réimportez "
+                    "le fichier\u00a0: seuls les relevés manquants repartiront.", stopped.sent) % {
+        "count": stopped.sent, "reason": stopped}
 
 
 def _filters(request, user) -> CoopFilters:
     return CoopFilters.from_request(request, perms.scope_cooperatives(user), TABLE_KEYS, extra={
-        "semaine": ExtraFilter("Semaine", "la plus récente",
+        "semaine": ExtraFilter(gettext("Semaine"), gettext("la plus récente"),
                                tuple((week.isoformat(), date_fr(week)) for week in services.weeks())),
-        "marche": ExtraFilter("Marché", "tous", tuple((market.code, market.name) for market in Market.objects.all())),
-        "produit": ExtraFilter("Produit", "tous",
+        "marche": ExtraFilter(gettext("Marché"), pgettext("filtre", "tous"), tuple((market.code, market.name) for market in Market.objects.all())),
+        "produit": ExtraFilter(gettext("Produit"), pgettext("filtre", "tous"),
                                tuple((product.code, product.label) for product in PriceProduct.objects.all())),
     })
 
@@ -61,7 +62,7 @@ def _export(markets, products) -> HttpResponse:
                                    record.price)
         rows.append([record.week, record.market.name, record.product.label, record.product.unit, record.price,
                      found.pct if found else None, record.source, record.submitted_by])
-    return xlsx_response("prix_des_marches.xlsx", EXPORT_HEADERS, rows, title="Prix des marchés")
+    return xlsx_response("prix_des_marches.xlsx", EXPORT_HEADERS, rows, title=gettext("Prix des marchés"))
 
 
 @perms.requires_module("prix")
@@ -103,7 +104,7 @@ def product_view(request, code: str):
     product = get_object_or_404(PriceProduct, code=code)
     weeks, series = services.product_history(product)
     if not series:
-        raise Http404("Aucun marché suivi.")
+        raise Http404(gettext("Aucun marché suivi."))
     codes = [line.market.code for line in series]
     chosen = request.GET.get("marche", "").upper()
     if chosen not in codes:
@@ -111,7 +112,9 @@ def product_view(request, code: str):
         market = cooperative.reference_market if cooperative else None
         chosen = market.code if market is not None and market.code in codes else codes[0]
     highlight = codes.index(chosen)
-    title = f"Prix {product.label[:1].lower()}{product.label[1:]} sur {len(series)} marchés, en {product.unit}"
+    title = gettext("Prix %(product)s sur %(markets)s marchés, en %(unit)s") % {
+        "product": product.label if english() else product.label[:1].lower() + product.label[1:], "markets": len(series),
+        "unit": product.unit}
     coop_account = perms.is_cooperative(user)
     return render(request, "prices/produit.html", {
         "product": product, "weeks": weeks, "markets": [line.market for line in series],
@@ -119,7 +122,7 @@ def product_view(request, code: str):
         "chart": price_lines(weeks, [(line.market.name, line.prices) for line in series], highlight, product.unit, title),
         "rows": _history_rows(weeks, series),
         "back_url": reverse("prices:coop_tab" if coop_account else "prices:table"),
-        "back_label": "Prix de ma filière" if coop_account else "Prix de la semaine",
+        "back_label": gettext("Prix de ma filière") if coop_account else gettext("Prix de la semaine"),
     })
 
 
@@ -131,8 +134,9 @@ def survey_entry(request):
     week_value = params.get("semaine") if params.get("semaine") in weeks else weeks[0]
     markets = {market.code: market for market in Market.objects.all()}
     if not markets or not PriceProduct.objects.exists():
-        return list_not_ready(request, "Saisir un relevé de prix",
-                              "marchés" if not markets else "produits des relevés de prix", reverse("prices:table"))
+        return list_not_ready(request, gettext("Saisir un relevé de prix"),
+                              gettext("marchés") if not markets else gettext("produits des relevés de prix"),
+                              reverse("prices:table"))
     market = markets.get((params.get("marche") or "").upper()) or next(iter(markets.values()))
     week = date.fromisoformat(week_value)
     products = list(PriceProduct.objects.all())
@@ -152,11 +156,14 @@ def survey_entry(request):
         try:
             result = record_entry("prix", request.user, fields)
         except (SubmissionError, KoboError) as error:
-            form.add_error(None, f"Relevé non enregistré\u00a0: {error}")
+            form.add_error(None, gettext("Relevé non enregistré\u00a0: %(error)s") % {"error": error})
         else:
-            verb = "envoyé à Kobo" if result == SENT else "enregistré dans Kobo"
-            messages.success(request, f"Relevé {verb}\u00a0: {market.name}, semaine du {date_fr(week)} "
-                                      f"({len(prices)} prix).")
+            values = {"market": market.name, "week": date_fr(week), "count": len(prices)}
+            if result == SENT:
+                text = gettext("Relevé envoyé à Kobo\u00a0: %(market)s, semaine du %(week)s (%(count)s prix).")
+            else:
+                text = gettext("Relevé enregistré dans Kobo\u00a0: %(market)s, semaine du %(week)s (%(count)s prix).")
+            messages.success(request, text % values)
             return redirect(reverse("prices:table") + f"?semaine={week_value}")
     return render(request, "prices/saisir.html", {
         "form": form, "week": week, "market": market, "existing": bool(current),
@@ -171,19 +178,20 @@ def price_import(request):
     errors: list[str] = []
     if request.method == "POST" and form.is_valid():
         parsed = read_file(form.cleaned_data["fichier"])
-        errors = parsed.errors or ([] if parsed.surveys else ["Le fichier ne contient aucun prix."])
+        errors = parsed.errors or ([] if parsed.surveys else [gettext("Le fichier ne contient aucun prix.")])
         if not errors:
             try:
                 result = import_surveys(parsed, request.user)
             except SubmissionError as error:
-                errors = [f"Import arrêté, rien n'a été enregistré\u00a0: {error}"]
+                errors = [gettext("Import arrêté, rien n'a été enregistré\u00a0: %(reason)s") % {"reason": error}]
             except ImportStopped as stopped:
                 errors = [_stopped_message(stopped)]
             else:
-                messages.success(request, (
-                    f"Import terminé\u00a0: {result.surveys} relevé{_plural(result.surveys)} lu{_plural(result.surveys)} "
-                    f"({result.prices} prix)\u00a0; {result.sent} envoyé{_plural(result.sent)} à Kobo, "
-                    f"{result.unchanged} déjà à jour."))
+                read = ngettext("%(count)s relevé lu", "%(count)s relevés lus", result.surveys) % {"count": result.surveys}
+                sent = ngettext("%(count)s envoyé à Kobo", "%(count)s envoyés à Kobo", result.sent) % {"count": result.sent}
+                messages.success(request, gettext(
+                    "Import terminé\u00a0: %(read)s (%(prices)s prix)\u00a0; %(sent)s, %(unchanged)s déjà à jour.") % {
+                    "read": read, "prices": result.prices, "sent": sent, "unchanged": result.unchanged})
                 return redirect("prices:table")
     return render(request, "prices/importer.html", {"form": form, "errors": errors})
 
@@ -211,7 +219,7 @@ def coop_tab(request):
         return redirect("prices:table")
     cooperative = perms.scope_cooperatives(user).first()
     if cooperative is None:
-        raise Http404("Coopérative introuvable.")
+        raise Http404(gettext("Coopérative introuvable."))
     reference = cooperative.reference_market
     markets = sorted(Market.objects.all(), key=lambda market: market != reference)
     return render(request, "prices/onglet.html", {

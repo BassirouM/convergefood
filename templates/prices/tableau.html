@@ -1,15 +1,15 @@
-{% extends "base.html" %}{% load fr ui %}
-{% block title %}Prix des marchés{% endblock %}
+{% extends "base.html" %}{% load fr ui i18n %}
+{% block title %}{% translate "Prix des marchés" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Prix des marchés</h1>
-    <p class="sub">{% if table.week %}Semaine du {{ table.week|date_fr }}, comparée à la semaine du {{ table.previous_week|date_fr }}{% with n=table.flagged|length %}&nbsp;; {% if n %}{{ n }} variation{{ n|pluriel }} de plus de 15&nbsp;%, case{{ n|pluriel }} marquée{{ n|pluriel }}{% else %}aucune variation de plus de 15&nbsp;%{% endif %}{% endwith %}.{% else %}Aucun prix relevé pour l'instant.{% endif %}</p>
+    <h1>{% translate "Prix des marchés" %}</h1>
+    <p class="sub">{% if table.week %}{% blocktranslate with week=table.week|date_fr previous=table.previous_week|date_fr %}Semaine du {{ week }}, comparée à la semaine du {{ previous }}{% endblocktranslate %}{% with n=table.flagged|length %}{% if n %}{% blocktranslate count counter=n %}&nbsp;; {{ counter }} variation de plus de 15&nbsp;%, case marquée{% plural %}&nbsp;; {{ counter }} variations de plus de 15&nbsp;%, cases marquées{% endblocktranslate %}{% else %}{% translate "&nbsp;; aucune variation de plus de 15&nbsp;%" %}{% endif %}{% endwith %}.{% else %}{% translate "Aucun prix relevé pour l'instant." %}{% endif %}</p>
   </div>
   <div class="head-actions">
-    {% if can_edit %}<a class="btn" href="{% url 'prices:entry' %}">{% icon "ajouter" %}Saisir un relevé</a>{% endif %}
-    {% if can_import %}<a class="btn secondary" href="{% url 'prices:import' %}">{% icon "import" %}Importer un fichier</a>{% endif %}
-    <a class="btn secondary" href="{{ xlsx_url }}">{% icon "excel" %}Télécharger (Excel)</a>
+    {% if can_edit %}<a class="btn" href="{% url 'prices:entry' %}">{% icon "ajouter" %}{% translate "Saisir un relevé" %}</a>{% endif %}
+    {% if can_import %}<a class="btn secondary" href="{% url 'prices:import' %}">{% icon "import" %}{% translate "Importer un fichier" %}</a>{% endif %}
+    <a class="btn secondary" href="{{ xlsx_url }}">{% icon "excel" %}{% translate "Télécharger (Excel)" %}</a>
   </div>
 </div>
 {% include "core/_filtres.html" %}
@@ -17,14 +17,14 @@
   {% if table.rows and table.week %}
   <div class="table-wrap">
     <table class="table price-table">
-      <caption class="sr-only">Prix en FCFA de la semaine du {{ table.week|date_fr }}, par produit et par marché, avec la variation sur une semaine</caption>
-      <thead><tr><th scope="col">Produit</th>{% for market in table.markets %}<th scope="col" class="r">{{ market.name }}</th>{% endfor %}</tr></thead>
+      <caption class="sr-only">{% blocktranslate with week=table.week|date_fr %}Prix en FCFA de la semaine du {{ week }}, par produit et par marché, avec la variation sur une semaine{% endblocktranslate %}</caption>
+      <thead><tr><th scope="col">{% translate "Produit" %}</th>{% for market in table.markets %}<th scope="col" class="r">{{ market.name }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for row in table.rows %}
         <tr>
           <th scope="row"><a class="strong" href="{% url 'prices:product' row.product.code %}">{{ row.product.label }}</a><span class="unit">{{ row.product.unit }}</span></th>
           {% for cell in row.cells %}
-          <td class="r{% if cell.variation.flagged %} flag{% endif %}"><div class="price-cell">{% if cell.price is not None %}<b>{{ cell.price|nombre }}</b>{% include "prices/_variation.html" with v=cell.variation %}{% else %}<span class="muted">pas de relevé</span>{% endif %}</div></td>
+          <td class="r{% if cell.variation.flagged %} flag{% endif %}"><div class="price-cell">{% if cell.price is not None %}<b>{{ cell.price|nombre }}</b>{% include "prices/_variation.html" with v=cell.variation %}{% else %}<span class="muted">{% translate "pas de relevé" %}</span>{% endif %}</div></td>
           {% endfor %}
         </tr>
         {% endfor %}
@@ -32,8 +32,8 @@
     </table>
   </div>
   {% else %}
-  <div class="empty"><p>Aucun prix {% if filters.active %}avec ces filtres{% else %}relevé pour l'instant{% endif %}.</p>{% if filters.active %}<p><a href="{{ request.path }}">Réinitialiser les filtres</a></p>{% elif can_edit %}<p><a href="{% url 'prices:entry' %}">Saisir le premier relevé</a></p>{% endif %}</div>
+  <div class="empty"><p>{% if filters.active %}{% translate "Aucun prix avec ces filtres." %}{% else %}{% translate "Aucun prix relevé pour l'instant." %}{% endif %}</p>{% if filters.active %}<p><a href="{{ request.path }}">{% translate "Réinitialiser les filtres" %}</a></p>{% elif can_edit %}<p><a href="{% url 'prices:entry' %}">{% translate "Saisir le premier relevé" %}</a></p>{% endif %}</div>
   {% endif %}
 </div>
-<p class="note-sm">Prix en FCFA relevés chaque semaine sur les marchés (formulaire Kobo «&nbsp;Relevé de prix&nbsp;»). Cliquez sur un produit pour voir son évolution sur douze semaines.</p>
+<p class="note-sm">{% translate "Prix en FCFA relevés chaque semaine sur les marchés (formulaire Kobo «&nbsp;Relevé de prix&nbsp;»). Cliquez sur un produit pour voir son évolution sur douze semaines." %}</p>
 {% endblock %}

@@ -1,14 +1,14 @@
-{% load ui %}<div class="advice-cards">
+{% load ui i18n %}<div class="advice-cards">
   {% for card in cards %}
   <article class="advice-card{% if card.stock_note %} has-alert{% endif %}" data-listen-scope>
     {% include "sbcc/_image_message.html" with message=card.advice small=True %}
     <p class="advice-season">{% icon "calendrier" %}{{ card.season|capfirst }}</p>
     <h4 class="advice-title" data-listen-text>{{ card.title }}</h4>
     <p data-listen-text>{{ card.text }}</p>
-    {% if card.advice.source_label %}<p class="advice-source">Conseil {{ card.advice.source_label }}</p>{% endif %}
+    {% if card.advice.source_label %}<p class="advice-source">{% blocktranslate with source=card.advice.source_label %}Conseil {{ source }}{% endblocktranslate %}</p>{% endif %}
     {% include "sbcc/_medias.html" with item=card.advice %}
-    {% if card.stock_note %}<p class="advice-stock">{% icon "attention" %}<span>{{ card.stock_note }}{% if stock_url %} <a href="{{ stock_url }}">Voir le stock</a>{% endif %}</span></p>{% endif %}
-    {% if card.price_url %}<p class="advice-links"><a href="{{ card.price_url }}">{% icon "prix" %}Voir les prix sur les marchés</a></p>{% endif %}
+    {% if card.stock_note %}<p class="advice-stock">{% icon "attention" %}<span>{{ card.stock_note }}{% if stock_url %} <a href="{{ stock_url }}">{% translate "Voir le stock" %}</a>{% endif %}</span></p>{% endif %}
+    {% if card.price_url %}<p class="advice-links"><a href="{{ card.price_url }}">{% icon "prix" %}{% translate "Voir les prix sur les marchés" %}</a></p>{% endif %}
   </article>
   {% endfor %}
 </div>

@@ -1,3 +1,4 @@
 -r requirements.txt
 playwright>=1.40
 pyxform>=5.0  # contrôle des formulaires XLSForm par le convertisseur de Kobo (tests)
+polib>=1.2  # catalogue des traductions anglaises : outils/traductions.py et ses tests

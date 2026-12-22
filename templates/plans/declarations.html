@@ -1,65 +1,65 @@
-{% extends BASE_TEMPLATE %}{% load fr ui %}
-{% block title %}Déclarations des coopératives{% endblock %}
+{% extends BASE_TEMPLATE %}{% load fr ui i18n %}
+{% block title %}{% translate "Déclarations des coopératives" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Déclarations des coopératives</h1>
-    <p class="sub">L'administrateur de chaque coopérative déclare l'avancement de son plan&nbsp;; la coordination vérifie. Confirmée, la déclaration part dans Kobo et compte dans le plan.</p>
+    <h1>{% translate "Déclarations des coopératives" %}</h1>
+    <p class="sub">{% translate "L'administrateur de chaque coopérative déclare l'avancement de son plan&nbsp;; la coordination vérifie. Confirmée, la déclaration part dans Kobo et compte dans le plan." %}</p>
   </div>
 </div>
 
 <section class="acc-section" aria-labelledby="h-a-verifier">
-  <h2 id="h-a-verifier">À vérifier <span class="count-num">{{ pending|length }}</span></h2>
+  <h2 id="h-a-verifier">{% translate "À vérifier" %} <span class="count-num">{{ pending|length }}</span></h2>
   {% if pending %}
   <ul class="upd-list">
   {% for row in pending %}
     <li class="upd-row">
-      <div class="upd-head"><b>Coopérative {{ row.cooperative.name }}</b><span class="acc-meta">{{ row.cooperative.commune }}, déclarée le {{ row.declaration.declared_at|date_fr:"court" }} par {{ row.declared_by }}</span></div>
-      <p class="decl-commitment"><a href="{% url 'plans:commitment' row.commitment.code %}">{{ row.commitment.code }}&nbsp;: {{ row.commitment.text }}</a></p>
+      <div class="upd-head"><b>{% blocktranslate with name=row.cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}</b><span class="acc-meta">{% blocktranslate with commune=row.cooperative.commune date=row.declaration.declared_at|date_fr:"court" by=row.declared_by %}{{ commune }}, déclarée le {{ date }} par {{ by }}{% endblocktranslate %}</span></div>
+      <p class="decl-commitment"><a href="{% url 'plans:commitment' row.commitment.code %}">{{ row.commitment.code }}{% dp %} {{ row.commitment.text }}</a></p>
       <dl class="facts decl-facts">
-        <div><dt>État déclaré</dt><dd>{{ row.state }}</dd></div>
-        {% if row.value %}<div><dt>Valeur</dt><dd>{{ row.value }}</dd></div>{% endif %}
-        {% if row.declaration.comment %}<div class="decl-text"><dt>Mot de la coopérative</dt><dd>{{ row.declaration.comment }}</dd></div>{% endif %}
-        {% if row.declaration.photo %}<div><dt>Photo</dt><dd><a href="{{ row.declaration.photo.url }}">{% icon "photo" %}Voir la photo jointe</a></dd></div>{% endif %}
+        <div><dt>{% translate "État déclaré" %}</dt><dd>{{ row.state }}</dd></div>
+        {% if row.value %}<div><dt>{% translate "Valeur" %}</dt><dd>{{ row.value }}</dd></div>{% endif %}
+        {% if row.declaration.comment %}<div class="decl-text"><dt>{% translate "Mot de la coopérative" %}</dt><dd>{{ row.declaration.comment }}</dd></div>{% endif %}
+        {% if row.declaration.photo %}<div><dt>{% translate "Photo" %}</dt><dd><a href="{{ row.declaration.photo.url }}">{% icon "photo" %}{% translate "Voir la photo jointe" %}</a></dd></div>{% endif %}
       </dl>
       {% if row.can_verify %}
       <div class="upd-actions">
         <form method="post" action="{% url 'plans:declaration_confirm' row.declaration.pk %}">{% csrf_token %}<input type="hidden" name="retour" value="{{ back_to_list }}">
-          <button class="btn small" type="submit">{% icon "ok" %}Confirmer et envoyer dans Kobo</button>
+          <button class="btn small" type="submit">{% icon "ok" %}{% translate "Confirmer et envoyer dans Kobo" %}</button>
         </form>
         <details class="acc-confirm upd-back">
-          <summary class="btn small secondary">Renvoyer à la coopérative</summary>
+          <summary class="btn small secondary">{% translate "Renvoyer à la coopérative" %}</summary>
           <form method="post" action="{% url 'plans:declaration_send_back' row.declaration.pk %}">{% csrf_token %}<input type="hidden" name="retour" value="{{ back_to_list }}">
-            <label for="remarque-{{ row.declaration.pk }}">Ce que la coopérative doit corriger</label>
+            <label for="remarque-{{ row.declaration.pk }}">{% translate "Ce que la coopérative doit corriger" %}</label>
             <textarea id="remarque-{{ row.declaration.pk }}" name="remark" rows="2" maxlength="300" required></textarea>
-            <button class="btn small danger" type="submit">Renvoyer</button>
+            <button class="btn small danger" type="submit">{% translate "Renvoyer" %}</button>
           </form>
         </details>
       </div>
       {% else %}
-      <p class="acc-meta">À vérifier par la coordination.</p>
+      <p class="acc-meta">{% translate "À vérifier par la coordination." %}</p>
       {% endif %}
     </li>
   {% endfor %}
   </ul>
   {% else %}
-  <p class="acc-empty">Aucune déclaration à vérifier.</p>
+  <p class="acc-empty">{% translate "Aucune déclaration à vérifier." %}</p>
   {% endif %}
 </section>
 
 <section class="acc-section" aria-labelledby="h-reponses">
-  <h2 id="h-reponses">Réponses données</h2>
+  <h2 id="h-reponses">{% translate "Réponses données" %}</h2>
   {% if history %}
   <div class="card table-card">
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th scope="col">Engagement</th><th scope="col">Déclaré</th><th scope="col">Réponse</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Engagement" %}</th><th scope="col">{% translate "Déclaré" %}</th><th scope="col">{% translate "Réponse" %}</th></tr></thead>
         <tbody>
         {% for row in history %}
           <tr>
-            <th scope="row"><a href="{% url 'plans:commitment' row.commitment.code %}">{{ row.commitment.code }}</a><span class="sub">Coopérative {{ row.cooperative.name }}</span></th>
-            <td>{{ row.state }}{% if row.value %}, {{ row.value }}{% endif %}<span class="sub">le {{ row.declaration.declared_at|date_fr:"court" }}</span></td>
-            <td>{% if row.declaration.status == "confirmee" %}Confirmée et envoyée dans Kobo{% else %}Renvoyée&nbsp;: «&nbsp;{{ row.declaration.remark }}&nbsp;»{% endif %}<span class="sub">le {{ row.declaration.decided_at|date_fr:"court" }}{% if row.decided_by %} par {{ row.decided_by }}{% endif %}</span></td>
+            <th scope="row"><a href="{% url 'plans:commitment' row.commitment.code %}">{{ row.commitment.code }}</a><span class="sub">{% blocktranslate with name=row.cooperative.name %}Coopérative {{ name }}{% endblocktranslate %}</span></th>
+            <td>{{ row.state }}{% if row.value %}, {{ row.value }}{% endif %}<span class="sub">{% blocktranslate with date=row.declaration.declared_at|date_fr:"court" %}le {{ date }}{% endblocktranslate %}</span></td>
+            <td>{% if row.declaration.status == "confirmee" %}{% translate "Confirmée et envoyée dans Kobo" %}{% else %}{% blocktranslate with remark=row.declaration.remark %}Renvoyée&nbsp;: «&nbsp;{{ remark }}&nbsp;»{% endblocktranslate %}{% endif %}<span class="sub">{% blocktranslate with date=row.declaration.decided_at|date_fr:"court" %}le {{ date }}{% endblocktranslate %}{% if row.decided_by %}{% blocktranslate with name=row.decided_by %} par {{ name }}{% endblocktranslate %}{% endif %}</span></td>
           </tr>
         {% endfor %}
         </tbody>
@@ -67,7 +67,7 @@
     </div>
   </div>
   {% else %}
-  <p class="acc-empty">Aucune réponse pour l'instant.</p>
+  <p class="acc-empty">{% translate "Aucune réponse pour l'instant." %}</p>
   {% endif %}
 </section>
 {% endblock %}

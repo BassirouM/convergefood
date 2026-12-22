@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext
 
 from core.permissions import allowed, can_import
 from registry import fiches
@@ -63,7 +64,7 @@ def import_page(request):
 def import_confirm(request):
     path = _pending_path(request.POST.get("token", ""))
     if path is None or not path.exists():
-        messages.error(request, "Aperçu expiré : téléversez de nouveau le document.")
+        messages.error(request, gettext("Aperçu expiré : téléversez de nouveau le document."))
         return redirect("registry:fiches_import")
     try:
         summary = fiches.apply(fiches.read(BytesIO(path.read_bytes())), by=request.user)
