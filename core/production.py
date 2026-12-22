@@ -24,7 +24,6 @@ OK, TODO, WARN = "OK", "À FAIRE", "ATTENTION"
 NBSP = "\u00a0"
 BACKUP_MAX_AGE_HOURS = 26  # une sauvegarde chaque nuit, avec une marge
 SECRET_MIN_LENGTH = 50
-KOBO_SETTINGS = ("KOBO_TOKEN", "KOBO_ASSET_UID", "KOBO_ASSET_UID_STOCK", "KOBO_ASSET_UID_PRIX", "KOBO_ASSET_UID_SBCC")
 LOCAL_HOSTS = ("", "localhost", "127.0.0.1")
 SAMPLE_SENDERS = ("example.org", "exemple.org")  # adresses des modèles de réglages
 FIRST_NAME = "Coordination du programme"  # nom du premier super administrateur, montré aux autres comptes
@@ -209,14 +208,23 @@ def check_kobo() -> Check:
     if settings.KOBO_MODE != "live":
         return Check("kobo", WARN, "Kobo est encore simulé dans l'application.",
                      "étape « Relier Kobo ou MoDa » du guide de déploiement.")
-    missing = [name for name in KOBO_SETTINGS if not getattr(settings, name, "")]
+    if not settings.KOBO_TOKEN:
+        return Check("kobo", WARN, f"Kobo{NBSP}: il manque KOBO_TOKEN, la clé du compte Kobo.",
+                     "python manage.py enregistrer_cle_kobo, puis python manage.py tester_kobo.")
+    from kobo import registry  # le registre lit les modules installés : pas au chargement de ce fichier
+
+    forms = registry.enabled_forms()
+    # Un formulaire a son identifiant dans .env, ou dans la base quand le site l'a déposé lui-même dans Kobo.
+    missing = [f"{form.title} ({form.live_setting})" for form in forms if not form.live_uid]
     if missing:
-        return Check("kobo", WARN, f"Kobo{NBSP}: il manque {', '.join(missing)}.",
-                     "les écrire dans .env, puis lancer python manage.py tester_kobo.")
+        return Check("kobo", WARN, f"Kobo{NBSP}: formulaire sans identifiant{NBSP}: {', '.join(missing)}.",
+                     "page « Liaison Kobo » : déposer le formulaire (le suivi des engagements attend le premier "
+                     "plan d'engagement), ou écrire son identifiant dans .env.")
     if not settings.KOBO_WEBHOOK_TOKEN:
         return Check("kobo", WARN, "Kobo est relié, mais la réception en direct n'a pas de jeton.",
                      "écrire un long jeton aléatoire dans KOBO_WEBHOOK_TOKEN.")
-    return Check("kobo", OK, f"Kobo relié{NBSP}: {settings.KOBO_URL}, quatre formulaires.")
+    return Check("kobo", OK, f"Kobo relié{NBSP}: {settings.KOBO_URL}, "
+                             f"{counted(len(forms), 'formulaire', 'formulaires')}.")
 
 
 def check_env_file() -> Check | None:
