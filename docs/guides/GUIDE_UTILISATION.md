@@ -189,6 +189,7 @@ La coordination suit toutes les coopératives. Elle confirme ce que les coopéra
 1. Ouvrez « Visites à valider ».
 2. Lisez chaque visite et ses photos.
 3. Touchez « Valider », « Mettre en attente » ou « Refuser ». Le statut repart dans Kobo ; une visite refusée ne compte plus dans les chiffres.
+4. Une déclaration de coopérative que la coordination a confirmée n'y figure pas : sa confirmation vaut validation, et le statut est déjà écrit dans Kobo.
 
 ![Les visites reçues de Kobo.](images/validation-kobo-ordinateur.png)
 

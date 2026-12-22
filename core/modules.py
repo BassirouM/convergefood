@@ -97,7 +97,7 @@ class NavEntry:
     icon: str  # nom d'une icône de static/icons/
     url_name: str
     order: int = DEFAULT_ORDER  # rang dans le menu : du plus petit au plus grand
-    prefixes: tuple[str, ...] = ()  # autres débuts d'adresse qui gardent l'entrée allumée
+    prefixes: tuple[str, ...] = ()  # autres débuts d'adresse qui gardent l'entrée allumée (« * » : un segment)
     # « module.fonction » qui dit si ce compte voit l'entrée ; vide = tous. Elle reçoit le compte et, pour un onglet
     # de fiche, la coopérative : fonction(user) ou fonction(user, cooperative).
     allowed: str = ""

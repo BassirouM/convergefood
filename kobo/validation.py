@@ -14,6 +14,7 @@ from kobo.formats import NBSP, KoboError
 from kobo.http import explain
 from kobo.sources import get_kobo
 from plans.constants import APPROVED, ON_HOLD, REFUSED, VALIDATION_STATES
+from plans.models import ProgressDeclaration
 
 logger = logging.getLogger("convergefood")
 
@@ -55,3 +56,22 @@ def set_followup_validation(user, followup, status: str) -> None:
         label = f"Statut de validation : {VALIDATION_STATES[status]}"
     KoboExchange.record(KoboExchange.WRITE, form.key, label, 1,
                         detail=f"Soumission {followup.kobo_id} ({followup.commitment.code})", user=user)
+
+
+def approve_declared_copy(followup) -> bool:
+    """La copie Kobo d'une déclaration de coopérative confirmée par la coordination est déjà vérifiée : elle est
+    validée au nom de qui l'a confirmée, dans Kobo puis ici, et ne revient pas dans « Visites à valider ».
+    Une visite d'agent ou une copie déjà décidée n'est pas touchée. Si Kobo refuse, la visite reste à valider."""
+    if followup is None or followup.validation_status or not followup.kobo_uuid:
+        return False
+    declaration = (ProgressDeclaration.objects.select_related("decided_by")
+                   .filter(submission_uuid=followup.kobo_uuid, status=ProgressDeclaration.CONFIRMED).first())
+    if declaration is None or declaration.decided_by is None:
+        return False
+    try:
+        set_followup_validation(declaration.decided_by, followup, APPROVED)
+    except KoboError as error:
+        logger.warning("Déclaration %s confirmée, mais sa copie Kobo (soumission %s) reste à valider : %s",
+                       declaration.pk, followup.kobo_id, error)
+        return False
+    return True

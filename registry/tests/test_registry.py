@@ -3,11 +3,12 @@ aussi dans Kobo. Les agents et les membres lisent seulement ; les agences ne voi
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from core import permissions as perms
 from core.demo import run_demo_setup
 from kobo.models import KoboExchange
 from plans.models import Cooperative
 from registry import services
-from registry.models import SheetUpdate
+from registry.models import CooperativeSheet, Diagnostic, MaturityAssessment, SheetUpdate
 
 
 def user(username):
@@ -151,6 +152,16 @@ class CooperativeSheetTests(TestCase):
         self.assertEqual(states, {"ESP": SheetUpdate.PENDING, "LUM": SheetUpdate.CONFIRMED,
                                   "REU": SheetUpdate.RETURNED})
         self.assertEqual(Cooperative.objects.filter(sheet__isnull=False).count(), 16)
+
+    def test_in_the_demo_only_the_pam_decides_sheets_and_the_administrator_records_profiles(self):
+        deciders = [update.decided_by for update in SheetUpdate.objects.exclude(status=SheetUpdate.PENDING)]
+        confirmers = [sheet.confirmed_by for sheet in CooperativeSheet.objects.all()]
+        for account in deciders + confirmers:
+            self.assertIsNotNone(account)
+            self.assertTrue(perms.can_confirm_update(account), account.username)
+        recorders = set(MaturityAssessment.objects.values_list("recorded_by__username", flat=True))
+        writers = set(Diagnostic.objects.values_list("updated_by__username", flat=True))
+        self.assertEqual((recorders, writers), ({"admin"}, {"admin"}))
 
     def test_platform_home_counts_the_updates_to_confirm(self):
         self.login("admin")

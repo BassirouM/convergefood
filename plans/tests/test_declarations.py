@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime, timezone
 from decimal import Decimal
 from io import BytesIO
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import requests
 from django.contrib.auth import get_user_model
@@ -19,8 +19,13 @@ from PIL import Image
 from core.demo import run_demo_setup
 from core.tests.test_images import picture
 from kobo.entries import send_entry
+from kobo.formats import KoboError
 from kobo.models import MockSubmission, SentEntry
+from kobo.module import visits_to_validate
+from kobo.sync import run_sync, validation_from
+from kobo.validation import set_followup_validation
 from plans import declarations
+from plans.constants import APPROVED, REFUSED
 from plans.models import Commitment, FollowUp, ProgressDeclaration
 from plans.services import statuses_for
 
@@ -496,3 +501,81 @@ class DemoTests(DeclarationTestCase):
 
         self.assertEqual((waiting.commitment.code, waiting.declared_by.username), ("ESP-07", "coop.esp"))
         self.assertEqual(declarations.pending_count(account("suivi.maroua")), 1)
+
+
+class ConfirmedCopyTests(DeclarationTestCase):
+    """Une déclaration confirmée par la coordination ne revient pas dans « Visites à valider » : sa copie Kobo est
+    validée au nom de qui l'a confirmée, dans Kobo comme ici. Une visite d'agent attend toujours le PAM."""
+
+    def confirm(self, declaration, username="admin"):
+        self.login(username)
+        return self.client.post(f"/declarations/{declaration.pk}/confirmer/", follow=True)
+
+    def mark_confirmed(self, declaration, username="suivi.maroua"):
+        ProgressDeclaration.objects.filter(pk=declaration.pk).update(
+            status=ProgressDeclaration.CONFIRMED, decided_by=account(username))
+
+    def test_a_confirmed_declaration_does_not_come_back_as_a_visit_to_validate(self):
+        before = visits_to_validate(account("admin"))
+        declaration = self.waiting()
+
+        self.confirm(declaration)
+
+        followup = FollowUp.objects.get(kobo_uuid=declaration.submission_uuid)
+        self.assertEqual((followup.validation_status, followup.validated_by), (APPROVED, "admin"))
+        self.assertEqual(visits_to_validate(account("admin")), before)
+        kobo_copy = MockSubmission.objects.get(payload___uuid=declaration.submission_uuid).payload
+        self.assertEqual(validation_from(kobo_copy)[:2], (APPROVED, "admin"))
+
+    def test_a_copy_arriving_after_the_confirmation_is_validated_in_the_name_of_who_confirmed(self):
+        declaration = self.waiting()
+        self.mark_confirmed(declaration)
+
+        send_entry("suivi", account("suivi.maroua"), declarations.kobo_fields(declaration),
+                   uid=declaration.submission_uuid)
+
+        followup = FollowUp.objects.get(kobo_uuid=declaration.submission_uuid)
+        self.assertEqual((followup.validation_status, followup.validated_by), (APPROVED, "suivi.maroua"))
+
+    def test_the_next_synchronisation_validates_a_copy_left_waiting(self):
+        declaration = self.waiting()
+        send_entry("suivi", account("suivi.maroua"), declarations.kobo_fields(declaration),
+                   uid=declaration.submission_uuid)
+        self.mark_confirmed(declaration)
+
+        run_sync(form="suivi")
+
+        followup = FollowUp.objects.get(kobo_uuid=declaration.submission_uuid)
+        self.assertEqual((followup.validation_status, followup.validated_by), (APPROVED, "suivi.maroua"))
+
+    def test_a_copy_the_pam_has_since_refused_stays_refused(self):
+        declaration = self.waiting()
+        self.confirm(declaration)
+        followup = FollowUp.objects.get(kobo_uuid=declaration.submission_uuid)
+        set_followup_validation(account("admin"), followup, REFUSED)
+
+        run_sync(form="suivi")
+
+        followup.refresh_from_db()
+        self.assertEqual(followup.validation_status, REFUSED)
+
+    def test_a_visit_from_an_agent_still_waits_for_the_pam(self):
+        fields = {"engagement": SACS, "date_visite": "2027-04-19", "etat": "en_cours", "valeur_atteinte": "35",
+                  "commentaire": "Visite du magasin de la coopérative."}
+
+        sent = send_entry("suivi", account("agent.b"), fields)
+
+        self.assertEqual(FollowUp.objects.get(kobo_uuid=sent.uuid).validation_status, "")
+
+    def test_when_kobo_refuses_the_validation_the_copy_waits_for_the_pam(self):
+        declaration = self.waiting()
+        refusing = MagicMock()
+        refusing.set_validation_status.side_effect = KoboError("Kobo ne répond pas.")
+
+        with patch("kobo.validation.get_kobo", return_value=refusing):
+            response = self.confirm(declaration)
+
+        declaration.refresh_from_db()
+        self.assertEqual(declaration.status, ProgressDeclaration.CONFIRMED)
+        self.assertContains(response, "Déclaration confirmée et envoyée dans Kobo")
+        self.assertEqual(FollowUp.objects.get(kobo_uuid=declaration.submission_uuid).validation_status, "")

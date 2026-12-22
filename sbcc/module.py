@@ -10,7 +10,10 @@ MODULE = ModuleSpec(
     "sbcc", setting="sbcc", order=70, urls="sbcc.urls", audience=_("Équipe nutrition, partenaires, coopératives"),
     nav=(NavEntry("sbcc", _("Nutrition"), "sbcc", "sbcc:home", order=70, group="activites"),
          NavEntry("contents", _("Contenus"), "message", "sbcc:contents", order=72, group="activites",
-                  allowed="core.permissions.can_propose_content", badge="sbcc.todo.badge"),),
+                  allowed="core.permissions.can_propose_content", badge="sbcc.todo.badge",
+                  # ajouter ou modifier un contenu : la page revient à « Contenus de conseil »
+                  prefixes=("/sbcc/messages/ajouter/", "/sbcc/conseils/ajouter/", "/sbcc/messages/*/modifier/",
+                            "/sbcc/conseils/*/modifier/")),),
     coop_tabs=(NavEntry("coop_advice", _("Conseils"), "message", "sbcc:coop_tab", order=50, prefixes=("/sbcc/",)),),
     record_tabs=(NavEntry("sbcc", _("Nutrition"), "sbcc", "sbcc:cooperative", order=40),),  # même mot que le menu
     forms=(KoboForm(

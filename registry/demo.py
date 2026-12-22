@@ -18,6 +18,8 @@ FOOTER = "Document fictif créé pour la démonstration ConvergeFood. Il n'a auc
 # Surface moyenne cultivée par membre (ha), selon la filière ; lait et œufs : pâturages et poulaillers.
 AREA_PER_MEMBER = {"riz": Decimal("0.6"), "mais": Decimal("1.2"), "sorgho": Decimal("1.4"), "niebe": Decimal("1.0"),
                    "oignon": Decimal("0.4"), "lait": Decimal("0.8"), "oeufs": Decimal("0.1")}
+# Seul le PAM confirme ou renvoie une fiche : dans la démonstration, c'est le sous-bureau de Maroua.
+REVIEWER = "suivi.maroua"
 DEPARTMENT_CODES = {"Mayo-Danay": "MD", "Logone-et-Chari": "LC", "Diamaré": "DI", "Mayo-Sava": "MS",
                     "Mayo-Tsanaga": "MT", "Mayo-Kani": "MK"}
 
@@ -52,7 +54,7 @@ def _sheets(users: dict) -> None:
             "production_plan": ("document", "oui", "non")[seed % 3],
             "basic_processing": seed % 3 != 1,
             "confirmed_at": _at(date(2027, 2, 1 + seed % 25), 10),
-            "confirmed_by": users.get("agent.a" if coop.partner.code == "A" else "agent.b"),
+            "confirmed_by": users.get(REVIEWER),
         })
 
 
@@ -62,26 +64,26 @@ def finish() -> str:
     from plans.models import Cooperative
 
     users = {user.username: user for user in get_user_model().objects.filter(
-        username__in=["coop.esp", "coop.lum", "coop.reu", "agent.a", "agent.b"])}
+        username__in=["coop.esp", "coop.lum", "coop.reu", REVIEWER, "admin"])}
     _sheets(users)
     SheetUpdate.objects.all().delete()
     lum = Cooperative.objects.get(code="LUM")
     lum_sheet = lum.sheet
     SheetUpdate.objects.create(
         cooperative=lum, status=SheetUpdate.CONFIRMED, proposed_by=users.get("coop.lum"),
-        proposed_at=_at(date(2027, 4, 13), 9, 30), decided_by=users.get("agent.a"),
+        proposed_at=_at(date(2027, 4, 13), 9, 30), decided_by=users.get(REVIEWER),
         decided_at=_at(date(2027, 4, 15), 11),
         changes={"storage_t": [str(lum_sheet.storage_t.quantize(Decimal("0.1"))), "100.0"],
                  "last_assembly": [lum_sheet.last_assembly.isoformat(), "2027-03-28"]},
         note="Nouveau magasin de 100 t reçu ; assemblée générale tenue le 28 mars.",
     )
     lum_sheet.storage_t, lum_sheet.last_assembly = Decimal("100"), date(2027, 3, 28)
-    lum_sheet.confirmed_at, lum_sheet.confirmed_by = _at(date(2027, 4, 15), 11), users.get("agent.a")
+    lum_sheet.confirmed_at, lum_sheet.confirmed_by = _at(date(2027, 4, 15), 11), users.get(REVIEWER)
     lum_sheet.save()
     reu = Cooperative.objects.get(code="REU")
     SheetUpdate.objects.create(
         cooperative=reu, status=SheetUpdate.RETURNED, proposed_by=users.get("coop.reu"),
-        proposed_at=_at(date(2027, 4, 14), 15), decided_by=users.get("agent.b"),
+        proposed_at=_at(date(2027, 4, 14), 15), decided_by=users.get(REVIEWER),
         decided_at=_at(date(2027, 4, 16), 8, 45),
         changes={"last_assembly": [reu.sheet.last_assembly.isoformat(), "2027-03-30"]},
         remark="La date de l'assemblée générale ne correspond pas au procès-verbal déposé : corrigez-la.",

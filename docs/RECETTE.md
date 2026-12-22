@@ -82,14 +82,18 @@ Choix gardé (F6) : sous une déclaration d'avancement, l'application montre l'
 
 **Administrateur d'une coopérative**
 - [ ] Premier accès avec le code, puis choix du mot de passe.
-- [ ] L'accueil demande de compléter la fiche ; la fiche s'envoie à l'agent.
+- [ ] L'accueil demande de compléter la fiche ; la fiche s'envoie à la coordination.
 - [ ] Une entrée de stock apparaît dans le stock du magasin.
-- [ ] Une déclaration d'avancement avec photo attend l'agent.
+- [ ] Une déclaration d'avancement avec photo attend la vérification de la coordination.
 - [ ] La demande d'accès d'un membre apparaît dans « Membres et accès » ; l'accepter.
 
-**Agent du partenaire**
+**Coordination (super administrateur ou sous-bureau)**
 - [ ] « À traiter » montre la fiche et la déclaration à confirmer.
-- [ ] Confirmer : la coopérative voit « Confirmée par l'agent ».
+- [ ] Confirmer la fiche : la coopérative voit sa fiche à jour. Confirmer la déclaration : le plan avance, et elle ne revient pas dans « Visites à valider ».
+
+**Agent du partenaire (visiteur)**
+- [ ] Il consulte les coopératives de son partenaire, sans aucun bouton pour confirmer ni modifier.
+- [ ] Ses visites, saisies dans KoboCollect, arrivent dans « Visites à valider » ; la coordination les valide.
 
 **Agence (lecture seule)**
 - [ ] Le tableau de bord s'ouvre ; le fichier Excel se télécharge.

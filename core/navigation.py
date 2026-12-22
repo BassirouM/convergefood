@@ -4,6 +4,7 @@ Les entrées viennent des modules (`nav` et `coop_tabs` de leur `ModuleSpec`) : 
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 
 from django.conf import settings
@@ -53,6 +54,14 @@ def _item(key: str, label: str, icon: str, url_name: str, *args, prefixes: tuple
     return NavItem(key=key, label=label, icon=icon, url=url, prefixes=(url, *prefixes))
 
 
+def _starts(path: str, prefix: str) -> bool:
+    """L'adresse commence par ce début ; un « * » y tient la place d'un segment (le code d'un contenu, par exemple)."""
+    if "*" not in prefix:
+        return path.startswith(prefix)
+    pattern = "/".join("[^/]+" if part == "*" else re.escape(part) for part in prefix.split("/"))
+    return re.match(pattern, path) is not None
+
+
 def _mark(items: list[NavItem | None], path: str, badges: dict[str, int]) -> list[NavItem]:
     present = [item for item in items if item is not None]
     best, best_length = None, 0
@@ -60,7 +69,7 @@ def _mark(items: list[NavItem | None], path: str, badges: dict[str, int]) -> lis
         best = next((item.key for item in present if item.url == "/"), None)
     for item in present:
         for prefix in item.prefixes:
-            if prefix != "/" and path.startswith(prefix) and len(prefix) > best_length:
+            if prefix != "/" and _starts(path, prefix) and len(prefix) > best_length:
                 best, best_length = item.key, len(prefix)
     return [replace(item, active=item.key == best, badge=badges.get(item.key, 0)) for item in present]
 

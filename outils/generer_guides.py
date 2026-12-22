@@ -207,6 +207,8 @@ COORDINATION = Chapter("4. La coordination (super administrateur et sous-bureau)
         "Lisez chaque visite et ses photos.",
         "Touchez « Valider », « Mettre en attente » ou « Refuser ». Le statut repart dans Kobo ; une visite refusée "
         "ne compte plus dans les chiffres.",
+        "Une déclaration de coopérative que la coordination a confirmée n'y figure pas : sa confirmation vaut "
+        "validation, et le statut est déjà écrit dans Kobo.",
     ), figures=(Figure("validation-kobo-ordinateur", "Les visites reçues de Kobo."),)),
     Task("Vérifier une déclaration d'avancement", steps=(
         "Ouvrez « Déclarations ».",

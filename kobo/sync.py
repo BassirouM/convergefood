@@ -27,7 +27,7 @@ from kobo.formats import NBSP, STATUS_FROM_UID, KoboError
 from kobo.http import explain
 from kobo.sources import get_kobo, get_source
 from plans.constants import STATES
-from plans.models import Commitment, FollowUp
+from plans.models import Commitment, FollowUp, ProgressDeclaration
 
 logger = logging.getLogger("convergefood")
 
@@ -173,6 +173,16 @@ def sync_summary(run: SyncRun) -> str:
     ))
 
 
+def confirmed_copies_waiting() -> set[str]:
+    """Numéros uniques des déclarations confirmées par la coordination dont la copie Kobo n'est pas encore validée
+    ici (pas encore arrivée, ou arrivée sans statut) : seules celles-là sont examinées pendant la synchronisation."""
+    confirmed = set(ProgressDeclaration.objects.filter(status=ProgressDeclaration.CONFIRMED)
+                    .values_list("submission_uuid", flat=True))
+    settled = set(FollowUp.objects.filter(kobo_uuid__in=confirmed).exclude(validation_status="")
+                  .values_list("kobo_uuid", flat=True))
+    return confirmed - settled
+
+
 def run_sync(source=None, triggered_by=None, form: str = "suivi", batch: str = "") -> SyncRun:
     """Lit un formulaire Kobo et met la plateforme à jour."""
     spec = get_form(form)
@@ -198,12 +208,17 @@ def run_sync(source=None, triggered_by=None, form: str = "suivi", batch: str = "
     counts = {CREATED: 0, UPDATED: 0, UNCHANGED: 0}
     errors: list[str] = []
     authors = dict(SentEntry.objects.filter(form=spec.key).values_list("uuid", "author"))
+    declared = confirmed_copies_waiting() if spec.key == "suivi" else set()
     for payload in payloads:
         try:
             with transaction.atomic():
                 counts[spec.apply(with_author(payload, authors))] += 1
         except SubmissionError as error:
             errors.append(f"Soumission {payload.get('_id', '?')} : {error}")
+            continue
+        uid = str(payload.get("_uuid") or "")
+        if uid in declared:
+            _approve_declared(uid)
     run.received = len(payloads)
     run.created, run.updated, run.unchanged = counts[CREATED], counts[UPDATED], counts[UNCHANGED]
     run.errors = errors
@@ -241,4 +256,15 @@ def apply_one(spec, payload: dict) -> str:
     uid = str(payload.get("_uuid") or "")
     authors = dict(SentEntry.objects.filter(uuid=uid).values_list("uuid", "author")) if uid else {}
     with transaction.atomic():
-        return spec.apply(with_author(payload, authors))
+        result = spec.apply(with_author(payload, authors))
+    if spec.key == "suivi" and uid:
+        _approve_declared(uid)
+    return result
+
+
+def _approve_declared(uid: str) -> None:
+    """Après le traitement d'un suivi, hors de toute transaction (la validation écrit dans Kobo) : la copie d'une
+    déclaration déjà confirmée par la coordination est validée (kobo.validation)."""
+    from kobo.validation import approve_declared_copy  # la validation écrit dans Kobo avec le même client
+
+    approve_declared_copy(FollowUp.objects.filter(kobo_uuid=uid).first())

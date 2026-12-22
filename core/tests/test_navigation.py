@@ -33,6 +33,16 @@ class MainMenuTests(TestCase):
         self.assertContains(self.client.get("/plans/"), 'href="/import/"')
         self.assertIn('href="/plans/" class="on"', self.main_nav("/import/"))
 
+    def test_adding_or_editing_a_content_keeps_contents_marked(self):
+        for url in ("/sbcc/conseils/ajouter/", "/sbcc/messages/ajouter/", "/sbcc/messages/NUT-01/modifier/",
+                    "/sbcc/conseils/RIZ-01/modifier/"):
+            nav = self.main_nav(url)
+            self.assertIn('href="/sbcc/contenus/" class="on"', nav, url)
+            self.assertNotIn('href="/sbcc/" class="on"', nav, url)
+        self.assertIn('href="/sbcc/" class="on"', self.main_nav("/sbcc/messages/"))
+        self.client.force_login(get_user_model().objects.get(username="admin.fao"))
+        self.assertIn('href="/sbcc/contenus/" class="on"', self.main_nav("/sbcc/conseils/ajouter/"))
+
     def test_share_is_in_the_account_menu_of_the_pam_team_only(self):
         self.assertContains(self.client.get("/"), 'href="/partager/"')
         self.client.force_login(get_user_model().objects.get(username="agent.b"))

@@ -24,9 +24,10 @@ from core.templatetags.fr import date_fr
 from kobo.entries import SENT, send_entry
 from kobo.formats import KoboError
 from kobo.parsing import decimal_text
+from kobo.validation import approve_declared_copy
 from plans.constants import STATES
 from plans.display import amount
-from plans.models import Commitment, ProgressDeclaration
+from plans.models import Commitment, FollowUp, ProgressDeclaration
 from plans.services import statuses_for
 
 logger = logging.getLogger("convergefood")
@@ -157,6 +158,9 @@ def confirm(declaration: ProgressDeclaration, by) -> str:
             raise DeclarationError(ANSWERED)
         current.status, current.decided_by, current.decided_at = ProgressDeclaration.CONFIRMED, by, dates.now()
         current.save(update_fields=["status", "decided_by", "decided_at"])
+    # La copie déjà revenue de Kobo (Kobo simulé, ou réception en direct plus rapide que la confirmation) est
+    # validée tout de suite ; celle qui arrive plus tard l'est à son arrivée (kobo.sync).
+    approve_declared_copy(FollowUp.objects.filter(kobo_uuid=current.submission_uuid).first())
     logger.info("Engagement %s : déclaration confirmée par %s.", declaration.commitment.code, by.get_username())
     if result == SENT:
         return gettext("Déclaration confirmée et envoyée dans Kobo\u00a0: elle comptera dans le plan à son retour de Kobo.")
